@@ -24,7 +24,7 @@ export function PwaInstallCard() {
         <button
           type="button"
           onClick={() => void promptInstall()}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-brand-primary)] text-xs font-bold text-white"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-brand-primary)] text-xs font-bold text-[var(--color-text-on-primary)]"
         >
           <Download className="h-4 w-4" />
           Cài đặt Minna N5 lên màn hình chính

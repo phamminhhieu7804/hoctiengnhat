@@ -32,7 +32,7 @@ function DirectionTabs({
           onClick={() => onChange(d.id)}
           className={`min-h-9 rounded-lg px-2 text-xs font-bold transition ${
             direction === d.id
-              ? 'bg-[var(--color-brand-primary)] text-white shadow-xs'
+              ? 'bg-[var(--color-brand-primary)] text-[var(--color-text-on-primary)] shadow-xs'
               : 'text-[var(--color-text-secondary)]'
           }`}
         >

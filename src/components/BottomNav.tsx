@@ -42,7 +42,7 @@ export function BottomNav({ activeTab, dueCount, onSelect }: BottomNavProps) {
               <Icon className="h-5 w-5" strokeWidth={isActive ? 2.4 : 1.9} />
               <span>{label}</span>
               {id === 'learn' && dueCount > 0 && (
-                <span className="font-mono-num absolute right-3 top-1 rounded-full bg-[var(--color-danger)] px-1.5 py-0.5 text-[10px] leading-none text-white">
+                <span className="font-mono-num absolute right-3 top-1 rounded-full bg-[var(--color-danger)] px-1.5 py-0.5 text-[10px] leading-none text-[var(--color-text-on-primary)]">
                   {dueCount > 99 ? '99+' : dueCount}
                 </span>
               )}

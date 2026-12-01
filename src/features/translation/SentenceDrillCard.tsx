@@ -65,7 +65,7 @@ function SentenceFeedback({
         <button
           type="button"
           onClick={onNext}
-          className="min-h-11 flex-1 rounded-xl bg-[var(--color-brand-primary)] text-xs font-bold text-white"
+          className="min-h-11 flex-1 rounded-xl bg-[var(--color-brand-primary)] text-xs font-bold text-[var(--color-text-on-primary)]"
         >
           Câu tiếp theo →
         </button>
@@ -102,7 +102,7 @@ function SentenceInputForm({
       <button
         type="submit"
         disabled={!input.trim()}
-        className="min-h-12 w-full rounded-xl bg-[var(--color-brand-primary)] text-sm font-bold text-white disabled:opacity-40"
+        className="min-h-12 w-full rounded-xl bg-[var(--color-brand-primary)] text-sm font-bold text-[var(--color-text-on-primary)] disabled:opacity-40"
       >
         Chấm câu dịch
       </button>

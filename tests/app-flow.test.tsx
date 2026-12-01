@@ -39,4 +39,13 @@ describe('Minna N5 PWA End-to-End UI Flow', () => {
     fireEvent.click(screen.getByRole('button', { name: /Luyện dịch/i }));
     expect(await screen.findByText(/Luyện Dịch 195 Câu/i)).toBeInTheDocument();
   });
+
+  it('toggles animated Dark mode sky switch and updates data-theme attribute', async () => {
+    render(<App />);
+    const toggle = await screen.findByRole('switch', { name: 'Dark mode' });
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+  });
 });

@@ -28,7 +28,7 @@ export function MistakeNotebook({ vocabProgress, onReviewMistakes }: MistakeNote
           <button
             type="button"
             onClick={onReviewMistakes}
-            className="inline-flex min-h-9 items-center gap-1 rounded-xl bg-[var(--color-danger)] px-3 text-xs font-bold text-white"
+            className="inline-flex min-h-9 items-center gap-1 rounded-xl bg-[var(--color-danger)] px-3 text-xs font-bold text-[var(--color-text-on-primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Ôn ngay
           </button>

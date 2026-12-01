@@ -20,7 +20,7 @@ function LessonStrip({ lessonId, onSelect }: { lessonId: number; onSelect: (id: 
           key={id}
           type="button"
           onClick={() => onSelect(id)}
-          className={`min-h-9 shrink-0 rounded-xl px-3 text-xs font-bold ${lessonId === id ? 'bg-[var(--color-brand-primary)] text-white' : 'border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)]'}`}
+          className={`min-h-9 shrink-0 rounded-xl px-3 text-xs font-bold ${lessonId === id ? 'bg-[var(--color-brand-primary)] text-[var(--color-text-on-primary)]' : 'border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)]'}`}
         >
           Bài {id}
         </button>

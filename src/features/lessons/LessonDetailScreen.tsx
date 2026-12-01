@@ -79,7 +79,7 @@ function FullLessonButton({
     <button
       type="button"
       onClick={onStartFullLesson}
-      className="flex w-full items-center justify-between rounded-2xl bg-[var(--color-brand-primary)] p-4 text-left text-white shadow-sm"
+      className="flex w-full items-center justify-between rounded-2xl bg-[var(--color-brand-primary)] p-4 text-left text-[var(--color-text-on-primary)] shadow-sm"
     >
       <div>
         <div className="flex items-center gap-1.5 text-sm font-bold">
@@ -88,7 +88,7 @@ function FullLessonButton({
             Tổng hợp toàn bộ {title} ({vocabCount} từ)
           </span>
         </div>
-        <p className="mt-0.5 text-xs text-white/80">
+        <p className="mt-0.5 text-xs text-[var(--color-text-on-primary)]/85">
           Sai 1 từ sẽ học lại từ đầu {passedFull ? '• Đã vượt qua ✓' : ''}
         </p>
       </div>

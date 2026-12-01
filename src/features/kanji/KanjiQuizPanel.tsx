@@ -50,7 +50,7 @@ function QuizForm({
       <button
         type="submit"
         disabled={!hanVietIn.trim() || !readingIn.trim()}
-        className="min-h-11 w-full rounded-xl bg-[var(--color-brand-primary)] text-sm font-bold text-white disabled:opacity-40"
+        className="min-h-11 w-full rounded-xl bg-[var(--color-brand-primary)] text-sm font-bold text-[var(--color-text-on-primary)] disabled:opacity-40"
       >
         Chấm chữ Hán
       </button>
@@ -97,7 +97,7 @@ function QuizResultBox(p: QuizResultProps) {
       <button
         type="button"
         onClick={allOk ? p.onNext : p.onReset}
-        className={`flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-white ${btnCls}`}
+        className={`flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-[var(--color-text-on-primary)] ${btnCls}`}
       >
         {!allOk && <RotateCcw className="h-3.5 w-3.5" />}
         {btnText}

@@ -115,7 +115,7 @@ export function FlashcardBack({
         type="button"
         autoFocus
         onClick={onContinueOrReset}
-        className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold text-white ${btn}`}
+        className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-bold text-[var(--color-text-on-primary)] ${btn}`}
       >
         {!ok && <RotateCcw className="h-4 w-4" />}
         {ok

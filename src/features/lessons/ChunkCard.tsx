@@ -41,7 +41,7 @@ export function ChunkCard({ chunk, passedJaToVi, passedViToJa, onStart }: ChunkC
       <button
         type="button"
         onClick={() => onStart(chunk)}
-        className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-[var(--color-brand-primary)] px-3.5 text-xs font-bold text-white"
+        className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-xl bg-[var(--color-brand-primary)] px-3.5 text-xs font-bold text-[var(--color-text-on-primary)]"
       >
         <Play className="h-3.5 w-3.5" />
         Học

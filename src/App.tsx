@@ -32,6 +32,35 @@ function handleSessionCompletion(
   }
 }
 
+function syncDocumentTheme(theme: 'light' | 'dark') {
+  document.documentElement.setAttribute('data-theme', theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#07080D' : '#2B4C7E');
+}
+
+function buildLaunchConfig(
+  title: string,
+  mode: CreateSessionOptions['mode'],
+  lessonId: number | null,
+  chunkIndex: number | null,
+  items: readonly VocabItem[],
+  direction: StudyDirection,
+  settings: { shuffleEnabled: boolean; defaultShowKanji: boolean }
+): ActiveSessionConfig {
+  return {
+    title,
+    options: {
+      lessonId,
+      chunkIndex,
+      mode,
+      direction,
+      shuffle: settings.shuffleEnabled,
+      showKanji: settings.defaultShowKanji,
+      items
+    }
+  };
+}
+
 function useAppState() {
   const store = useStudyStore();
   const [tab, setTab] = useState<MainTab>('learn');
@@ -42,7 +71,7 @@ function useAppState() {
   const [activeSession, setActiveSession] = useState<ActiveSessionConfig | null>(null);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', store.state.settings.theme);
+    syncDocumentTheme(store.state.settings.theme);
   }, [store.state.settings.theme]);
 
   const launch = (
@@ -52,17 +81,9 @@ function useAppState() {
     chunkIndex: number | null,
     items: readonly VocabItem[]
   ) => {
-    const s = store.state.settings;
-    const options: CreateSessionOptions = {
-      lessonId,
-      chunkIndex,
-      mode,
-      direction,
-      shuffle: s.shuffleEnabled,
-      showKanji: s.defaultShowKanji,
-      items
-    };
-    setActiveSession({ title, options });
+    setActiveSession(
+      buildLaunchConfig(title, mode, lessonId, chunkIndex, items, direction, store.state.settings)
+    );
   };
 
   return {

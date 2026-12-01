@@ -1,4 +1,5 @@
 import { ProgressBar } from '../../components/ProgressBar';
+import { SkyThemeToggle } from '../../components/SkyThemeToggle';
 import { KANJI_DICTIONARY } from '../../data/kanji';
 import { ALL_SENTENCES } from '../../data/sentences';
 import { ALL_VOCAB } from '../../data/vocab';
@@ -40,7 +41,7 @@ function ToggleRow({
       <span
         className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
           checked
-            ? 'bg-[var(--color-brand-primary)] text-white'
+            ? 'bg-[var(--color-brand-primary)] text-[var(--color-text-on-primary)]'
             : 'bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)]'
         }`}
       >
@@ -90,6 +91,22 @@ function OverviewGrid({ db }: { db: StudyDatabaseState }) {
   );
 }
 
+function DarkModeRow({ isDark, onToggle }: { isDark: boolean; onToggle: () => void }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl bg-[var(--color-bg-subtle)] px-3.5 py-2.5">
+      <div>
+        <p className="text-xs font-bold text-[var(--color-text-primary)]">
+          Giao diện Ban đêm (Dark Mode)
+        </p>
+        <p className="text-[11px] text-[var(--color-text-secondary)]">
+          Giảm chói mắt khi học buổi tối
+        </p>
+      </div>
+      <SkyThemeToggle isDark={isDark} onToggle={onToggle} size="sm" />
+    </div>
+  );
+}
+
 function StudySettingsCard({
   settings,
   onUpdate
@@ -120,10 +137,8 @@ function StudySettingsCard({
         checked={settings.autoPlayAudio}
         onToggle={() => onUpdate({ autoPlayAudio: !settings.autoPlayAudio })}
       />
-      <ToggleRow
-        label="Giao diện Ban đêm (Dark Mode)"
-        hint="Giảm chói mắt khi học buổi tối"
-        checked={settings.theme === 'dark'}
+      <DarkModeRow
+        isDark={settings.theme === 'dark'}
         onToggle={() => onUpdate({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
       />
     </section>

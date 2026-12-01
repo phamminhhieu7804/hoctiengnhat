@@ -1,5 +1,6 @@
-import { AlertTriangle, Moon, RotateCcw, Sun } from 'lucide-react';
+import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { ProgressBar } from '../../components/ProgressBar';
+import { SkyThemeToggle } from '../../components/SkyThemeToggle';
 import { calculateLessonMastery } from '../../core/srs/mastery-calculator';
 import { isVocabDueForReview } from '../../core/srs/srs-scheduler';
 import { LESSONS } from '../../data/lessons';
@@ -30,7 +31,7 @@ function HomeHeader({
   onToggleTheme: () => void;
 }) {
   return (
-    <header className="flex items-center justify-between">
+    <header className="flex items-center justify-between gap-2">
       <div>
         <h1 className="text-xl font-extrabold text-[var(--color-text-primary)]">
           Minna N5 • 13 Bài
@@ -39,14 +40,7 @@ function HomeHeader({
           Nhớ sâu {mastered}/{total} từ vựng ({pct}%)
         </p>
       </div>
-      <button
-        type="button"
-        onClick={onToggleTheme}
-        aria-label="Đổi giao diện Sáng/Tối"
-        className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)]"
-      >
-        {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-      </button>
+      <SkyThemeToggle isDark={isDark} onToggle={onToggleTheme} size="sm" />
     </header>
   );
 }
@@ -77,7 +71,7 @@ function SrsReviewBanner({
           <button
             type="button"
             onClick={onStartDueReview}
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--color-brand-primary)] px-3.5 text-xs font-bold text-white"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--color-brand-primary)] px-3.5 text-xs font-bold text-[var(--color-text-on-primary)]"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Ôn ngay
           </button>

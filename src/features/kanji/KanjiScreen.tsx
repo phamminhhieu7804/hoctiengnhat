@@ -27,7 +27,7 @@ function LessonFilterChips({
           key={opt}
           type="button"
           onClick={() => onSelect(opt)}
-          className={`min-h-9 shrink-0 rounded-xl px-3 text-xs font-bold ${selected === opt ? 'bg-[var(--color-brand-primary)] text-white' : 'border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)]'}`}
+          className={`min-h-9 shrink-0 rounded-xl px-3 text-xs font-bold ${selected === opt ? 'bg-[var(--color-brand-primary)] text-[var(--color-text-on-primary)]' : 'border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)]'}`}
         >
           {opt === 'all' ? 'Tất cả (317)' : `Bài ${opt}`}
         </button>
@@ -112,7 +112,7 @@ function KanjiPager({
         type="button"
         disabled={index >= total - 1}
         onClick={onNext}
-        className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-primary)] text-xs font-bold text-white disabled:opacity-40"
+        className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-[var(--color-brand-primary)] text-xs font-bold text-[var(--color-text-on-primary)] disabled:opacity-40"
       >
         Tiếp <ChevronRight className="h-4 w-4" />
       </button>

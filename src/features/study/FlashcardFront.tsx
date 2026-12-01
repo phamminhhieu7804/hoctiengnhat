@@ -86,7 +86,7 @@ function AnswerForm({
       <button
         type="submit"
         disabled={!userInput.trim()}
-        className="min-h-12 w-full rounded-xl bg-[var(--color-brand-primary)] text-sm font-bold text-white transition disabled:opacity-40"
+        className="min-h-12 w-full rounded-xl bg-[var(--color-brand-primary)] text-sm font-bold text-[var(--color-text-on-primary)] transition disabled:opacity-40"
       >
         Kiểm tra đáp án
       </button>

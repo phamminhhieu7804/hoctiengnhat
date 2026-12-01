@@ -36,7 +36,7 @@ export function SessionCompleteCard({
         <button
           type="button"
           onClick={onFinish}
-          className="min-h-12 w-full rounded-xl bg-[var(--color-brand-primary)] text-sm font-bold text-white"
+          className="min-h-12 w-full rounded-xl bg-[var(--color-brand-primary)] text-sm font-bold text-[var(--color-text-on-primary)]"
         >
           Quay lại bài học
         </button>
