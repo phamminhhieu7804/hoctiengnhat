@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#2B4C7E" />
+  <rect x="86" y="86" width="340" height="340" rx="48" fill="#FAF8F5" />
+  <rect x="334" y="114" width="60" height="60" rx="14" fill="#D94E34" />
+  <text x="364" y="156" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="30" font-weight="700">N5</text>
+  <text x="256" y="295" text-anchor="middle" fill="#181A1F" font-family="sans-serif" font-size="140" font-weight="700">語</text>
+  <text x="256" y="366" text-anchor="middle" fill="#2B4C7E" font-family="sans-serif" font-size="34" font-weight="700">MINNA</text>
+</svg>

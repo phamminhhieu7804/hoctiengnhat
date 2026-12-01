@@ -1,0 +1,102 @@
+import { updateKanjiSrs, updateVocabSrs } from '../core/srs/srs-scheduler';
+import type { AppSettings, LessonProgress, StudyDatabaseState } from '../types/progress';
+import type { CardDirection } from '../types/session';
+import { createEmptyLessonProgress } from './defaults';
+
+function addUnique<T>(list: readonly T[], item: T): T[] {
+  return list.includes(item) ? [...list] : [...list, item];
+}
+
+export function withVocabAnswer(
+  prev: StudyDatabaseState,
+  vocabId: string,
+  isCorrect: boolean,
+  direction: CardDirection
+): StudyDatabaseState {
+  return {
+    ...prev,
+    vocabProgress: {
+      ...prev.vocabProgress,
+      [vocabId]: updateVocabSrs(prev.vocabProgress[vocabId], vocabId, isCorrect, direction)
+    }
+  };
+}
+
+export function withChunkPassed(
+  prev: StudyDatabaseState,
+  lessonId: number,
+  chunkIndex: number,
+  direction: CardDirection
+): StudyDatabaseState {
+  const cur: LessonProgress = prev.lessonProgress[lessonId] ?? createEmptyLessonProgress(lessonId);
+  const updated: LessonProgress =
+    direction === 'ja-to-vi'
+      ? { ...cur, passedChunksJaToVi: addUnique(cur.passedChunksJaToVi, chunkIndex) }
+      : { ...cur, passedChunksViToJa: addUnique(cur.passedChunksViToJa, chunkIndex) };
+  return { ...prev, lessonProgress: { ...prev.lessonProgress, [lessonId]: updated } };
+}
+
+export function withLessonReset(prev: StudyDatabaseState, lessonId: number): StudyDatabaseState {
+  return {
+    ...prev,
+    lessonProgress: { ...prev.lessonProgress, [lessonId]: createEmptyLessonProgress(lessonId) }
+  };
+}
+
+export function withFullLessonPassed(
+  prev: StudyDatabaseState,
+  lessonId: number
+): StudyDatabaseState {
+  const cur = prev.lessonProgress[lessonId] ?? createEmptyLessonProgress(lessonId);
+  return {
+    ...prev,
+    lessonProgress: { ...prev.lessonProgress, [lessonId]: { ...cur, passedFullLesson: true } }
+  };
+}
+
+export function withKanjiAnswer(
+  prev: StudyDatabaseState,
+  char: string,
+  isCorrect: boolean
+): StudyDatabaseState {
+  return {
+    ...prev,
+    kanjiProgress: {
+      ...prev.kanjiProgress,
+      [char]: updateKanjiSrs(prev.kanjiProgress[char], char, isCorrect)
+    }
+  };
+}
+
+export function withLessonKanjiPassed(
+  prev: StudyDatabaseState,
+  lessonId: number
+): StudyDatabaseState {
+  const cur = prev.lessonProgress[lessonId] ?? createEmptyLessonProgress(lessonId);
+  return {
+    ...prev,
+    lessonProgress: { ...prev.lessonProgress, [lessonId]: { ...cur, passedKanji: true } }
+  };
+}
+
+export function withSentencePassed(
+  prev: StudyDatabaseState,
+  lessonId: number,
+  sentenceId: string
+): StudyDatabaseState {
+  const cur = prev.lessonProgress[lessonId] ?? createEmptyLessonProgress(lessonId);
+  return {
+    ...prev,
+    lessonProgress: {
+      ...prev.lessonProgress,
+      [lessonId]: { ...cur, passedSentenceIds: addUnique(cur.passedSentenceIds, sentenceId) }
+    }
+  };
+}
+
+export function withUpdatedSettings(
+  prev: StudyDatabaseState,
+  patch: Partial<AppSettings>
+): StudyDatabaseState {
+  return { ...prev, settings: { ...prev.settings, ...patch } };
+}

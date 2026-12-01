@@ -1,0 +1,48 @@
+{
+  "name": "Washi & Sumi Mobile Design System",
+  "figmaFileUrl": "https://www.figma.com/design/sxdqgjmNZvOVGtEwZLBVZ3",
+  "viewport": { "width": 390, "height": 844 },
+  "colors": {
+    "light": {
+      "bgCanvas": "#FAF8F5",
+      "bgSurface": "#FFFFFF",
+      "bgSubtle": "#F3EFE8",
+      "brandPrimary": "#2B4C7E",
+      "brandPrimaryHover": "#1F3961",
+      "brandPrimarySoft": "#EBF1F8",
+      "textPrimary": "#181A1F",
+      "textSecondary": "#68707D",
+      "borderDefault": "#E7E2DA",
+      "danger": "#D94E34",
+      "dangerSoft": "#FDECE8",
+      "success": "#1F8A5B",
+      "successSoft": "#E6F5EE",
+      "warning": "#D97706",
+      "warningSoft": "#FEF3C7"
+    },
+    "dark": {
+      "bgCanvas": "#13161B",
+      "bgSurface": "#1C2128",
+      "bgSubtle": "#252B34",
+      "brandPrimary": "#5E8BE0",
+      "brandPrimaryHover": "#79A2ED",
+      "brandPrimarySoft": "#1F2D42",
+      "textPrimary": "#F3F4F6",
+      "textSecondary": "#9BA3AF",
+      "borderDefault": "#2D3440",
+      "danger": "#F17058",
+      "dangerSoft": "#38211E",
+      "success": "#34C385",
+      "successSoft": "#183328",
+      "warning": "#F59E0B",
+      "warningSoft": "#3B2D16"
+    }
+  },
+  "typography": {
+    "japanese": "Noto Sans JP",
+    "vietnamese": "Plus Jakarta Sans",
+    "mono": "JetBrains Mono"
+  },
+  "spacing": { "xs": 4, "sm": 8, "md": 16, "lg": 24, "xl": 32 },
+  "radius": { "sm": 8, "md": 12, "lg": 20, "full": 9999 }
+}
