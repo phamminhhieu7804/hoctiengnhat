@@ -22,6 +22,7 @@ import {
   withScheduleConfig,
   withStudyMinutesLogged,
   withUnitToggled,
+  withUnitsBatchToggled,
   withWeeklyRule
 } from '../storage/workspace-updaters';
 import type { AiConfig } from '../types/ai';
@@ -57,6 +58,13 @@ function buildStoreActions(commit: (fn: (prev: StudyDatabaseState) => StudyDatab
       dateKey?: string,
       dayTarget?: number
     ) => commit((p) => withUnitToggled(p, unitId, completed, minutes, dateKey, dayTarget)),
+    toggleUnitsBatch: (
+      unitIds: readonly string[],
+      completed: boolean,
+      minutes: number,
+      dateKey?: string,
+      dayTarget?: number
+    ) => commit((p) => withUnitsBatchToggled(p, unitIds, completed, minutes, dateKey, dayTarget)),
     logStudyMinutes: (mins: number, srsCount?: number, dateKey?: string, dayTarget?: number) =>
       commit((p) => withStudyMinutesLogged(p, mins, srsCount, dateKey, dayTarget)),
     saveNote: (draft: NoteDraftInput, existingId?: string) =>

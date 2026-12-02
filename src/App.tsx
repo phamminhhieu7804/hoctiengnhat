@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { ActiveOverlayView, TabContentView } from './AppRoutes';
 import { NavShell } from './components/NavShell';
+import { getLessonCompletionSummary } from './core/planner/progress-sync';
 import { QuickNoteDrawer } from './features/notes/QuickNoteDrawer';
 import { useAppRouteController } from './hooks/useAppRouteController';
 
@@ -13,11 +14,15 @@ function syncDocumentTheme(theme: 'light' | 'dark'): void {
 type Controller = ReturnType<typeof useAppRouteController>;
 
 function getCompletedLessonsCount(
-  lessonProgress: Controller['store']['state']['lessonProgress']
+  lessonProgress: Controller['store']['state']['lessonProgress'],
+  syncedCompletedUnitIds: readonly string[]
 ): number {
-  return Object.values(lessonProgress).filter(
-    (l) => l.passedFullLesson || ((l.exam1BestScore ?? 0) >= 8 && (l.exam2BestScore ?? 0) >= 8)
-  ).length;
+  const completedSet = new Set(syncedCompletedUnitIds);
+  let count = 0;
+  for (let id = 1; id <= 25; id++) {
+    if (getLessonCompletionSummary(id, lessonProgress[id], completedSet).isComplete) count++;
+  }
+  return count;
 }
 
 function AppShellView({ app }: { app: Controller }) {
@@ -40,7 +45,10 @@ function AppShellView({ app }: { app: Controller }) {
         isDark={state.settings.theme === 'dark'}
         onToggleTheme={toggleTheme}
         currentStreak={app.streak.currentStreak}
-        completedLessonsCount={getCompletedLessonsCount(state.lessonProgress)}
+        completedLessonsCount={getCompletedLessonsCount(
+          state.lessonProgress,
+          app.syncedCompletedUnitIds
+        )}
         dueCount={app.dueVocab.length}
         mistakeCount={state.mistakeLogs.filter((m) => !m.resolved).length}
         onOpenQuickNote={() => p.onOpenNote()}

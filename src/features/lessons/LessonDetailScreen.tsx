@@ -9,12 +9,14 @@ import type { LessonProgress, StudyDatabaseState } from '../../types/progress';
 import type { StudyDirection, VocabItem } from '../../types/vocab';
 import { ChunkCard } from './ChunkCard';
 import { DialogueCultureAiStep, GrammarAndTrapsStep, LessonExamsStep } from './LessonStepTabs';
+import { LessonSyncBar } from './LessonSyncBar';
 import { StudyConfigBar } from './StudyConfigBar';
 
 interface LessonDetailScreenProps {
   readonly lessonId: number;
   readonly db: StudyDatabaseState;
   readonly progress: LessonProgress | undefined;
+  readonly completedUnitIds: readonly string[];
   readonly direction: StudyDirection;
   readonly shuffle: boolean;
   readonly showKanji: boolean;
@@ -30,6 +32,7 @@ interface LessonDetailScreenProps {
   readonly onOpenExam: (examId: string) => void;
   readonly onQuickNote: (target: ActiveNoteTarget) => void;
   readonly onUpdateAiConfig: (patch: Partial<StudyDatabaseState['aiConfig']>) => void;
+  readonly onToggleUnits: (unitIds: readonly string[], done: boolean, mins: number) => void;
 }
 
 const STEP_TABS = [
@@ -282,6 +285,13 @@ export function LessonDetailScreen(props: LessonDetailScreenProps) {
           onQuickNote={openNote}
         />
         <StepTabStrip step={step} onStep={setStep} />
+        <LessonSyncBar
+          lessonId={lesson.id}
+          step={step}
+          progress={props.progress}
+          completedUnitIds={props.completedUnitIds}
+          onToggleUnits={props.onToggleUnits}
+        />
       </header>
       <StepContent step={step} lesson={lesson} vocab={vocab} props={props} />
     </div>

@@ -1,14 +1,11 @@
 import { getTodayDateKey } from '../core/planner/date-utils';
+import { mergeSyncedCompletedUnits } from '../core/planner/progress-sync';
 import type { AiConfig } from '../types/ai';
 import type { ExamAttempt, MistakeRecord } from '../types/exam';
 import type { NoteDraftInput, StudyNote } from '../types/notes';
 import type { DateOverride, StudyScheduleConfig, WeekdayIndex } from '../types/planner';
 import type { StudyDatabaseState } from '../types/progress';
 import { createEmptyLessonProgress } from './defaults';
-
-function uniqueAdd(list: readonly string[], id: string): string[] {
-  return list.includes(id) ? [...list] : [...list, id];
-}
 
 export function withScheduleConfig(
   prev: StudyDatabaseState,
@@ -65,17 +62,36 @@ export function withDateOverride(
   };
 }
 
-export function withUnitToggled(
-  prev: StudyDatabaseState,
+function syncUnitToLessonProgress(
+  lessonProgress: StudyDatabaseState['lessonProgress'],
   unitId: string,
+  completed: boolean
+): StudyDatabaseState['lessonProgress'] {
+  const m = /^u-(\d+)-(vocab|kanji)$/.exec(unitId);
+  if (!m) return lessonProgress;
+  const lessonId = Number(m[1]);
+  const kind = m[2];
+  const cur = lessonProgress[lessonId] ?? createEmptyLessonProgress(lessonId);
+  const patched =
+    kind === 'vocab' ? { ...cur, passedFullLesson: completed } : { ...cur, passedKanji: completed };
+  return { ...lessonProgress, [lessonId]: patched };
+}
+
+export function withUnitsBatchToggled(
+  prev: StudyDatabaseState,
+  unitIds: readonly string[],
   completed: boolean,
   minutesEarned: number,
   dateKey: string = getTodayDateKey(),
   targetMinutesForDay: number = 60
 ): StudyDatabaseState {
+  const idSet = new Set(unitIds);
   const nextCompleted = completed
-    ? uniqueAdd(prev.completedUnitIds, unitId)
-    : prev.completedUnitIds.filter((id) => id !== unitId);
+    ? [...new Set([...prev.completedUnitIds, ...unitIds])]
+    : prev.completedUnitIds.filter((id) => !idSet.has(id));
+  let nextLessonProg = prev.lessonProgress;
+  for (const id of unitIds)
+    nextLessonProg = syncUnitToLessonProgress(nextLessonProg, id, completed);
 
   const curLog = prev.dailyLogs[dateKey] ?? {
     dateKey,
@@ -87,22 +103,42 @@ export function withUnitToggled(
   const nextMinutes = completed
     ? curLog.studiedMinutes + Math.max(0, minutesEarned)
     : Math.max(0, curLog.studiedMinutes - Math.max(0, minutesEarned));
+  const dayUnitIds = completed
+    ? [...new Set([...curLog.completedUnitIds, ...unitIds])]
+    : curLog.completedUnitIds.filter((id) => !idSet.has(id));
 
   return {
     ...prev,
     completedUnitIds: nextCompleted,
+    lessonProgress: nextLessonProg,
     dailyLogs: {
       ...prev.dailyLogs,
       [dateKey]: {
         ...curLog,
         targetMinutes: targetMinutesForDay,
         studiedMinutes: nextMinutes,
-        completedUnitIds: completed
-          ? uniqueAdd(curLog.completedUnitIds, unitId)
-          : curLog.completedUnitIds.filter((id) => id !== unitId)
+        completedUnitIds: dayUnitIds
       }
     }
   };
+}
+
+export function withUnitToggled(
+  prev: StudyDatabaseState,
+  unitId: string,
+  completed: boolean,
+  minutesEarned: number,
+  dateKey: string = getTodayDateKey(),
+  targetMinutesForDay: number = 60
+): StudyDatabaseState {
+  return withUnitsBatchToggled(
+    prev,
+    [unitId],
+    completed,
+    minutesEarned,
+    dateKey,
+    targetMinutesForDay
+  );
 }
 
 export function withStudyMinutesLogged(
@@ -185,12 +221,13 @@ export function withExamRecorded(
   const existingIds = new Set(prev.mistakeLogs.map((m) => `${m.examId}:${m.questionId}`));
   const freshMistakes = mistakes.filter((m) => !existingIds.has(`${m.examId}:${m.questionId}`));
 
-  return {
+  const nextState: StudyDatabaseState = {
     ...prev,
     examAttempts: [attempt, ...prev.examAttempts],
     mistakeLogs: [...freshMistakes, ...prev.mistakeLogs],
     lessonProgress: { ...prev.lessonProgress, [attempt.lessonId]: updatedLesson }
   };
+  return { ...nextState, completedUnitIds: mergeSyncedCompletedUnits(nextState) };
 }
 
 export function withMistakeResolved(

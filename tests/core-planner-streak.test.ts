@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { addDaysToKey } from '../src/core/planner/date-utils';
+import { addDaysToKey, getMondayOfWeek, getWeekDateKeys } from '../src/core/planner/date-utils';
+import {
+  getLessonCompletionSummary,
+  getLessonUnitIds,
+  mergeSyncedCompletedUnits
+} from '../src/core/planner/progress-sync';
 import {
   generateStudySchedule,
   getAvailableMinutesForDate
 } from '../src/core/planner/schedule-engine';
 import { buildCurriculumCatalog } from '../src/core/planner/unit-catalog';
 import { calculateStreakSummary, getMinStreakMinutes } from '../src/core/streak/streak-engine';
-import { createDefaultScheduleConfig } from '../src/storage/defaults';
+import { createInitialDatabaseState, createDefaultScheduleConfig } from '../src/storage/defaults';
+import { withFullLessonPassed } from '../src/storage/state-updaters';
+import { withUnitsBatchToggled } from '../src/storage/workspace-updaters';
 
 describe('Curriculum Catalog Builder', () => {
   it('builds 25 lessons, milestones, and remediation units', () => {
@@ -101,5 +108,45 @@ describe('Schedule-Aware Streak Engine', () => {
     expect(summary.dayStatuses[d3]).toBe('planned_rest');
     expect(summary.currentStreak).toBe(3);
     expect(summary.heatmapDates).toHaveLength(105);
+  });
+});
+
+describe('Monday-Sunday Week Helpers & Progress Sync', () => {
+  it('computes Monday-to-Sunday 7-day range for any anchor date', () => {
+    expect(getMondayOfWeek('2026-12-02')).toBe('2026-11-30');
+    expect(getWeekDateKeys('2026-12-02')).toEqual([
+      '2026-11-30',
+      '2026-12-01',
+      '2026-12-02',
+      '2026-12-03',
+      '2026-12-04',
+      '2026-12-05',
+      '2026-12-06'
+    ]);
+  });
+
+  it('syncs lesson progress and planner completed units bidirectionally', () => {
+    const initial = createInitialDatabaseState();
+    const afterFullVocab = withFullLessonPassed(initial, 1);
+    expect(afterFullVocab.completedUnitIds).toContain('u-1-vocab');
+    expect(mergeSyncedCompletedUnits(afterFullVocab)).toContain('u-1-vocab');
+
+    const unitIds = getLessonUnitIds(2);
+    const afterPlannerBatch = withUnitsBatchToggled(
+      afterFullVocab,
+      unitIds,
+      true,
+      60,
+      '2026-12-02'
+    );
+    const summary2 = getLessonCompletionSummary(
+      2,
+      afterPlannerBatch.lessonProgress[2],
+      new Set(afterPlannerBatch.completedUnitIds)
+    );
+    expect(summary2.doneCount).toBe(8);
+    expect(summary2.isComplete).toBe(true);
+    expect(afterPlannerBatch.lessonProgress[2]?.passedFullLesson).toBe(true);
+    expect(afterPlannerBatch.lessonProgress[2]?.passedKanji).toBe(true);
   });
 });

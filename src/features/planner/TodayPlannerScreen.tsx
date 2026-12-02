@@ -8,10 +8,11 @@ import type {
   StudyScheduleConfig,
   WeekdayIndex
 } from '../../types/planner';
-import type { StreakSummary } from '../../types/streak';
+import type { DailyActivityLog, StreakSummary } from '../../types/streak';
 import { AvailabilityEditor } from './AvailabilityEditor';
 import { DayPlanPanel } from './DayPlanPanel';
 import { StudySessionTimer } from './StudySessionTimer';
+import { WeeklyPlanPanel } from './WeeklyPlanPanel';
 
 interface TodayPlannerScreenProps {
   readonly plan: SchedulePlanResult;
@@ -19,6 +20,7 @@ interface TodayPlannerScreenProps {
   readonly todayDateKey: string;
   readonly config: StudyScheduleConfig;
   readonly completedUnitIds: readonly string[];
+  readonly dailyLogs: Readonly<Record<string, DailyActivityLog>>;
   readonly loggedMinutesToday: number;
   readonly onUpdateWeeklyRule: (
     w: WeekdayIndex,
@@ -38,6 +40,7 @@ interface TodayPlannerScreenProps {
   readonly onLogMinutes: (mins: number) => void;
   readonly onOpenLesson: (lessonId: number) => void;
   readonly onOpenExam: (examId: string) => void;
+  readonly onOpenSrs: () => void;
 }
 
 function MetricRow({
@@ -84,19 +87,31 @@ function MetricRow({
 
 function PlannerRightColumn({
   props,
-  selectedDateKey
+  selectedDateKey,
+  onSelectDate
 }: {
   props: TodayPlannerScreenProps;
   selectedDateKey: string;
+  onSelectDate: (dateKey: string) => void;
 }) {
   const selectedPlan = props.plan.days[selectedDateKey];
+  const completedSet = new Set(props.completedUnitIds);
   const activeDays = Object.values(props.config.weeklyRules).filter((r) => r.enabled).length;
   return (
     <div className="space-y-4">
+      <WeeklyPlanPanel
+        selectedDateKey={selectedDateKey}
+        todayDateKey={props.todayDateKey}
+        plan={props.plan}
+        config={props.config}
+        dailyLogs={props.dailyLogs}
+        completedSet={completedSet}
+        onSelectDate={onSelectDate}
+      />
       <DayPlanPanel
         dayPlan={selectedPlan}
         selectedDateKey={selectedDateKey}
-        completedSet={new Set(props.completedUnitIds)}
+        completedSet={completedSet}
         onToggleUnit={(b, done) =>
           props.onToggleUnitCompleted(
             b.unitId,
@@ -106,11 +121,11 @@ function PlannerRightColumn({
             selectedPlan?.availableMinutes ?? 60
           )
         }
-        onLaunchBlock={(b) =>
-          b.examId
-            ? props.onOpenExam(b.examId)
-            : props.onOpenLesson(b.lessonId <= 25 ? b.lessonId : 1)
-        }
+        onLaunchBlock={(b) => {
+          if (b.kind === 'srs') props.onOpenSrs();
+          else if (b.examId) props.onOpenExam(b.examId);
+          else props.onOpenLesson(b.lessonId <= 25 ? b.lessonId : 1);
+        }}
       />
       <div className="flex items-center gap-2 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-4 py-3 text-xs text-[var(--ux-ink-2)]">
         <CalendarCheck2 className="h-4 w-4 shrink-0 text-[var(--ux-mint)]" />
@@ -160,7 +175,11 @@ export function TodayPlannerScreen(props: TodayPlannerScreenProps) {
             />
           )}
         </div>
-        <PlannerRightColumn props={props} selectedDateKey={selectedDateKey} />
+        <PlannerRightColumn
+          props={props}
+          selectedDateKey={selectedDateKey}
+          onSelectDate={setSelectedDateKey}
+        />
       </div>
     </div>
   );

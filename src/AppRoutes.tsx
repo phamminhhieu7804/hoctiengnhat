@@ -40,6 +40,7 @@ export interface MainRouteProps {
   showKanji: boolean;
   todayKey: string;
   dueVocab: typeof ALL_VOCAB;
+  syncedCompletedUnitIds: readonly string[];
   plan: SchedulePlanResult;
   streak: StreakSummary;
   onSetTab: (t: AppTab) => void;
@@ -97,11 +98,13 @@ function makeLessonActions(p: MainRouteProps, lid: number) {
 function LessonDetailRoute({ p, lid }: { p: MainRouteProps; lid: number }) {
   const { state } = p.store;
   const act = makeLessonActions(p, lid);
+  const dayTarget = p.plan.days[p.todayKey]?.availableMinutes ?? 60;
   return (
     <LessonDetailScreen
       lessonId={lid}
       db={state}
       progress={state.lessonProgress[lid]}
+      completedUnitIds={p.syncedCompletedUnitIds}
       direction={p.direction}
       shuffle={p.shuffle}
       showKanji={p.showKanji}
@@ -117,16 +120,27 @@ function LessonDetailRoute({ p, lid }: { p: MainRouteProps; lid: number }) {
       onOpenExam={p.onSetExam}
       onQuickNote={p.onOpenNote}
       onUpdateAiConfig={p.store.updateAiConfig}
+      onToggleUnits={(ids, done, mins) =>
+        p.store.toggleUnitsBatch(ids, done, mins, p.todayKey, dayTarget)
+      }
     />
   );
 }
 
 function IntroRoute({ p, dayTarget }: { p: MainRouteProps; dayTarget: number }) {
-  const doneIds = p.store.state.completedUnitIds;
+  const doneIds = p.syncedCompletedUnitIds;
   const isDone = ['u-0-kana', 'u-0-mora', 'u-0-pitch'].every((id) => doneIds.includes(id));
   const markAll = () => {
-    for (const id of ['u-0-kana', 'u-0-mora', 'u-0-pitch'])
-      if (!doneIds.includes(id)) p.store.toggleUnitCompleted(id, true, 20, p.todayKey, dayTarget);
+    const missing = ['u-0-kana', 'u-0-mora', 'u-0-pitch'].filter((id) => !doneIds.includes(id));
+    if (missing.length > 0) p.store.toggleUnitsBatch(missing, true, 60, p.todayKey, dayTarget);
+    else
+      p.store.toggleUnitsBatch(
+        ['u-0-kana', 'u-0-mora', 'u-0-pitch'],
+        false,
+        60,
+        p.todayKey,
+        dayTarget
+      );
   };
   return (
     <LessonIntroScreen
@@ -252,7 +266,8 @@ export function TabContentView({ p }: { p: MainRouteProps }) {
         streak={p.streak}
         todayDateKey={p.todayKey}
         config={state.scheduleConfig}
-        completedUnitIds={state.completedUnitIds}
+        completedUnitIds={p.syncedCompletedUnitIds}
+        dailyLogs={state.dailyLogs}
         loggedMinutesToday={state.dailyLogs[p.todayKey]?.studiedMinutes ?? 0}
         onUpdateWeeklyRule={p.store.updateWeeklyRule}
         onSetDateOverride={p.store.setDateOverride}
@@ -261,13 +276,17 @@ export function TabContentView({ p }: { p: MainRouteProps }) {
         onLogMinutes={(m) => p.store.logStudyMinutes(m, 0, p.todayKey, dayTarget)}
         onOpenLesson={(id) => (id === 0 ? p.onSetIntro(true) : p.onSetLesson(id))}
         onOpenExam={p.onSetExam}
+        onOpenSrs={() => {
+          p.onSetPracticeRoute({ subTab: 'srs' });
+          p.onSetTab('practice');
+        }}
       />
     );
   if (p.activeTab === 'roadmap')
     return (
       <HomeScreen
         lessonProgress={state.lessonProgress}
-        completedUnitIds={state.completedUnitIds}
+        completedUnitIds={p.syncedCompletedUnitIds}
         onOpenIntro={() => p.onSetIntro(true)}
         onSelectLesson={p.onSetLesson}
         onOpenExam={p.onSetExam}

@@ -1,3 +1,4 @@
+import { mergeSyncedCompletedUnits } from '../core/planner/progress-sync';
 import { updateKanjiSrs, updateVocabSrs } from '../core/srs/srs-scheduler';
 import type { AppSettings, LessonProgress, StudyDatabaseState } from '../types/progress';
 import type { CardDirection } from '../types/session';
@@ -22,6 +23,10 @@ export function withVocabAnswer(
   };
 }
 
+function withSyncedUnits(next: StudyDatabaseState): StudyDatabaseState {
+  return { ...next, completedUnitIds: mergeSyncedCompletedUnits(next) };
+}
+
 export function withChunkPassed(
   prev: StudyDatabaseState,
   lessonId: number,
@@ -33,12 +38,16 @@ export function withChunkPassed(
     direction === 'ja-to-vi'
       ? { ...cur, passedChunksJaToVi: addUnique(cur.passedChunksJaToVi, chunkIndex) }
       : { ...cur, passedChunksViToJa: addUnique(cur.passedChunksViToJa, chunkIndex) };
-  return { ...prev, lessonProgress: { ...prev.lessonProgress, [lessonId]: updated } };
+  return withSyncedUnits({
+    ...prev,
+    lessonProgress: { ...prev.lessonProgress, [lessonId]: updated }
+  });
 }
 
 export function withLessonReset(prev: StudyDatabaseState, lessonId: number): StudyDatabaseState {
   return {
     ...prev,
+    completedUnitIds: prev.completedUnitIds.filter((id) => id !== `u-${lessonId}-vocab`),
     lessonProgress: { ...prev.lessonProgress, [lessonId]: createEmptyLessonProgress(lessonId) }
   };
 }
@@ -48,10 +57,10 @@ export function withFullLessonPassed(
   lessonId: number
 ): StudyDatabaseState {
   const cur = prev.lessonProgress[lessonId] ?? createEmptyLessonProgress(lessonId);
-  return {
+  return withSyncedUnits({
     ...prev,
     lessonProgress: { ...prev.lessonProgress, [lessonId]: { ...cur, passedFullLesson: true } }
-  };
+  });
 }
 
 export function withKanjiAnswer(
@@ -73,10 +82,10 @@ export function withLessonKanjiPassed(
   lessonId: number
 ): StudyDatabaseState {
   const cur = prev.lessonProgress[lessonId] ?? createEmptyLessonProgress(lessonId);
-  return {
+  return withSyncedUnits({
     ...prev,
     lessonProgress: { ...prev.lessonProgress, [lessonId]: { ...cur, passedKanji: true } }
-  };
+  });
 }
 
 export function withSentencePassed(

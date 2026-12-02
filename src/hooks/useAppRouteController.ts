@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { getTodayDateKey } from '../core/planner/date-utils';
+import { mergeSyncedCompletedUnits } from '../core/planner/progress-sync';
 import { generateStudySchedule } from '../core/planner/schedule-engine';
 import { buildCurriculumCatalog } from '../core/planner/unit-catalog';
 import { isVocabDueForReview } from '../core/srs/srs-scheduler';
@@ -41,16 +42,17 @@ function useAppWorkspace(todayKey: string) {
     () => buildCurriculumCatalog(state.scheduleConfig.includeIntroLesson, state.lessonProgress),
     [state.scheduleConfig.includeIntroLesson, state.lessonProgress]
   );
+  const syncedCompletedUnitIds = useMemo(() => mergeSyncedCompletedUnits(state), [state]);
   const plan = useMemo(
     () =>
       generateStudySchedule(
         catalog,
-        state.completedUnitIds,
+        syncedCompletedUnitIds,
         dueVocab.length,
         state.scheduleConfig,
         todayKey
       ),
-    [catalog, state.completedUnitIds, dueVocab.length, state.scheduleConfig, todayKey]
+    [catalog, syncedCompletedUnitIds, dueVocab.length, state.scheduleConfig, todayKey]
   );
   const streak = useMemo(
     () =>
@@ -62,7 +64,7 @@ function useAppWorkspace(todayKey: string) {
       ),
     [state.dailyLogs, state.scheduleConfig, state.bonusFreezeTokens, todayKey]
   );
-  return { store, dueVocab, plan, streak };
+  return { store, dueVocab, syncedCompletedUnitIds, plan, streak };
 }
 
 function useNavUiState() {
@@ -149,6 +151,7 @@ function buildRouteProps(ws: WorkspaceState, ui: NavUi, todayKey: string): MainR
     showKanji: ui.showKanji,
     todayKey,
     dueVocab: ws.dueVocab,
+    syncedCompletedUnitIds: ws.syncedCompletedUnitIds,
     plan: ws.plan,
     streak: ws.streak,
     ...buildRouteHandlers(ws, ui, todayKey)
