@@ -12,6 +12,18 @@ import { LESSON_10_SENTENCES } from './lesson-10';
 import { LESSON_11_SENTENCES } from './lesson-11';
 import { LESSON_12_SENTENCES } from './lesson-12';
 import { LESSON_13_SENTENCES } from './lesson-13';
+import { LESSON_14_SENTENCES } from './lesson-14';
+import { LESSON_15_SENTENCES } from './lesson-15';
+import { LESSON_16_SENTENCES } from './lesson-16';
+import { LESSON_17_SENTENCES } from './lesson-17';
+import { LESSON_18_SENTENCES } from './lesson-18';
+import { LESSON_19_SENTENCES } from './lesson-19';
+import { LESSON_20_SENTENCES } from './lesson-20';
+import { LESSON_21_SENTENCES } from './lesson-21';
+import { LESSON_22_SENTENCES } from './lesson-22';
+import { LESSON_23_SENTENCES } from './lesson-23';
+import { LESSON_24_SENTENCES } from './lesson-24';
+import { LESSON_25_SENTENCES } from './lesson-25';
 
 export const SENTENCES_BY_LESSON: Readonly<Record<number, readonly TranslationSentence[]>> = {
   1: LESSON_01_SENTENCES,
@@ -26,7 +38,19 @@ export const SENTENCES_BY_LESSON: Readonly<Record<number, readonly TranslationSe
   10: LESSON_10_SENTENCES,
   11: LESSON_11_SENTENCES,
   12: LESSON_12_SENTENCES,
-  13: LESSON_13_SENTENCES
+  13: LESSON_13_SENTENCES,
+  14: LESSON_14_SENTENCES,
+  15: LESSON_15_SENTENCES,
+  16: LESSON_16_SENTENCES,
+  17: LESSON_17_SENTENCES,
+  18: LESSON_18_SENTENCES,
+  19: LESSON_19_SENTENCES,
+  20: LESSON_20_SENTENCES,
+  21: LESSON_21_SENTENCES,
+  22: LESSON_22_SENTENCES,
+  23: LESSON_23_SENTENCES,
+  24: LESSON_24_SENTENCES,
+  25: LESSON_25_SENTENCES
 };
 
 export const ALL_SENTENCES: readonly TranslationSentence[] = [
@@ -42,11 +66,23 @@ export const ALL_SENTENCES: readonly TranslationSentence[] = [
   ...LESSON_10_SENTENCES,
   ...LESSON_11_SENTENCES,
   ...LESSON_12_SENTENCES,
-  ...LESSON_13_SENTENCES
+  ...LESSON_13_SENTENCES,
+  ...LESSON_14_SENTENCES,
+  ...LESSON_15_SENTENCES,
+  ...LESSON_16_SENTENCES,
+  ...LESSON_17_SENTENCES,
+  ...LESSON_18_SENTENCES,
+  ...LESSON_19_SENTENCES,
+  ...LESSON_20_SENTENCES,
+  ...LESSON_21_SENTENCES,
+  ...LESSON_22_SENTENCES,
+  ...LESSON_23_SENTENCES,
+  ...LESSON_24_SENTENCES,
+  ...LESSON_25_SENTENCES
 ];
 
 /**
- * Returns the 15 grammar translation exercises for a given lesson (1..13).
+ * Returns the 15 grammar translation exercises for a given lesson (1..25).
  */
 export function getSentencesByLesson(lessonId: number): readonly TranslationSentence[] {
   return SENTENCES_BY_LESSON[lessonId] ?? [];

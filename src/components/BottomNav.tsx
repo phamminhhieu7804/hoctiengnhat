@@ -1,49 +1,41 @@
-import { BookOpen, Languages, PenTool, Settings } from 'lucide-react';
-
-export type MainTab = 'learn' | 'kanji' | 'translate' | 'stats';
+import type { AppTab } from '../types/navigation';
+import { NAV_ITEMS } from './nav-items';
 
 interface BottomNavProps {
-  readonly activeTab: MainTab;
+  readonly activeTab: AppTab;
+  readonly onChange: (tab: AppTab) => void;
   readonly dueCount: number;
-  readonly onSelect: (tab: MainTab) => void;
+  readonly mistakeCount: number;
 }
 
-const TABS: readonly { id: MainTab; label: string; Icon: typeof BookOpen }[] = [
-  { id: 'learn', label: 'Học bài', Icon: BookOpen },
-  { id: 'kanji', label: 'Chữ Hán', Icon: PenTool },
-  { id: 'translate', label: 'Luyện dịch', Icon: Languages },
-  { id: 'stats', label: 'Tiến độ', Icon: Settings }
-];
-
-/**
- * Mobile bottom navigation bar with 44px+ accessible touch targets.
- */
-export function BottomNav({ activeTab, dueCount, onSelect }: BottomNavProps) {
+export function BottomNav({ activeTab, onChange, dueCount, mistakeCount }: BottomNavProps) {
   return (
     <nav
       aria-label="Điều hướng chính"
-      className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--color-border-default)] bg-[var(--color-bg-surface)]/95 backdrop-blur pb-safe"
+      className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--ux-line)] bg-[var(--ux-surface)]/95 backdrop-blur-md pb-safe md:hidden"
     >
-      <div className="mx-auto grid max-w-md grid-cols-4 px-2 pt-1.5">
-        {TABS.map(({ id, label, Icon }) => {
-          const isActive = activeTab === id;
+      <div className="mx-auto grid max-w-lg grid-cols-5 px-1 py-1.5">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          const badge = item.id === 'practice' ? dueCount : item.id === 'notes' ? mistakeCount : 0;
+
           return (
             <button
-              key={id}
+              key={item.id}
               type="button"
-              onClick={() => onSelect(id)}
-              aria-current={isActive ? 'page' : undefined}
-              className={`relative flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] font-semibold transition-colors ${
-                isActive
-                  ? 'text-[var(--color-brand-primary)]'
-                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+              onClick={() => onChange(item.id)}
+              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-colors ${
+                active
+                  ? 'bg-[var(--ux-accent-soft)] text-[var(--ux-accent)]'
+                  : 'text-[var(--ux-ink-2)] hover:text-[var(--ux-ink)]'
               }`}
             >
-              <Icon className="h-5 w-5" strokeWidth={isActive ? 2.4 : 1.9} />
-              <span>{label}</span>
-              {id === 'learn' && dueCount > 0 && (
-                <span className="font-mono-num absolute right-3 top-1 rounded-full bg-[var(--color-danger)] px-1.5 py-0.5 text-[10px] leading-none text-[var(--color-text-on-primary)]">
-                  {dueCount > 99 ? '99+' : dueCount}
+              <Icon className="h-4 w-4" />
+              <span>{item.label}</span>
+              {badge > 0 && (
+                <span className="absolute right-2 top-1 rounded-full bg-[var(--ux-danger)] px-1 text-[9px] font-bold leading-tight text-white">
+                  {badge > 99 ? '99+' : badge}
                 </span>
               )}
             </button>

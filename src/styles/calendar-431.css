@@ -1,0 +1,217 @@
+/* Lucian UX/UI Prompt #431 style adapted for Japanese N5 Planner with --ux-* tokens */
+.u431-card {
+  width: 100%;
+  background: var(--ux-surface);
+  border: 1px solid var(--ux-line);
+  border-radius: 22px;
+  padding: 16px;
+  box-shadow: 0 18px 40px -28px var(--ux-shadow);
+  color: var(--ux-ink);
+}
+
+.u431-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.u431-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.u431-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.u431-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--ux-line);
+  background: var(--ux-surface-2);
+  color: var(--ux-ink-2);
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.25s var(--ux-spring),
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.u431-btn:hover {
+  background: var(--ux-surface-3);
+  color: var(--ux-ink);
+}
+
+.u431-btn:active {
+  transform: scale(0.92);
+}
+
+.u431-today-btn {
+  padding: 0 10px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--ux-line);
+  background: var(--ux-accent-soft);
+  color: var(--ux-accent);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    transform 0.25s var(--ux-spring),
+    opacity 0.2s;
+}
+
+.u431-today-btn:active {
+  transform: scale(0.95);
+}
+
+.u431-wd {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.u431-wd span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ux-ink-3);
+  padding: 4px 0;
+}
+
+.u431-vp {
+  position: relative;
+  overflow: hidden;
+}
+
+.u431-gr {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.u431-gr.u431-inR {
+  animation: u431-slideInR 0.26s var(--ux-ease) both;
+}
+
+.u431-gr.u431-inL {
+  animation: u431-slideInL 0.26s var(--ux-ease) both;
+}
+
+@keyframes u431-slideInR {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes u431-slideInL {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.u431-d {
+  position: relative;
+  height: 46px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px;
+  color: var(--ux-ink);
+  transition:
+    background-color 0.18s var(--ux-ease),
+    transform 0.25s var(--ux-spring),
+    border-color 0.18s;
+}
+
+.u431-d:hover {
+  background: var(--ux-surface-2);
+}
+
+.u431-d[data-out='true'] {
+  color: var(--ux-ink-3);
+  opacity: 0.45;
+}
+
+.u431-d[data-today='true'] {
+  border-color: var(--ux-accent-2);
+}
+
+.u431-d[data-selected='true'] {
+  background: var(--ux-accent);
+  color: var(--ux-accent-ink);
+  box-shadow: 0 8px 18px -8px var(--ux-shadow-strong);
+  transform: scale(1.03);
+}
+
+.u431-num {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.u431-meta {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 10px;
+}
+
+.u431-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.u431-dot-done {
+  background: var(--ux-mint);
+}
+
+.u431-dot-plan {
+  background: var(--ux-accent-2);
+}
+
+.u431-dot-rest {
+  background: var(--ux-ink-3);
+}
+
+.u431-dot-milestone {
+  background: var(--ux-warn);
+}
+
+.u431-d[data-selected='true'] .u431-dot {
+  box-shadow: 0 0 0 1.5px var(--ux-accent);
+}
+
+.u431-min {
+  font-size: 9px;
+  line-height: 1;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}

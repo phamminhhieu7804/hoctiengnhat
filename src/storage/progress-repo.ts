@@ -1,6 +1,11 @@
 import { openDB, type IDBPDatabase } from 'idb';
 import type { StudyDatabaseState } from '../types/progress';
-import { createInitialDatabaseState, DEFAULT_SETTINGS } from './defaults';
+import {
+  createDefaultScheduleConfig,
+  createInitialDatabaseState,
+  DEFAULT_AI_CONFIG,
+  DEFAULT_SETTINGS
+} from './defaults';
 
 const DB_NAME = 'minna-n5-flashcard-db';
 const DB_VERSION = 1;
@@ -23,14 +28,36 @@ function getDb(): Promise<IDBPDatabase> {
   return dbPromise;
 }
 
-function mergeWithDefaults(raw: Partial<StudyDatabaseState> | undefined): StudyDatabaseState {
+/**
+ * Safely merges legacy v1 data or partial backups with new v2 planner/notes/exam defaults.
+ */
+export function mergeStudyStateWithDefaults(
+  raw: Partial<StudyDatabaseState> | undefined
+): StudyDatabaseState {
   const empty = createInitialDatabaseState();
   if (!raw) return empty;
+  const defaultSched = createDefaultScheduleConfig();
   return {
     vocabProgress: raw.vocabProgress ?? empty.vocabProgress,
     kanjiProgress: raw.kanjiProgress ?? empty.kanjiProgress,
     lessonProgress: raw.lessonProgress ?? empty.lessonProgress,
-    settings: { ...DEFAULT_SETTINGS, ...(raw.settings ?? {}) }
+    settings: { ...DEFAULT_SETTINGS, ...(raw.settings ?? {}) },
+    scheduleConfig: {
+      ...defaultSched,
+      ...(raw.scheduleConfig ?? {}),
+      weeklyRules: {
+        ...defaultSched.weeklyRules,
+        ...(raw.scheduleConfig?.weeklyRules ?? {})
+      },
+      dateOverrides: raw.scheduleConfig?.dateOverrides ?? {}
+    },
+    completedUnitIds: raw.completedUnitIds ?? [],
+    dailyLogs: raw.dailyLogs ?? {},
+    bonusFreezeTokens: raw.bonusFreezeTokens ?? empty.bonusFreezeTokens,
+    notes: raw.notes ?? [],
+    examAttempts: raw.examAttempts ?? [],
+    mistakeLogs: raw.mistakeLogs ?? [],
+    aiConfig: { ...DEFAULT_AI_CONFIG, ...(raw.aiConfig ?? {}) }
   };
 }
 
@@ -43,7 +70,7 @@ export async function loadStudyDatabase(): Promise<StudyDatabaseState> {
       const db = await getDb();
       const stored = (await db.get(STORE_NAME, STATE_KEY)) as
         Partial<StudyDatabaseState> | undefined;
-      if (stored) return mergeWithDefaults(stored);
+      if (stored) return mergeStudyStateWithDefaults(stored);
     }
   } catch {
     // Fall back to localStorage when IndexedDB is unavailable.
@@ -51,7 +78,7 @@ export async function loadStudyDatabase(): Promise<StudyDatabaseState> {
 
   try {
     const raw = localStorage.getItem(FALLBACK_KEY);
-    if (raw) return mergeWithDefaults(JSON.parse(raw) as Partial<StudyDatabaseState>);
+    if (raw) return mergeStudyStateWithDefaults(JSON.parse(raw) as Partial<StudyDatabaseState>);
   } catch {
     // Ignore storage read errors in restricted environments.
   }

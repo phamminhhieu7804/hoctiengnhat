@@ -23,6 +23,18 @@
       rel="stylesheet"
     />
     <title>Minna N5 — Học Flashcard & Kanji PWA</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('minna-n5-study-state-v1');
+          var theme = raw ? JSON.parse(raw)?.settings?.theme : null;
+          if (!theme) {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

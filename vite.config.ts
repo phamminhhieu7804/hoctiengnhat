@@ -11,12 +11,12 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Minna N5 — Học Flashcard & Kanji',
+        name: 'Minna N5 — Học Tiếng Nhật Toàn Diện 25 Bài',
         short_name: 'Minna N5',
         description:
-          'PWA học 547 từ vựng Minna no Nihongo Bài 1–13, luyện Kanji On/Kun/Hán Việt và 195 câu dịch ngữ pháp N5.',
-        theme_color: '#2B4C7E',
-        background_color: '#FAF8F5',
+          'PWA học 896 từ vựng Minna no Nihongo Bài 1–25, 496 Kanji, 375 câu dịch, lịch phân bổ tự do & 52 đề kiểm tra.',
+        theme_color: '#6A57F2',
+        background_color: '#F4F2EE',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

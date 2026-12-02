@@ -1,3 +1,9 @@
+import type { AiConfig } from './ai';
+import type { ExamAttempt, MistakeRecord } from './exam';
+import type { StudyNote } from './notes';
+import type { StudyScheduleConfig } from './planner';
+import type { DailyActivityLog } from './streak';
+
 export interface VocabProgress {
   readonly vocabId: string;
   readonly srsLevel: number;
@@ -24,12 +30,15 @@ export interface LessonProgress {
   readonly passedFullLesson: boolean;
   readonly passedKanji: boolean;
   readonly passedSentenceIds: readonly string[];
+  readonly exam1BestScore?: number;
+  readonly exam2BestScore?: number;
 }
 
 export type StrictnessMode = 'group' | 'lesson';
 
 export interface AppSettings {
   readonly defaultShowKanji: boolean;
+  readonly defaultShowFurigana: boolean;
   readonly shuffleEnabled: boolean;
   readonly autoPlayAudio: boolean;
   readonly romajiImeEnabled: boolean;
@@ -42,4 +51,12 @@ export interface StudyDatabaseState {
   readonly kanjiProgress: Record<string, KanjiProgress>;
   readonly lessonProgress: Record<number, LessonProgress>;
   readonly settings: AppSettings;
+  readonly scheduleConfig: StudyScheduleConfig;
+  readonly completedUnitIds: readonly string[];
+  readonly dailyLogs: Record<string, DailyActivityLog>;
+  readonly bonusFreezeTokens: number;
+  readonly notes: readonly StudyNote[];
+  readonly examAttempts: readonly ExamAttempt[];
+  readonly mistakeLogs: readonly MistakeRecord[];
+  readonly aiConfig: AiConfig;
 }

@@ -1,51 +1,54 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { App } from '../src/App';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import App from '../src/App';
 
-describe('Minna N5 PWA End-to-End UI Flow', () => {
-  it('renders 13 lessons and runs flashcard Kanji toggle, grading, and zero-mistake reset', async () => {
-    render(<App />);
-    expect(await screen.findByText(/Minna N5 • 13 Bài/i)).toBeInTheDocument();
-    expect(screen.getByText('Bài 1')).toBeInTheDocument();
-    expect(screen.getByText('Bài 13')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('Bài 1'));
-    expect(screen.getByText(/Chia nhóm học/i)).toBeInTheDocument();
-
-    fireEvent.click(screen.getAllByRole('button', { name: 'Học' })[0]);
-    const toggleBtn = screen.getByRole('button', { name: /Chữ Hán:/i });
-    expect(toggleBtn).toHaveTextContent('BẬT');
-    fireEvent.click(toggleBtn);
-    expect(toggleBtn).toHaveTextContent('TẮT');
-
-    const input = screen.getByPlaceholderText(/Ví dụ: học sinh/i);
-    fireEvent.change(input, { target: { value: 'sai hoàn toàn' } });
-    fireEvent.click(screen.getByRole('button', { name: /Kiểm tra đáp án/i }));
-
-    expect(screen.getByText(/Mặt sau • Hiragana/i)).toBeInTheDocument();
-    const resetBtn = screen.getByRole('button', { name: /Học lại toàn bộ từ đầu/i });
-    fireEvent.click(resetBtn);
-    expect(
-      screen.getByText((_, node) => node?.textContent === 'Thẻ 1/10 • Đã làm lại 1 lần')
-    ).toBeInTheDocument();
+describe('App E2E Flow: Planner, 25-Lesson Roadmap, Notes, Theme & Exams', () => {
+  beforeEach(() => {
+    if (typeof window !== 'undefined' && typeof window.localStorage?.clear === 'function') {
+      window.localStorage.clear();
+    }
   });
 
-  it('switches to Kanji On/Kun/Han-Viet and 195 Sentences tabs', async () => {
+  it('loads Today Planner with Lucian #431 calendar, toggles dark mode (#447), opens Lesson 14 studio & Quick Note', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Chữ Hán/i }));
-    expect(await screen.findByText(/317 chữ Hán/i)).toBeInTheDocument();
-    expect(screen.getByText('Âm Hán Việt')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Luyện dịch/i }));
-    expect(await screen.findByText(/Luyện Dịch 195 Câu/i)).toBeInTheDocument();
-  });
+    await waitFor(() => {
+      expect(screen.getByRole('region', { name: 'Lịch phân bổ học tập' })).toBeInTheDocument();
+    });
 
-  it('toggles animated Dark mode sky switch and updates data-theme attribute', async () => {
-    render(<App />);
-    const toggle = await screen.findByRole('switch', { name: 'Dark mode' });
-    expect(toggle).toHaveAttribute('aria-checked', 'false');
-    fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-checked', 'true');
+    // Toggle dark mode via Lucian #447 SkyThemeToggle
+    const themeSwitch = screen.getAllByRole('switch', { name: 'Dark mode' })[0];
+    fireEvent.click(themeSwitch);
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+
+    // Open Quick Note drawer and save a note
+    fireEvent.click(screen.getAllByRole('button', { name: /ghi chú nhanh|mở ghi chú nhanh/i })[0]);
+    fireEvent.change(screen.getByPlaceholderText(/tiêu đề ngắn/i), {
+      target: { value: 'Nhớ thể て' }
+    });
+    fireEvent.change(screen.getByPlaceholderText(/viết quy tắc/i), {
+      target: { value: '行きます → いって' }
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu ghi chú' }));
+
+    // Navigate to Roadmap tab and open Lesson 14
+    fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
+    await waitFor(() => {
+      expect(screen.getByText('Lộ trình Minna N5 • 25 Bài')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText('Bài 14'));
+    await waitFor(() => {
+      expect(screen.getByText('2. Ngữ pháp & Bẫy')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: '2. Ngữ pháp & Bẫy' }));
+    expect(screen.getByText(/Ngữ pháp trọng tâm/i)).toBeInTheDocument();
+
+    // Navigate to Notes tab and confirm saved note appears
+    fireEvent.click(screen.getAllByRole('button', { name: 'Ghi chép' })[0]);
+    await waitFor(() => {
+      expect(screen.getByText('Nhớ thể て')).toBeInTheDocument();
+    });
   });
 });

@@ -1,161 +1,203 @@
-import { AlertTriangle, RotateCcw } from 'lucide-react';
-import { ProgressBar } from '../../components/ProgressBar';
-import { SkyThemeToggle } from '../../components/SkyThemeToggle';
-import { calculateLessonMastery } from '../../core/srs/mastery-calculator';
-import { isVocabDueForReview } from '../../core/srs/srs-scheduler';
-import { LESSONS } from '../../data/lessons';
-import { getSentencesByLesson } from '../../data/sentences';
-import { ALL_VOCAB, getVocabByLesson } from '../../data/vocab';
-import type { StudyDatabaseState } from '../../types/progress';
-import { LessonCard } from './LessonCard';
+import { useState } from 'react';
+import { Award, BookOpen, CheckCircle2, ClipboardCheck, Sparkles } from 'lucide-react';
+import { LESSONS, type LessonMeta } from '../../data/lessons';
+import type { LessonProgress } from '../../types/progress';
 
 interface HomeScreenProps {
-  readonly db: StudyDatabaseState;
-  readonly onOpenLesson: (lessonId: number) => void;
-  readonly onStartDueReview: () => void;
-  readonly onStartMistakesReview: () => void;
-  readonly onToggleTheme: () => void;
+  readonly lessonProgress: Readonly<Record<number, LessonProgress>>;
+  readonly completedUnitIds: readonly string[];
+  readonly onOpenIntro: () => void;
+  readonly onSelectLesson: (lessonId: number) => void;
+  readonly onOpenExam: (examId: string) => void;
 }
 
-function HomeHeader({
-  mastered,
-  total,
-  pct,
-  isDark,
-  onToggleTheme
+const STAGE_FILTERS = [
+  { id: 'all' as const, label: 'Tất cả (25)' },
+  { id: 'stage-1' as const, label: 'Chặng 1 (1–13)' },
+  { id: 'stage-2' as const, label: 'Chặng 2 (14–25)' }
+];
+
+function MilestoneBannerCard({
+  title,
+  subtitle,
+  badge,
+  onClick
 }: {
-  mastered: number;
-  total: number;
-  pct: number;
-  isDark: boolean;
-  onToggleTheme: () => void;
+  title: string;
+  subtitle: string;
+  badge: string;
+  onClick: () => void;
 }) {
   return (
-    <header className="flex items-center justify-between gap-2">
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--ux-accent)]/30 bg-[var(--ux-accent-soft)] p-4 text-left hover:border-[var(--ux-accent)]"
+    >
       <div>
-        <h1 className="text-xl font-extrabold text-[var(--color-text-primary)]">
-          Minna N5 • 13 Bài
-        </h1>
-        <p className="text-xs text-[var(--color-text-secondary)]">
-          Nhớ sâu {mastered}/{total} từ vựng ({pct}%)
+        <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-[var(--ux-accent)]">
+          <Award className="h-3.5 w-3.5" /> {badge}
+        </span>
+        <h3 className="mt-0.5 text-sm font-extrabold">{title}</h3>
+        <p className="text-xs text-[var(--ux-ink-2)]">{subtitle}</p>
+      </div>
+      <span className="shrink-0 rounded-xl bg-[var(--ux-accent)] px-3 py-1.5 text-xs font-bold text-[var(--ux-accent-ink)]">
+        Mở đề
+      </span>
+    </button>
+  );
+}
+
+function LessonGridItem({
+  lesson,
+  prog,
+  onSelect
+}: {
+  lesson: LessonMeta;
+  prog?: LessonProgress;
+  onSelect: () => void;
+}) {
+  const e1 = prog?.exam1BestScore;
+  const e2 = prog?.exam2BestScore;
+  const done = Boolean(
+    prog?.passedFullLesson || (e1 !== undefined && e1 >= 8 && e2 !== undefined && e2 >= 8)
+  );
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className="flex flex-col justify-between rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 text-left hover:border-[var(--ux-accent)]"
+    >
+      <div className="space-y-1">
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--ux-surface-2)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--ux-accent)]">
+            <BookOpen className="h-3 w-3" /> {lesson.title}
+          </span>
+          {done ? (
+            <CheckCircle2 className="h-4 w-4 text-[var(--ux-mint)]" />
+          ) : (
+            <span className="text-[11px] text-[var(--ux-ink-3)]">{lesson.vocabCount} từ</span>
+          )}
+        </div>
+        <h3 className="font-jp text-sm font-bold leading-snug">{lesson.topic}</h3>
+        <p className="line-clamp-2 text-xs text-[var(--ux-ink-2)]">
+          {lesson.grammarSummary.join(' • ')}
         </p>
       </div>
-      <SkyThemeToggle isDark={isDark} onToggle={onToggleTheme} size="sm" />
-    </header>
+      <div className="mt-2.5 flex items-center justify-between border-t border-[var(--ux-line)] pt-2 text-[11px] font-semibold text-[var(--ux-ink-2)]">
+        <span className="inline-flex items-center gap-1">
+          <ClipboardCheck className="h-3.5 w-3.5 text-[var(--ux-accent-2)]" /> {e1 ?? '-'}/
+          {e2 ?? '-'}
+        </span>
+        <span className="inline-flex items-center gap-1 text-[var(--ux-accent)]">
+          <Sparkles className="h-3 w-3" /> 4 bước
+        </span>
+      </div>
+    </button>
   );
 }
 
-function SrsReviewBanner({
-  dueCount,
-  mistakeCount,
-  onStartDueReview,
-  onStartMistakesReview
-}: {
-  dueCount: number;
-  mistakeCount: number;
-  onStartDueReview: () => void;
-  onStartMistakesReview: () => void;
-}) {
+function IntroCard({ introDone, onOpenIntro }: { introDone: boolean; onOpenIntro: () => void }) {
   return (
-    <section className="rounded-2xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] p-4">
-      <div className="flex items-center justify-between gap-2">
+    <button
+      type="button"
+      onClick={onOpenIntro}
+      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 text-left hover:border-[var(--ux-accent)]"
+    >
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--ux-accent-soft)] text-sm font-extrabold text-[var(--ux-accent)]">
+          0
+        </span>
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-brand-primary)]">
-            Lịch ôn tập nhớ lâu (SRS)
-          </p>
-          <p className="mt-0.5 text-sm font-semibold">
-            {dueCount > 0 ? `Có ${dueCount} từ đến hạn ôn hôm nay` : 'Hôm nay chưa có từ đến hạn'}
+          <h2 className="text-sm font-extrabold">Bài 0: Hiragana, Katakana, Mora & Trọng âm</h2>
+          <p className="text-xs text-[var(--ux-ink-2)]">
+            Trường âm, xúc âm っ, 4 kiểu Pitch Accent & câu lớp học.
           </p>
         </div>
-        {dueCount > 0 && (
-          <button
-            type="button"
-            onClick={onStartDueReview}
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[var(--color-brand-primary)] px-3.5 text-xs font-bold text-[var(--color-text-on-primary)]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" /> Ôn ngay
-          </button>
-        )}
       </div>
-      {mistakeCount > 0 && (
-        <button
-          type="button"
-          onClick={onStartMistakesReview}
-          className="mt-3 flex min-h-10 w-full items-center justify-between rounded-xl bg-[var(--color-danger-soft)] px-3 text-xs font-semibold text-[var(--color-danger)]"
-        >
-          <span className="inline-flex items-center gap-1.5">
-            <AlertTriangle className="h-4 w-4" /> Sổ tay từ hay sai ({mistakeCount} từ)
-          </span>
-          <span>Ôn lại ngay →</span>
-        </button>
-      )}
-    </section>
+      <span
+        className={`text-xs font-bold ${introDone ? 'text-[var(--ux-mint)]' : 'text-[var(--ux-accent)]'}`}
+      >
+        {introDone ? '✓ Đã xong' : 'Học ngay →'}
+      </span>
+    </button>
   );
 }
 
-function LessonListSection({
-  db,
-  onOpenLesson
+function RoadmapHeader({
+  filter,
+  onFilter
 }: {
-  db: StudyDatabaseState;
-  onOpenLesson: (id: number) => void;
+  filter: 'all' | 'stage-1' | 'stage-2';
+  onFilter: (f: 'all' | 'stage-1' | 'stage-2') => void;
 }) {
   return (
-    <section aria-label="Danh sách 13 bài học" className="space-y-2.5">
-      <h2 className="text-sm font-bold">Lộ trình 13 bài học</h2>
-      {LESSONS.map((lesson) => (
-        <LessonCard
-          key={lesson.id}
-          lesson={lesson}
-          onOpen={onOpenLesson}
-          summary={calculateLessonMastery(
-            lesson.id,
-            getVocabByLesson(lesson.id),
-            db.vocabProgress,
-            db.lessonProgress[lesson.id],
-            getSentencesByLesson(lesson.id).length
-          )}
-        />
-      ))}
-    </section>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 className="text-xl font-extrabold">Lộ trình Minna N5 • 25 Bài</h1>
+        <p className="text-xs text-[var(--ux-ink-2)]">
+          Giai đoạn 0, Chặng 1 (1–13), Chặng 2 (14–25) & 52 đề kiểm tra.
+        </p>
+      </div>
+      <div className="flex gap-1.5">
+        {STAGE_FILTERS.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            onClick={() => onFilter(f.id)}
+            className={`rounded-xl px-3 py-1.5 text-xs font-bold ${filter === f.id ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]' : 'border border-[var(--ux-line)] bg-[var(--ux-surface)]'}`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
-/**
- * Main mobile Home screen displaying SRS due reviews and the 13-lesson Minna N5 roadmap.
- */
 export function HomeScreen({
-  db,
-  onOpenLesson,
-  onStartDueReview,
-  onStartMistakesReview,
-  onToggleTheme
+  lessonProgress,
+  completedUnitIds,
+  onOpenIntro,
+  onSelectLesson,
+  onOpenExam
 }: HomeScreenProps) {
-  const now = Date.now();
-  const dueCount = ALL_VOCAB.filter((v) => isVocabDueForReview(db.vocabProgress[v.id], now)).length;
-  const mistakeCount = ALL_VOCAB.filter(
-    (v) => (db.vocabProgress[v.id]?.mistakeCount ?? 0) > 0
-  ).length;
-  const mastered = ALL_VOCAB.filter((v) => (db.vocabProgress[v.id]?.srsLevel ?? 0) >= 2).length;
-  const totalPct = Math.round((mastered / ALL_VOCAB.length) * 100);
+  const [stageFilter, setStageFilter] = useState<'all' | 'stage-1' | 'stage-2'>('all');
+  const filteredLessons = LESSONS.filter((l) =>
+    stageFilter === 'stage-1' ? l.id <= 13 : stageFilter === 'stage-2' ? l.id >= 14 : true
+  );
+  const introDone = ['u-0-kana', 'u-0-mora', 'u-0-pitch'].every((id) =>
+    completedUnitIds.includes(id)
+  );
 
   return (
-    <div className="space-y-4">
-      <HomeHeader
-        mastered={mastered}
-        total={ALL_VOCAB.length}
-        pct={totalPct}
-        isDark={db.settings.theme === 'dark'}
-        onToggleTheme={onToggleTheme}
-      />
-      <ProgressBar percent={totalPct} heightClass="h-2.5" />
-      <SrsReviewBanner
-        dueCount={dueCount}
-        mistakeCount={mistakeCount}
-        onStartDueReview={onStartDueReview}
-        onStartMistakesReview={onStartMistakesReview}
-      />
-      <LessonListSection db={db} onOpenLesson={onOpenLesson} />
+    <div className="space-y-5">
+      <RoadmapHeader filter={stageFilter} onFilter={setStageFilter} />
+      <IntroCard introDone={introDone} onOpenIntro={onOpenIntro} />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {filteredLessons.map((l) => (
+          <LessonGridItem
+            key={l.id}
+            lesson={l}
+            prog={lessonProgress[l.id]}
+            onSelect={() => onSelectLesson(l.id)}
+          />
+        ))}
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        <MilestoneBannerCard
+          badge="Sau Bài 13 • Chặng 1"
+          title="Mini Test Chặng 1 (30 Câu)"
+          subtitle="Tổng kiểm tra Trợ từ, Tính từ, Lượng từ & Mong muốn."
+          onClick={() => onOpenExam('exam-mini-c1')}
+        />
+        <MilestoneBannerCard
+          badge="Sau Bài 25 • Đầu ra N5"
+          title="Đề Thi Thử JLPT N5 (40 Câu)"
+          subtitle="Đánh giá toàn diện 25 bài: Kanji, Chia 5 thể & Điều kiện."
+          onClick={() => onOpenExam('exam-mock-n5')}
+        />
+      </div>
     </div>
   );
 }

@@ -19,7 +19,7 @@ function LessonFilterChips({
   selected: number | 'all';
   onSelect: (v: number | 'all') => void;
 }) {
-  const options: (number | 'all')[] = ['all', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+  const options: (number | 'all')[] = ['all', ...Array.from({ length: 25 }, (_, i) => i + 1)];
   return (
     <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
       {options.map((opt) => (
@@ -29,7 +29,7 @@ function LessonFilterChips({
           onClick={() => onSelect(opt)}
           className={`min-h-9 shrink-0 rounded-xl px-3 text-xs font-bold ${selected === opt ? 'bg-[var(--color-brand-primary)] text-[var(--color-text-on-primary)]' : 'border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)]'}`}
         >
-          {opt === 'all' ? 'Tất cả (317)' : `Bài ${opt}`}
+          {opt === 'all' ? `Tất cả (${KANJI_DICTIONARY.length})` : `Bài ${opt}`}
         </button>
       ))}
     </div>

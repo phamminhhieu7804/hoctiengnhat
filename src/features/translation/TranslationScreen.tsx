@@ -15,7 +15,7 @@ interface TranslationScreenProps {
 function LessonStrip({ lessonId, onSelect }: { lessonId: number; onSelect: (id: number) => void }) {
   return (
     <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
-      {Array.from({ length: 13 }, (_, i) => i + 1).map((id) => (
+      {Array.from({ length: 25 }, (_, i) => i + 1).map((id) => (
         <button
           key={id}
           type="button"
