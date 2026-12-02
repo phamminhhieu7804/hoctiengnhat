@@ -49,6 +49,10 @@ describe('App E2E Flow: Quick Notes & Synced Roadmap', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '2. Ngữ pháp & Bẫy' }));
     expect(screen.getByText(/Ngữ pháp trọng tâm/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Ví dụ làm quen \(3 câu mẫu\):/i).length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText(/Luyện Cụm 5 mẫu #/i).length).toBeGreaterThanOrEqual(1);
+    fireEvent.click(screen.getAllByRole('button', { name: /Làm bài tập \(10 câu\)/i })[0]);
+    expect(screen.getByText(/Câu 1\/10/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Ghi chép' })[0]);
     await waitFor(() => expect(screen.getByText('Nhớ thể て')).toBeInTheDocument());

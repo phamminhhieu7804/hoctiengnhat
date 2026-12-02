@@ -4,6 +4,8 @@ import { loadStudyDatabase, saveStudyDatabase } from '../storage/progress-repo';
 import {
   withChunkPassed,
   withFullLessonPassed,
+  withGrammarCheckpointPassed,
+  withGrammarLearnedToggled,
   withKanjiAnswer,
   withLessonKanjiPassed,
   withLessonReset,
@@ -44,6 +46,10 @@ function buildStoreActions(commit: (fn: (prev: StudyDatabaseState) => StudyDatab
     markLessonKanjiPassed: (lessonId: number) => commit((p) => withLessonKanjiPassed(p, lessonId)),
     markSentencePassed: (lessonId: number, sid: string) =>
       commit((p) => withSentencePassed(p, lessonId, sid)),
+    toggleGrammarLearned: (grammarId: string, forceDone?: boolean) =>
+      commit((p) => withGrammarLearnedToggled(p, grammarId, forceDone)),
+    markGrammarCheckpointPassed: (checkpointId: string, grammarIds: readonly string[] = []) =>
+      commit((p) => withGrammarCheckpointPassed(p, checkpointId, grammarIds)),
     updateSettings: (patch: Partial<AppSettings>) => commit((p) => withUpdatedSettings(p, patch)),
     updateScheduleConfig: (patch: Partial<StudyScheduleConfig>) =>
       commit((p) => withScheduleConfig(p, patch)),

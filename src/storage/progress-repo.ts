@@ -52,6 +52,8 @@ export function mergeStudyStateWithDefaults(
       dateOverrides: raw.scheduleConfig?.dateOverrides ?? {}
     },
     completedUnitIds: raw.completedUnitIds ?? [],
+    learnedGrammarIds: raw.learnedGrammarIds ?? [],
+    passedGrammarCheckpointIds: raw.passedGrammarCheckpointIds ?? [],
     dailyLogs: raw.dailyLogs ?? {},
     bonusFreezeTokens: raw.bonusFreezeTokens ?? empty.bonusFreezeTokens,
     notes: raw.notes ?? [],

@@ -53,6 +53,8 @@ export interface StudyDatabaseState {
   readonly settings: AppSettings;
   readonly scheduleConfig: StudyScheduleConfig;
   readonly completedUnitIds: readonly string[];
+  readonly learnedGrammarIds: readonly string[];
+  readonly passedGrammarCheckpointIds: readonly string[];
   readonly dailyLogs: Record<string, DailyActivityLog>;
   readonly bonusFreezeTokens: number;
   readonly notes: readonly StudyNote[];

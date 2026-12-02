@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, BookCheck, Eye, EyeOff, Languages, PenSquare, PenTool } from 'lucide-react';
+import { BookCheck, Languages, PenTool } from 'lucide-react';
 import { buildVocabChunks, type VocabChunk } from '../../core/session/chunk-builder';
 import { getLessonGuide } from '../../data/guides';
 import { LESSONS, type LessonMeta } from '../../data/lessons';
@@ -8,6 +8,7 @@ import type { ActiveNoteTarget } from '../../types/navigation';
 import type { LessonProgress, StudyDatabaseState } from '../../types/progress';
 import type { StudyDirection, VocabItem } from '../../types/vocab';
 import { ChunkCard } from './ChunkCard';
+import { LessonHeaderBar } from './LessonHeaderBar';
 import { DialogueCultureAiStep, GrammarAndTrapsStep, LessonExamsStep } from './LessonStepTabs';
 import { LessonSyncBar } from './LessonSyncBar';
 import { StudyConfigBar } from './StudyConfigBar';
@@ -33,6 +34,8 @@ interface LessonDetailScreenProps {
   readonly onQuickNote: (target: ActiveNoteTarget) => void;
   readonly onUpdateAiConfig: (patch: Partial<StudyDatabaseState['aiConfig']>) => void;
   readonly onToggleUnits: (unitIds: readonly string[], done: boolean, mins: number) => void;
+  readonly onToggleGrammarLearned: (grammarId: string) => void;
+  readonly onCheckpointPassed: (checkpointId: string, grammarIds: readonly string[]) => void;
 }
 
 const STEP_TABS = [
@@ -41,78 +44,6 @@ const STEP_TABS = [
   { id: 3 as const, label: '3. Kaiwa & AI' },
   { id: 4 as const, label: '4. Kiểm tra (2 đề)' }
 ];
-
-function HeaderActions({
-  showFurigana,
-  onToggleFurigana,
-  onQuickNote
-}: {
-  showFurigana: boolean;
-  onToggleFurigana: () => void;
-  onQuickNote: () => void;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <button
-        type="button"
-        onClick={onToggleFurigana}
-        className="inline-flex items-center gap-1 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-3 py-1.5 text-xs font-bold"
-      >
-        {showFurigana ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}{' '}
-        Furigana
-      </button>
-      <button
-        type="button"
-        onClick={onQuickNote}
-        className="inline-flex items-center gap-1 rounded-xl bg-[var(--ux-accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--ux-accent)]"
-      >
-        <PenSquare className="h-3.5 w-3.5" /> Ghi chú
-      </button>
-    </div>
-  );
-}
-
-function HeaderTopBar({
-  lesson,
-  hoursLabel,
-  showFurigana,
-  onBack,
-  onToggleFurigana,
-  onQuickNote
-}: {
-  lesson: LessonMeta;
-  hoursLabel: string;
-  showFurigana: boolean;
-  onBack: () => void;
-  onToggleFurigana: () => void;
-  onQuickNote: () => void;
-}) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Quay lại lộ trình"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)]"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-        <div>
-          <p className="text-[11px] font-bold uppercase text-[var(--ux-accent)]">
-            {lesson.title} • {hoursLabel}
-          </p>
-          <h1 className="font-jp text-lg font-extrabold">{lesson.topic}</h1>
-        </div>
-      </div>
-      <HeaderActions
-        showFurigana={showFurigana}
-        onToggleFurigana={onToggleFurigana}
-        onQuickNote={onQuickNote}
-      />
-    </div>
-  );
-}
 
 function StepTabStrip({
   step,
@@ -245,7 +176,15 @@ function StepContent({
   if (step === 1) return <VocabStepPanel lesson={lesson} vocab={vocab} props={props} />;
   if (step === 2 && guide)
     return (
-      <GrammarAndTrapsStep guide={guide} showFurigana={showFuri} onQuickNote={props.onQuickNote} />
+      <GrammarAndTrapsStep
+        guide={guide}
+        showFurigana={showFuri}
+        learnedGrammarIds={props.db.learnedGrammarIds}
+        passedCheckpointIds={props.db.passedGrammarCheckpointIds}
+        onToggleGrammarLearned={props.onToggleGrammarLearned}
+        onCheckpointPassed={props.onCheckpointPassed}
+        onQuickNote={props.onQuickNote}
+      />
     );
   if (step === 3 && guide)
     return (
@@ -276,7 +215,7 @@ export function LessonDetailScreen(props: LessonDetailScreenProps) {
   return (
     <div className="space-y-4">
       <header className="space-y-2.5">
-        <HeaderTopBar
+        <LessonHeaderBar
           lesson={lesson}
           hoursLabel={guide?.estimatedHoursLabel ?? '3–5g'}
           showFurigana={props.db.settings.defaultShowFurigana}

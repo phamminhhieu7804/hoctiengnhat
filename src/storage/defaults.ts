@@ -52,6 +52,8 @@ export function createInitialDatabaseState(): StudyDatabaseState {
     settings: DEFAULT_SETTINGS,
     scheduleConfig: createDefaultScheduleConfig(),
     completedUnitIds: [],
+    learnedGrammarIds: [],
+    passedGrammarCheckpointIds: [],
     dailyLogs: {},
     bonusFreezeTokens: 1,
     notes: [],

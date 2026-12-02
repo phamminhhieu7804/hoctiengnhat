@@ -123,6 +123,8 @@ function LessonDetailRoute({ p, lid }: { p: MainRouteProps; lid: number }) {
       onToggleUnits={(ids, done, mins) =>
         p.store.toggleUnitsBatch(ids, done, mins, p.todayKey, dayTarget)
       }
+      onToggleGrammarLearned={p.store.toggleGrammarLearned}
+      onCheckpointPassed={p.store.markGrammarCheckpointPassed}
     />
   );
 }

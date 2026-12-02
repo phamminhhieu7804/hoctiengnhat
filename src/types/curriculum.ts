@@ -6,12 +6,21 @@ export interface GrammarExample {
   readonly vi: string;
 }
 
+export interface GrammarDrillItem {
+  readonly promptJa: string;
+  readonly promptVi: string;
+  readonly options: readonly string[];
+  readonly correctIndex: number;
+  readonly hintVi: string;
+}
+
 export interface GrammarPoint {
   readonly id: string;
   readonly pattern: string;
   readonly meaningVi: string;
   readonly explanationVi: string;
   readonly examples: readonly GrammarExample[];
+  readonly drill?: GrammarDrillItem;
 }
 
 export interface TrapNote {

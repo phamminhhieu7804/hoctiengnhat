@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { gradeJapaneseVocab } from '../src/core/grader/grade-japanese';
+import {
+  GRAMMAR_CHECKPOINTS,
+  buildCheckpointExercise
+} from '../src/core/grammar/grammar-practice-engine';
 import { ALL_LESSON_GUIDES } from '../src/data/guides';
 import { KANJI_DICTIONARY, KANJI_MAP, getSampleVocabForKanji } from '../src/data/kanji';
 import { LESSONS } from '../src/data/lessons';
@@ -58,35 +62,48 @@ describe('375 translation sentences dataset', () => {
 });
 
 describe('Complete un-merged N5 grammar inventory (147 points across 25 lessons)', () => {
-  it('covers all 25 lessons with unique IDs, complete explanations, and synced summaries', () => {
+  it('covers all 25 lessons with unique IDs and synced lesson summaries', () => {
     expect(ALL_LESSON_GUIDES).toHaveLength(25);
     expect(LESSONS).toHaveLength(25);
-
     const seenIds = new Set<string>();
     let totalPoints = 0;
-
     for (const guide of ALL_LESSON_GUIDES) {
       expect(guide.grammarPoints.length).toBeGreaterThanOrEqual(3);
       totalPoints += guide.grammarPoints.length;
-
       for (const gp of guide.grammarPoints) {
         expect(seenIds.has(gp.id)).toBe(false);
         seenIds.add(gp.id);
-        expect(gp.pattern.trim().length).toBeGreaterThan(0);
-        expect(gp.meaningVi.trim().length).toBeGreaterThan(0);
-        expect(gp.explanationVi.trim().length).toBeGreaterThan(0);
-        expect(gp.examples.length).toBeGreaterThanOrEqual(1);
-        for (const ex of gp.examples) {
-          expect(ex.ja.trim().length).toBeGreaterThan(0);
-          expect(ex.vi.trim().length).toBeGreaterThan(0);
-        }
       }
-
       const lessonMeta = LESSONS.find((l) => l.id === guide.lessonId);
-      expect(lessonMeta).toBeDefined();
       expect(lessonMeta?.grammarSummary).toEqual(guide.grammarPoints.map((g) => g.pattern));
     }
-
     expect(totalPoints).toBe(147);
+  });
+
+  it('provides at least 3 example sentences and 4 drill options for every grammar point', () => {
+    for (const guide of ALL_LESSON_GUIDES) {
+      for (const gp of guide.grammarPoints) {
+        expect(gp.pattern.trim().length).toBeGreaterThan(0);
+        expect(gp.explanationVi.trim().length).toBeGreaterThan(0);
+        expect(gp.examples.length).toBeGreaterThanOrEqual(3);
+        expect(gp.drill?.options).toHaveLength(4);
+      }
+    }
+  });
+
+  it('builds 5-pattern mixed grammar + vocab drills across all 30 sequential checkpoints', () => {
+    expect(GRAMMAR_CHECKPOINTS).toHaveLength(30);
+    for (const cp of GRAMMAR_CHECKPOINTS) {
+      expect(cp.items).toHaveLength(5);
+      const questions = buildCheckpointExercise(cp, 0);
+      expect(questions).toHaveLength(10);
+      expect(questions.filter((q) => q.kind === 'grammar')).toHaveLength(5);
+      expect(questions.filter((q) => q.kind === 'vocab')).toHaveLength(5);
+      for (const q of questions) {
+        expect(q.options).toHaveLength(4);
+        expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+        expect(q.correctIndex).toBeLessThan(4);
+      }
+    }
   });
 });

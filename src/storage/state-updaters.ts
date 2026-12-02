@@ -109,3 +109,31 @@ export function withUpdatedSettings(
 ): StudyDatabaseState {
   return { ...prev, settings: { ...prev.settings, ...patch } };
 }
+
+export function withGrammarLearnedToggled(
+  prev: StudyDatabaseState,
+  grammarId: string,
+  forceDone?: boolean
+): StudyDatabaseState {
+  const cur = prev.learnedGrammarIds ?? [];
+  const exists = cur.includes(grammarId);
+  const shouldAdd = forceDone ?? !exists;
+  const next = shouldAdd ? addUnique(cur, grammarId) : cur.filter((id) => id !== grammarId);
+  return { ...prev, learnedGrammarIds: next };
+}
+
+export function withGrammarCheckpointPassed(
+  prev: StudyDatabaseState,
+  checkpointId: string,
+  grammarIds: readonly string[] = []
+): StudyDatabaseState {
+  let nextLearned = prev.learnedGrammarIds ?? [];
+  for (const gid of grammarIds) {
+    nextLearned = addUnique(nextLearned, gid);
+  }
+  return {
+    ...prev,
+    learnedGrammarIds: nextLearned,
+    passedGrammarCheckpointIds: addUnique(prev.passedGrammarCheckpointIds ?? [], checkpointId)
+  };
+}
