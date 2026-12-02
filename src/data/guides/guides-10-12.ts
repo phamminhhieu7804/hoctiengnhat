@@ -1,3 +1,4 @@
+import { GRAMMAR_BY_LESSON } from '../grammar';
 import { buildStandardSteps, defineGuide } from './guides-helper';
 
 export const GUIDES_10_12 = [
@@ -14,35 +15,7 @@ export const GUIDES_10_12 = [
       'Luyện hỏi đường đến máy ATM hoặc siêu thị gần nhà.',
       'Làm Đề 10.1 & 10.2, nắm chắc mẫu liệt kê không dứt điểm N1 や N2 など.'
     ),
-    grammarPoints: [
-      {
-        id: 'g10-1',
-        pattern: 'N(địa điểm) に N(vật/người) が あります / います',
-        meaningVi: 'Ở [địa điểm] có [vật/người]',
-        explanationVi: 'Vật vô tri & thực vật dùng あります; người & động vật dùng います.',
-        examples: [
-          {
-            ja: '机の上に写真があります。庭に犬がいます。',
-            kana: 'つくえの うえに しゃしんが あります。',
-            vi: 'Trên bàn có tấm ảnh. Ngoài sân có con chó.'
-          }
-        ]
-      },
-      {
-        id: 'g10-2',
-        pattern: 'N1 や N2 (など)',
-        meaningVi: 'Nào là N1, N2... (liệt kê đại diện)',
-        explanationVi:
-          'Khác với と (liệt kê tất cả), や liệt kê vài món tiêu biểu trong số nhiều thứ.',
-        examples: [
-          {
-            ja: '箱の中に手紙や写真があります。',
-            kana: 'はこの なかに てがみや しゃしんが あります。',
-            vi: 'Trong hộp có thư, ảnh... (và nhiều thứ khác).'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[10],
     trapNotes: [
       {
         id: 'trap-10-ni-de',
@@ -95,35 +68,7 @@ export const GUIDES_10_12 = [
       'Luyện gửi bưu phẩm ở bưu điện và hỏi tần suất làm việc trong tuần.',
       'Làm Đề 11.1 & 11.2, thuộc ngoại lệ ひとり, ふたり, よにん.'
     ),
-    grammarPoints: [
-      {
-        id: 'g11-1',
-        pattern: 'N を [Lượng từ] V',
-        meaningVi: 'Làm V với số lượng [Lượng từ] đối tượng N',
-        explanationVi:
-          'Lượng từ đứng ngay trước động từ, ngăn cách bởi khoảng trống tự nhiên chứ không thêm を.',
-        examples: [
-          {
-            ja: '切手を５枚買いました。',
-            kana: 'きってを ごまい かいました。',
-            vi: 'Tôi đã mua 5 con tem.'
-          }
-        ]
-      },
-      {
-        id: 'g11-2',
-        pattern: '[Khoảng thời gian] に [Số lần] 回 V / どのくらいかかりますか',
-        meaningVi: 'Tần suất trong một khoảng thời gian / Mất bao lâu?',
-        explanationVi: 'かいます/かかります: mất bao nhiêu tiền hoặc thời gian.',
-        examples: [
-          {
-            ja: '１か月に２回映画を見ます。',
-            kana: 'いっかげつに にかい えいがを みます。',
-            vi: 'Một tháng tôi xem phim 2 lần.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[11],
     trapNotes: [
       {
         id: 'trap-11-counter',
@@ -175,34 +120,7 @@ export const GUIDES_10_12 = [
       'Luyện kể về chuyến đi Kyoto hoặc so sánh các mùa đẹp nhất trong năm.',
       'Làm Đề 12.1 & 12.2, lưu ý câu hỏi chọn 2 thứ luôn dùng どちら.'
     ),
-    grammarPoints: [
-      {
-        id: 'g12-1',
-        pattern: 'N/A-な でした・じゃありませんでした / A-い かったです・くなかったです',
-        meaningVi: 'Quá khứ của Danh từ và Tính từ',
-        explanationVi: 'いい chuyển thành よかったです / よくなかったです.',
-        examples: [
-          {
-            ja: 'きのうのテストはとても難しかったです。',
-            kana: 'きのうの てすとは とても むずかしかったです。',
-            vi: 'Bài kiểm tra hôm qua rất khó.'
-          }
-        ]
-      },
-      {
-        id: 'g12-2',
-        pattern: 'A は B より ～ / A と B と どちらが ～ / [Phạm vi] で いちばん ～',
-        meaningVi: 'So sánh hơn / So sánh giữa 2 thứ / So sánh nhất',
-        explanationVi: 'So sánh giữa 2 đối tượng hỏi bằng どちら, trả lời bằng ～のほうが.',
-        examples: [
-          {
-            ja: '季節の中で秋がいちばん好きです。',
-            kana: 'きせつの なかで あきが いちばん すきです。',
-            vi: 'Trong các mùa tôi thích mùa thu nhất.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[12],
     trapNotes: [
       {
         id: 'trap-12-dochira',

@@ -1,3 +1,4 @@
+import { GRAMMAR_BY_LESSON } from '../grammar';
 import { buildStandardSteps, defineGuide } from './guides-helper';
 
 export const GUIDES_04_06 = [
@@ -14,35 +15,7 @@ export const GUIDES_04_06 = [
       'Luyện hỏi giờ mở/đóng cửa thư viện, bưu điện và giờ làm việc.',
       'Làm Đề 4.1 & 4.2, ôn kỹ biến âm phút (っぷん/ふん) và 4 giờ (よじ).'
     ),
-    grammarPoints: [
-      {
-        id: 'g4-1',
-        pattern: 'V ます / V ません / V ました / V ませんでした',
-        meaningVi: 'Chia 4 thì lịch sự của động từ',
-        explanationVi: 'ます dùng cho hiện tại/tương lai/thói quen; ました dùng cho quá khứ.',
-        examples: [
-          {
-            ja: '毎朝６時に起きます。きのう１１時に寝ました。',
-            kana: 'まいあさ ろくじに おきます。きのう じゅういちじに ねました。',
-            vi: 'Mỗi sáng tôi dậy lúc 6h. Hôm qua tôi ngủ lúc 11h.'
-          }
-        ]
-      },
-      {
-        id: 'g4-2',
-        pattern: '[Thời gian] に V',
-        meaningVi: 'Làm V vào lúc [thời gian]',
-        explanationVi:
-          'Chỉ gắn に với mốc thời gian có số cụ thể (giờ, ngày, tháng). Không gắn vào きょう, あした, まいあさ.',
-        examples: [
-          {
-            ja: '月曜日から金曜日まで働きます。',
-            kana: 'げつようびから きんようびまで はたらきます。',
-            vi: 'Tôi làm việc từ thứ Hai đến thứ Sáu.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[4],
     trapNotes: [
       {
         id: 'trap-4-ni',
@@ -104,35 +77,7 @@ export const GUIDES_04_06 = [
       'Luyện hỏi ga tàu, tàu nào đi đến địa điểm và hỏi ngày sinh nhật.',
       'Làm Đề 5.1 & 5.2, thuộc lòng 10 ngày đầu tháng ngoại lệ.'
     ),
-    grammarPoints: [
-      {
-        id: 'g5-1',
-        pattern: '[Địa điểm] へ 行きます / 来ます / 帰ります',
-        meaningVi: 'Đi / Đến / Về [địa điểm]',
-        explanationVi:
-          'Trợ từ hướng へ đọc là "e". Có thể thay bằng に ở trình độ cao hơn nhưng Minna N5 ưu tiên へ.',
-        examples: [
-          {
-            ja: 'わたしは京都へ行きます。',
-            kana: 'わたしは きょうとへ いきます。',
-            vi: 'Tôi đi Kyoto.'
-          }
-        ]
-      },
-      {
-        id: 'g5-2',
-        pattern: '[Phương tiện] で / [Người] と V',
-        meaningVi: 'Đi bằng [phương tiện] / Đi cùng với [ai]',
-        explanationVi: 'Riêng đi bộ (あるいて) KHÔNG dùng で.',
-        examples: [
-          {
-            ja: '新幹線で友達と東京へ行きます。',
-            kana: 'しんかんせんで ともだちと とうきょうへ いきます。',
-            vi: 'Tôi đi Tokyo bằng Shinkansen cùng bạn.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[5],
     trapNotes: [
       {
         id: 'trap-5-aruite',
@@ -185,35 +130,7 @@ export const GUIDES_04_06 = [
       'Thực hành rủ đồng nghiệp đi ăn trưa hoặc đi xem hoa anh đào cuối tuần.',
       'Làm Đề 6.1 & 6.2, chú ý phân biệt 何(なに) và 何(なん).'
     ),
-    grammarPoints: [
-      {
-        id: 'g6-1',
-        pattern: 'N を V (Tha động từ)',
-        meaningVi: 'Làm hành động V lên đối tượng N',
-        explanationVi: 'Trợ từ を đọc là "o", chỉ tân ngữ trực tiếp của hành động.',
-        examples: [
-          {
-            ja: '朝パンと卵を食べます。',
-            kana: 'あさ ぱんと たまごを たべます。',
-            vi: 'Buổi sáng tôi ăn bánh mì và trứng.'
-          }
-        ]
-      },
-      {
-        id: 'g6-2',
-        pattern: '[Địa điểm] で V / V ませんか / V ましょう',
-        meaningVi: 'Làm V ở đâu / Rủ rê (cùng làm nhé?)',
-        explanationVi:
-          'Vませんか hỏi ý kiến rủ lịch sự; Vましょう dùng để hưởng ứng hoặc đề nghị cùng làm.',
-        examples: [
-          {
-            ja: '駅のそばで昼ごはんを食べませんか。―ええ、食べましょう。',
-            kana: 'えきの そばで ひるごはんを たべませんか。',
-            vi: 'Ăn trưa gần ga không? - Ừ, cùng ăn nhé.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[6],
     trapNotes: [
       {
         id: 'trap-6-nani-nan',

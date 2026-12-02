@@ -1,3 +1,4 @@
+import { GRAMMAR_BY_LESSON } from '../grammar';
 import { buildStandardSteps, defineGuide } from './guides-helper';
 
 export const GUIDES_19_21 = [
@@ -15,35 +16,7 @@ export const GUIDES_19_21 = [
       'Luyện kể về trải nghiệm từng làm và những việc làm vào ngày nghỉ cuối tuần.',
       'Làm Đề 19.1 & 19.2, chú ý Vたり luôn đóng lại bằng します (hoặc しました).'
     ),
-    grammarPoints: [
-      {
-        id: 'g19-1',
-        pattern: 'Vた ことが あります',
-        meaningVi: 'Đã từng làm V (kinh nghiệm trong đời)',
-        explanationVi:
-          'Khác với Vました (chỉ sự việc đã xảy ra ở quá khứ xác định), たことがある chỉ trải nghiệm từng có ít nhất 1 lần.',
-        examples: [
-          {
-            ja: 'わたしは富士山に登ったことがあります。',
-            kana: 'わたしは ふじさんに のぼった ことが あります。',
-            vi: 'Tôi đã từng leo núi Phú Sĩ.'
-          }
-        ]
-      },
-      {
-        id: 'g19-2',
-        pattern: 'V1たり、V2たり します / A-く(N/な-に) なります',
-        meaningVi: 'Lúc thì V1, lúc thì V2 / Trở nên...',
-        explanationVi: 'A-い bỏ い thêm く + なります; A-な / N + に なります.',
-        examples: [
-          {
-            ja: '日曜日は掃除したり、洗濯したりします。だんだん暖かくなりました。',
-            kana: 'にちようびは そうじしたり、せんたくしたり します。',
-            vi: 'Chủ nhật tôi dọn dẹp rồi giặt giũ. Trời đã ấm dần lên rồi.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[19],
     trapNotes: [
       {
         id: 'trap-19-tari',
@@ -96,35 +69,7 @@ export const GUIDES_19_21 = [
       'Luyện chuyển một đoạn hội thoại trang trọng với sếp sang hội thoại bạn bè.',
       'Làm Đề 20.1 & 20.2 — bước đệm BẮT BUỘC để học các bài 21–25.'
     ),
-    grammarPoints: [
-      {
-        id: 'g20-1',
-        pattern: 'Thể thông thường của Động từ (Vる / Vない / Vた / Vなかった)',
-        meaningVi: 'Dạng rút gọn nói với bạn bè, người thân và dùng trong mệnh đề phụ',
-        explanationVi: 'Hỏi ở thể thông thường KHÔNG thêm か mà chỉ lên giọng cuối câu (食べる？).',
-        examples: [
-          {
-            ja: 'あした東京へ行く？―うん、行く。／ううん、行かない。',
-            kana: 'あした とうきょうへ いく？',
-            vi: 'Mai đi Tokyo không? - Ừ, đi. / Không, không đi.'
-          }
-        ]
-      },
-      {
-        id: 'g20-2',
-        pattern: 'Thể thông thường của Danh từ & Tính từ (だ・じゃない・だった・じゃなかった)',
-        meaningVi: 'Bỏ です ở hiện tại A-い, thay です thành だ ở A-な/N',
-        explanationVi:
-          'Khi hỏi bằng N hoặc A-な ở thể thông thường thì BỎ だ (hỏi: ひま？ trả lời: うん、ひまだよ).',
-        examples: [
-          {
-            ja: 'きのうの試験、難しかった？―ううん、簡単だったよ。',
-            kana: 'きのうの しけん、むずかしかった？',
-            vi: 'Bài thi hôm qua khó không? - Không, dễ lắm.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[20],
     trapNotes: [
       {
         id: 'trap-20-da',
@@ -173,35 +118,7 @@ export const GUIDES_19_21 = [
       'Luyện bày tỏ ý kiến về giao thông, vật giá và xác nhận thông tin với ～でしょう？.',
       'Làm Đề 21.1 & 21.2, nhớ bẫy phủ định quan điểm ～ないと思います.'
     ),
-    grammarPoints: [
-      {
-        id: 'g21-1',
-        pattern: '[Thể thông thường] と 思います',
-        meaningVi: 'Tôi nghĩ rằng...',
-        explanationVi:
-          'Nếu dự đoán điều KHÔNG xảy ra, chia phủ định ở vế trong (...ない と思います) thay vì vế ngoài.',
-        examples: [
-          {
-            ja: '日本の物価は高いと思います。',
-            kana: 'にほんの ぶっかは たかいと おもいます。',
-            vi: 'Tôi nghĩ vật giá ở Nhật đắt.'
-          }
-        ]
-      },
-      {
-        id: 'g21-2',
-        pattern: '[Thể thông thường] と 言いました / ～でしょう？',
-        meaningVi: 'Đã nói rằng... / ...phải không nhỉ?',
-        explanationVi: 'だ BẮT BUỘC có mặt với N/A-な trước と, nhưng lại BỎ だ trước でしょう？.',
-        examples: [
-          {
-            ja: 'ミラーさんは「来週東京へ行く」と言いました。',
-            kana: 'みらーさんは らいしゅう とうきょうへ いくと いいました。',
-            vi: 'Anh Miller nói là tuần sau sẽ đi Tokyo.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[21],
     trapNotes: [
       {
         id: 'trap-21-to-da',

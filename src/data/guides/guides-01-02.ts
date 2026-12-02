@@ -1,3 +1,4 @@
+import { GRAMMAR_BY_LESSON } from '../grammar';
 import { buildStandardSteps, defineGuide } from './guides-helper';
 
 export const GUIDES_01_02 = [
@@ -14,49 +15,7 @@ export const GUIDES_01_02 = [
       'Luyện mẫu chào hỏi lần đầu (はじめまして) và tự giới thiệu tên, quốc tịch, nghề nghiệp.',
       'Hoàn thành Đề 1.1 & 1.2 (mục tiêu ≥ 16/20 câu đúng).'
     ),
-    grammarPoints: [
-      {
-        id: 'g1-1',
-        pattern: 'N1 は N2 です',
-        meaningVi: 'N1 là N2',
-        explanationVi: 'Trợ từ chủ đề は đọc là "wa". です đặt ở cuối câu để biểu thị lịch sự.',
-        examples: [
-          {
-            ja: 'わたしはマイク・ミラーです。',
-            kana: 'わたしは まいく・みらーです。',
-            vi: 'Tôi là Mike Miller.'
-          }
-        ]
-      },
-      {
-        id: 'g1-2',
-        pattern: 'N1 は N2 じゃありません / ではありません',
-        meaningVi: 'N1 không phải là N2',
-        explanationVi:
-          'じゃありません dùng phổ biến trong hội thoại; ではありません trang trọng hơn.',
-        examples: [
-          {
-            ja: 'サントスさんは学生じゃありません。',
-            kana: 'さんとすさんは がくせいじゃありません。',
-            vi: 'Anh Santos không phải là học sinh.'
-          }
-        ]
-      },
-      {
-        id: 'g1-3',
-        pattern: 'N1 の N2 / N も',
-        meaningVi: 'N2 của N1 / N cũng...',
-        explanationVi:
-          'の nối hai danh từ (N1 bổ nghĩa cho N2). も thay thế cho は khi có chung thông tin.',
-        examples: [
-          {
-            ja: 'ミラーさんはIMCの社員です。わたしも社員です。',
-            kana: 'みらーさんは いーえむしーの しゃいんです。わたしも しゃいんです。',
-            vi: 'Anh Miller là nhân viên của IMC. Tôi cũng là nhân viên.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[1],
     trapNotes: [
       {
         id: 'trap-1-wa',
@@ -124,44 +83,7 @@ export const GUIDES_01_02 = [
       'Thực hành nhờ giúp đỡ lịch sự và tặng quà hàng xóm (ほんのきもちです).',
       'Làm Đề 2.1 & 2.2, chú ý bẫy そうです vs そうじゃありません.'
     ),
-    grammarPoints: [
-      {
-        id: 'g2-1',
-        pattern: 'これ / それ / あれ は N です',
-        meaningVi: 'Cái này / Cái đó / Cái kia là N',
-        explanationVi: 'これ gần người nói, それ gần người nghe, あれ xa cả hai.',
-        examples: [
-          { ja: 'これは辞書です。', kana: 'これは じしょです。', vi: 'Đây là quyển từ điển.' }
-        ]
-      },
-      {
-        id: 'g2-2',
-        pattern: 'この / その / あの + N',
-        meaningVi: 'Cái N này / đó / kia',
-        explanationVi: 'Bắt buộc phải có danh từ theo sau この/その/あの.',
-        examples: [
-          {
-            ja: 'この本はわたしのです。',
-            kana: 'この ほんは わたしのです。',
-            vi: 'Quyển sách này là của tôi.'
-          }
-        ]
-      },
-      {
-        id: 'g2-3',
-        pattern: '～ですか、～ですか / そうです',
-        meaningVi: 'Câu hỏi lựa chọn / Đúng vậy',
-        explanationVi:
-          'Trả lời câu hỏi lựa chọn không dùng はい/いいえ mà chọn trực tiếp một phương án.',
-        examples: [
-          {
-            ja: 'これは「９」ですか、「７」ですか。',
-            kana: 'これは きゅうですか、ななですか。',
-            vi: 'Đây là số 9 hay số 7?'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[2],
     trapNotes: [
       {
         id: 'trap-2-kore-kono',

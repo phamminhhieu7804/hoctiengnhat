@@ -64,6 +64,32 @@ interface LessonGridItemProps {
   onSelect: () => void;
 }
 
+function LessonGrammarPills({
+  lessonId,
+  patterns
+}: {
+  lessonId: number;
+  patterns: readonly string[];
+}) {
+  return (
+    <div className="space-y-1">
+      <p className="text-[11px] font-bold text-[var(--ux-ink-3)]">
+        {patterns.length} mẫu ngữ pháp:
+      </p>
+      <div className="flex flex-wrap gap-1">
+        {patterns.map((pattern, idx) => (
+          <span
+            key={`${lessonId}-${idx}`}
+            className="rounded-md bg-[var(--ux-surface-2)] px-1.5 py-0.5 font-jp text-[11px] font-medium text-[var(--ux-ink-2)]"
+          >
+            {idx + 1}. {pattern}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function LessonGridItem({ lesson, prog, completedSet, onSelect }: LessonGridItemProps) {
   const e1 = prog?.exam1BestScore;
   const e2 = prog?.exam2BestScore;
@@ -86,9 +112,7 @@ function LessonGridItem({ lesson, prog, completedSet, onSelect }: LessonGridItem
           )}
         </div>
         <h3 className="font-jp text-sm font-bold leading-snug">{lesson.topic}</h3>
-        <p className="line-clamp-2 text-xs text-[var(--ux-ink-2)]">
-          {lesson.grammarSummary.join(' • ')}
-        </p>
+        <LessonGrammarPills lessonId={lesson.id} patterns={lesson.grammarSummary} />
         <div className="h-1.5 overflow-hidden rounded-full bg-[var(--ux-surface-3)]">
           <div
             className="h-full rounded-full bg-[var(--ux-mint)] transition-all"

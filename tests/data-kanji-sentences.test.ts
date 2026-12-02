@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { gradeJapaneseVocab } from '../src/core/grader/grade-japanese';
+import { ALL_LESSON_GUIDES } from '../src/data/guides';
 import { KANJI_DICTIONARY, KANJI_MAP, getSampleVocabForKanji } from '../src/data/kanji';
+import { LESSONS } from '../src/data/lessons';
 import { ALL_SENTENCES, getSentencesByLesson } from '../src/data/sentences';
 import { ALL_VOCAB } from '../src/data/vocab';
 
@@ -52,5 +54,39 @@ describe('375 translation sentences dataset', () => {
       expect(gradeJapaneseVocab(sentence.canonicalJa, dummyItem).isCorrect).toBe(true);
       expect(gradeJapaneseVocab(sentence.canonicalKana, dummyItem).isCorrect).toBe(true);
     }
+  });
+});
+
+describe('Complete un-merged N5 grammar inventory (147 points across 25 lessons)', () => {
+  it('covers all 25 lessons with unique IDs, complete explanations, and synced summaries', () => {
+    expect(ALL_LESSON_GUIDES).toHaveLength(25);
+    expect(LESSONS).toHaveLength(25);
+
+    const seenIds = new Set<string>();
+    let totalPoints = 0;
+
+    for (const guide of ALL_LESSON_GUIDES) {
+      expect(guide.grammarPoints.length).toBeGreaterThanOrEqual(3);
+      totalPoints += guide.grammarPoints.length;
+
+      for (const gp of guide.grammarPoints) {
+        expect(seenIds.has(gp.id)).toBe(false);
+        seenIds.add(gp.id);
+        expect(gp.pattern.trim().length).toBeGreaterThan(0);
+        expect(gp.meaningVi.trim().length).toBeGreaterThan(0);
+        expect(gp.explanationVi.trim().length).toBeGreaterThan(0);
+        expect(gp.examples.length).toBeGreaterThanOrEqual(1);
+        for (const ex of gp.examples) {
+          expect(ex.ja.trim().length).toBeGreaterThan(0);
+          expect(ex.vi.trim().length).toBeGreaterThan(0);
+        }
+      }
+
+      const lessonMeta = LESSONS.find((l) => l.id === guide.lessonId);
+      expect(lessonMeta).toBeDefined();
+      expect(lessonMeta?.grammarSummary).toEqual(guide.grammarPoints.map((g) => g.pattern));
+    }
+
+    expect(totalPoints).toBe(147);
   });
 });

@@ -1,3 +1,4 @@
+import { GRAMMAR_BY_LESSON } from '../grammar';
 import { buildStandardSteps, defineGuide } from './guides-helper';
 
 export const GUIDES_16_18 = [
@@ -15,34 +16,7 @@ export const GUIDES_16_18 = [
       'Luyện hướng dẫn bạn cách rút tiền ở máy ATM hoặc miêu tả người nổi tiếng.',
       'Làm Đề 16.1 & 16.2, phân biệt trợ từ に (lên tàu 乗ります) vs を (xuống tàu 降ります).'
     ),
-    grammarPoints: [
-      {
-        id: 'g16-1',
-        pattern: 'V1て、V2 / V1てから、V2',
-        meaningVi: 'Làm V1 rồi làm V2 / Sau khi làm V1 xong thì làm V2',
-        explanationVi: 'V1てから nhấn mạnh điều kiện sau khi kết thúc V1 mới làm V2.',
-        examples: [
-          {
-            ja: '仕事が終わってから、飲みに行きます。',
-            kana: 'しごとが おわってから、のみに いきます。',
-            vi: 'Sau khi tan làm tôi sẽ đi uống.'
-          }
-        ]
-      },
-      {
-        id: 'g16-2',
-        pattern: 'A-い(bỏ い)＋くて / A-な＋で / N＋で',
-        meaningVi: 'Nối nhiều tính từ hoặc danh từ trong một câu',
-        explanationVi: 'いい nối thành よくて. Có thể nối 2 tính từ trái nghĩa bằng が thay vì て.',
-        examples: [
-          {
-            ja: 'カリナさんはきれいで、親切です。',
-            kana: 'かりなさんは きれいで、しんせつです。',
-            vi: 'Chị Karina vừa xinh đẹp vừa tốt bụng.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[16],
     trapNotes: [
       {
         id: 'trap-16-noru-oriru',
@@ -94,36 +68,7 @@ export const GUIDES_16_18 = [
       'Luyện khám bệnh ở phòng khám Nhật Bản (kể triệu chứng đau đầu, cảm cúm).',
       'Làm Đề 17.1 & 17.2 + luyện 15 phút Conjugation Lab chia chéo ます ⇄ て ⇄ ない.'
     ),
-    grammarPoints: [
-      {
-        id: 'g17-1',
-        pattern: 'Vないで ください',
-        meaningVi: 'Xin đừng làm V',
-        explanationVi:
-          'Nhóm I: đổi âm trước ます từ cột い sang cột あ + ない (trừ い -> わない). Nhóm II: bỏ ます + ない. Nhóm III: します->しない, きます->こない.',
-        examples: [
-          {
-            ja: 'ここで写真を撮らないでください。',
-            kana: 'ここで しゃしんを とらないで ください。',
-            vi: 'Xin đừng chụp ảnh ở đây.'
-          }
-        ]
-      },
-      {
-        id: 'g17-2',
-        pattern: 'Vなければ なりません / Vなくて も いいです',
-        meaningVi: 'Phải làm V / Không cần phải làm V cũng được',
-        explanationVi:
-          'Cả hai đều bắt nguồn từ V(bỏ い của thể ない) + ければなりません / なくてもいいです.',
-        examples: [
-          {
-            ja: '薬を飲まなければなりません。明日は来なくてもいいです。',
-            kana: 'くすりを のまなければ なりません。',
-            vi: 'Phải uống thuốc. Ngày mai không cần đến cũng được.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[17],
     trapNotes: [
       {
         id: 'trap-17-nai',
@@ -172,36 +117,7 @@ export const GUIDES_16_18 = [
       'Luyện tự giới thiệu sở thích và đặt phòng khách sạn / vé sự kiện.',
       'Làm Đề 18.1 & 18.2, ôn phân biệt まえに (V-ru) vs てから (V-te).'
     ),
-    grammarPoints: [
-      {
-        id: 'g18-1',
-        pattern: 'N が できます / V(từ điển) ことが できます',
-        meaningVi: 'Có thể làm gì / Biết làm kỹ năng gì',
-        explanationVi:
-          'Nhóm I: cột い -> cột う. Nhóm II: bỏ ます + る. Nhóm III: します->する, きます->くる.',
-        examples: [
-          {
-            ja: 'ミラーさんは漢字を読むことができます。',
-            kana: 'みらーさんは かんじを よむ ことが できます。',
-            vi: 'Anh Miller có thể đọc chữ Hán.'
-          }
-        ]
-      },
-      {
-        id: 'g18-2',
-        pattern: 'わたしの 趣味は V(từ điển) ことです / V(từ điển) 前に、V2',
-        meaningVi: 'Sở thích của tôi là... / Trước khi làm V1 thì làm V2',
-        explanationVi:
-          'Danh từ hóa động từ bằng cách gắn こと sau thể từ điển. Trước まえに dùng Thể từ điển (hoặc Nの).',
-        examples: [
-          {
-            ja: '寝る前に、日記を書きます。',
-            kana: 'ねる まえに、にっきを かきます。',
-            vi: 'Trước khi ngủ tôi viết nhật ký.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[18],
     trapNotes: [
       {
         id: 'trap-18-maeni',

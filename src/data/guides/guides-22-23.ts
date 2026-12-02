@@ -1,3 +1,4 @@
+import { GRAMMAR_BY_LESSON } from '../grammar';
 import { buildStandardSteps, defineGuide } from './guides-helper';
 
 export const GUIDES_22_23 = [
@@ -15,36 +16,7 @@ export const GUIDES_22_23 = [
       'Luyện tìm thuê căn hộ có các điều kiện mong muốn và nhận diện người qua trang phục.',
       'Làm Đề 22.1 & 22.2, luyện dịch xuôi từ Danh từ trung tâm rồi lùi về mệnh đề đứng trước.'
     ),
-    grammarPoints: [
-      {
-        id: 'g22-1',
-        pattern: '[Mệnh đề Thể thông thường] + N',
-        meaningVi: 'Danh từ N mà [được/đang làm gì...]',
-        explanationVi:
-          'Chủ ngữ của mệnh đề phụ dùng が (không dùng は). Nếu có trạng từ nghi vấn hay tính chất mô tả, không thêm trợ từ の giữa động từ và N.',
-        examples: [
-          {
-            ja: 'これはわたしが昨日京都で撮った写真です。',
-            kana: 'これは わたしが きのう きょうとで とった しゃしんです。',
-            vi: 'Đây là tấm ảnh tôi đã chụp ở Kyoto hôm qua.'
-          }
-        ]
-      },
-      {
-        id: 'g22-2',
-        pattern: 'V(từ điển) 時間 / 約束 / 用事',
-        meaningVi: 'Thời gian / Cuộc hẹn / Việc để làm V',
-        explanationVi:
-          'Danh từ trừu tượng đứng sau thể từ điển tạo thành cụm chỉ mục đích thời gian.',
-        examples: [
-          {
-            ja: 'わたしは朝ごはんを食べる時間がありません。',
-            kana: 'わたしは あさごはんを たべる じかんが ありません。',
-            vi: 'Tôi không có thời gian ăn sáng.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[22],
     trapNotes: [
       {
         id: 'trap-22-wear',
@@ -97,35 +69,7 @@ export const GUIDES_22_23 = [
       'Luyện chỉ đường đến thư viện hoặc hiệu sách từ ngã tư, cây cầu.',
       'Làm Đề 23.1 & 23.2, chú ý Vế sau của と KHÔNG bao giờ dùng mệnh lệnh/ý chí.'
     ),
-    grammarPoints: [
-      {
-        id: 'g23-1',
-        pattern: 'Vる／Vない／Vた／A／Nの + とき、Mệnh đề 2',
-        meaningVi: 'Khi / Lúc... thì...',
-        explanationVi:
-          'Vる とき: xảy ra TRƯỚC hoặc ĐANG làm hành động đó. Vた とき: xảy ra SAU KHI hành động đã hoàn tất.',
-        examples: [
-          {
-            ja: '国へ帰るとき、かばんを買います。／帰ったとき、「ただいま」と言います。',
-            kana: 'くにへ かえる とき、かばんを かいます。',
-            vi: 'Lúc chuẩn bị về nước tôi mua túi. Lúc về đến nhà thì nói "Tôi đã về".'
-          }
-        ]
-      },
-      {
-        id: 'g23-2',
-        pattern: 'V(từ điển) / Vない + と、[Kết quả tất yếu]',
-        meaningVi: 'Cứ hễ làm V thì tự động dẫn đến...',
-        explanationVi: 'Dùng cho thao tác máy móc, chỉ đường và quy luật tự nhiên.',
-        examples: [
-          {
-            ja: 'このボタンを押すと、おつりが出ます。',
-            kana: 'この ぼたんを おすと、おつりが でます。',
-            vi: 'Cứ nhấn nút này là tiền thừa sẽ ra.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[23],
     trapNotes: [
       {
         id: 'trap-23-to',

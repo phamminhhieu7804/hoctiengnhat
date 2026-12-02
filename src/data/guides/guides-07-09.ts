@@ -1,3 +1,4 @@
+import { GRAMMAR_BY_LESSON } from '../grammar';
 import { buildStandardSteps, defineGuide } from './guides-helper';
 
 export const GUIDES_07_09 = [
@@ -14,35 +15,7 @@ export const GUIDES_07_09 = [
       'Luyện kể về quà tặng kỷ niệm và hỏi cách nói một từ bằng tiếng Nhật.',
       'Làm Đề 7.1 & 7.2, nhớ bẫy "Người nói không nhận làm tân ngữ của あげます".'
     ),
-    grammarPoints: [
-      {
-        id: 'g7-1',
-        pattern: '[Công cụ / Ngôn ngữ] で V',
-        meaningVi: 'Làm V bằng công cụ / ngôn ngữ nào',
-        explanationVi: 'Ví dụ: はしで (bằng đũa), 日本語で (bằng tiếng Nhật).',
-        examples: [
-          {
-            ja: '日本語でレポートを書きます。',
-            kana: 'にほんごで れぽーとを かきます。',
-            vi: 'Tôi viết báo cáo bằng tiếng Nhật.'
-          }
-        ]
-      },
-      {
-        id: 'g7-2',
-        pattern: 'N(người) に あげます / もらいます',
-        meaningVi: 'Tặng cho ai / Nhận từ ai',
-        explanationVi:
-          'あげます hướng ra ngoài; もらいます hướng về phía người nói. Người cho có thể dùng から khi là tổ chức.',
-        examples: [
-          {
-            ja: 'わたしは山田さんに花をもらいました。',
-            kana: 'わたしは やまださんに はなを もらいました。',
-            vi: 'Tôi đã nhận hoa từ chị Yamada.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[7],
     trapNotes: [
       {
         id: 'trap-7-give',
@@ -91,34 +64,7 @@ export const GUIDES_07_09 = [
       'Thực hành miêu tả cảnh đẹp, tính cách và cuộc sống ở Nhật.',
       'Làm Đề 8.1 & 8.2, cảnh giác いい -> よくない và どんな vs どう.'
     ),
-    grammarPoints: [
-      {
-        id: 'g8-1',
-        pattern: 'A-い です (Phủ định: ～くないです) / A-な です (～じゃありません)',
-        meaningVi: 'Chia tính từ ở thì hiện tại',
-        explanationVi: 'Tính từ な bỏ な khi đứng trước です, nhưng GIỮ な khi đứng trước Danh từ.',
-        examples: [
-          {
-            ja: '奈良は静かな町です。でも、あまりにぎやかじゃありません。',
-            kana: 'ならは しずかな まちです。',
-            vi: 'Nara là thị trấn yên tĩnh. Nhưng không náo nhiệt lắm.'
-          }
-        ]
-      },
-      {
-        id: 'g8-2',
-        pattern: 'どうですか vs どんな N ですか',
-        meaningVi: 'Thế nào? vs N như thế nào?',
-        explanationVi: 'どう hỏi cảm nhận chung; どんな đi kèm Danh từ để hỏi đặc điểm.',
-        examples: [
-          {
-            ja: '日本の生活はどうですか。―とてもおもしろいです。',
-            kana: 'にほんの せいかつは どうですか。',
-            vi: 'Cuộc sống ở Nhật thế nào? - Rất thú vị.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[8],
     trapNotes: [
       {
         id: 'trap-8-kirei',
@@ -163,35 +109,7 @@ export const GUIDES_07_09 = [
       'Luyện từ chối lời mời khéo léo với lý do dùng ～から và 残念ですが.',
       'Làm Đề 9.1 & 9.2, nhớ tuyệt đối dùng trợ từ が (không dùng を) trước 好き/わかります.'
     ),
-    grammarPoints: [
-      {
-        id: 'g9-1',
-        pattern: 'N が 好きです / 上手です / わかります / あります',
-        meaningVi: 'Thích / Giỏi / Hiểu / Có N',
-        explanationVi:
-          'Nhóm vị ngữ chỉ sở thích, năng lực, sở hữu luôn đánh dấu đối tượng bằng trợ từ が.',
-        examples: [
-          {
-            ja: 'わたしは漢字がすこしわかります。',
-            kana: 'わたしは かんじが すこし わかります。',
-            vi: 'Tôi hiểu một chút chữ Hán.'
-          }
-        ]
-      },
-      {
-        id: 'g9-2',
-        pattern: '[Nguyên nhân] から、[Kết quả]',
-        meaningVi: 'Vì ... nên ...',
-        explanationVi: 'Đặt から ngay sau mệnh đề chỉ nguyên nhân/lý do.',
-        examples: [
-          {
-            ja: '時間がありませんから、新聞を読みません。',
-            kana: 'じかんが ありませんから、しんぶんを よみません。',
-            vi: 'Vì không có thời gian nên tôi không đọc báo.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[9],
     trapNotes: [
       {
         id: 'trap-9-ga',

@@ -1,3 +1,4 @@
+import { GRAMMAR_BY_LESSON } from '../grammar';
 import { buildStandardSteps, defineGuide } from './guides-helper';
 
 export const GUIDES_24_25 = [
@@ -15,36 +16,7 @@ export const GUIDES_24_25 = [
       'Luyện kể về sự giúp đỡ nhận được từ bạn bè Nhật trong ngày chuyển nhà.',
       'Làm Đề 24.1 & 24.2, đặc biệt chú ý không dùng ～てあげます thẳng mặt người trên.'
     ),
-    grammarPoints: [
-      {
-        id: 'g24-1',
-        pattern: 'N(người khác) は わたし(nhà mình) に N を くれます',
-        meaningVi: 'Người khác cho TÔI cái gì',
-        explanationVi:
-          'Khác hoàn toàn あげます (chỉ dùng khi TÔI cho người khác hoặc người A cho người B ngoài tôi).',
-        examples: [
-          {
-            ja: '木村さんはわたしに花をくれました。',
-            kana: 'きむらさんは わたしに はなを くれました。',
-            vi: 'Chị Kimura đã tặng hoa cho tôi.'
-          }
-        ]
-      },
-      {
-        id: 'g24-2',
-        pattern: 'Vて あげます / Vて もらいます / Vて くれます',
-        meaningVi: 'Làm giúp ai / Được ai làm giúp / Ai đó làm giúp mình',
-        explanationVi:
-          'Chú ý người làm hành động trong câu ～てもらいます đi với trợ từ に (hoặc から).',
-        examples: [
-          {
-            ja: 'わたしは山田さんに漢字を教えてもらいました。',
-            kana: 'わたしは やまださんに かんじを おしえて もらいました。',
-            vi: 'Tôi đã được anh Yamada dạy Kanji cho.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[24],
     trapNotes: [
       {
         id: 'trap-24-kuremasu',
@@ -93,35 +65,7 @@ export const GUIDES_24_25 = [
       'Luyện chúc mừng chia tay đồng nghiệp và nói kế hoạch sau khi tốt nghiệp/đậu N5.',
       'Làm Đề 25.1 & 25.2 rồi mở khóa Đề Thi Thử Tổng Hợp JLPT N5 (40 câu).'
     ),
-    grammarPoints: [
-      {
-        id: 'g25-1',
-        pattern: 'Vた ら / Vなかった ら / A-かった ら / N・A-な だった ら',
-        meaningVi: 'Nếu... / Sau khi... thì...',
-        explanationVi:
-          'Nếu V1 chưa xảy ra thì dịch "Nếu", nếu V1 chắc chắn sẽ xảy ra (như đến nhà ga, hết giờ, lên 60 tuổi) thì dịch "Sau khi". Vế 2 thoải mái dùng yêu cầu, ý chí!',
-        examples: [
-          {
-            ja: '雨が降ったら、出かけません。駅に着いたら、電話してください。',
-            kana: 'あめが ふったら、でかけません。',
-            vi: 'Nếu trời mưa thì không ra ngoài. Sau khi đến ga hãy gọi điện nhé.'
-          }
-        ]
-      },
-      {
-        id: 'g25-2',
-        pattern: 'Vて も / A-い(bỏ い)＋くても / A-な・N で も',
-        meaningVi: 'Cho dù... thì vẫn...',
-        explanationVi: 'Diễn tả điều kiện trái ngược kết quả mong đợi.',
-        examples: [
-          {
-            ja: 'いくら考えても、わかりません。雨でも、試合はあります。',
-            kana: 'いくら かんがえても、わかりません。',
-            vi: 'Cho dù suy nghĩ bao nhiêu cũng không hiểu. Dù mưa trận đấu vẫn diễn ra.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[25],
     trapNotes: [
       {
         id: 'trap-25-moshi-ikura',

@@ -1,3 +1,4 @@
+import { GRAMMAR_BY_LESSON } from '../grammar';
 import { buildStandardSteps, defineGuide } from './guides-helper';
 
 export const GUIDES_03 = [
@@ -14,47 +15,7 @@ export const GUIDES_03 = [
       'Luyện hội thoại hỏi quầy bán hàng và hỏi giá sản phẩm tại trung tâm thương mại.',
       'Làm Đề 3.1 & 3.2, rèn biến âm 300/600/800 và 3000/8000.'
     ),
-    grammarPoints: [
-      {
-        id: 'g3-1',
-        pattern: 'ここ / そこ / あそこ / こちら',
-        meaningVi: 'Chỗ này / Chỗ đó / Chỗ kia / Phía này (lịch sự)',
-        explanationVi: 'こちら/そちら/あちら là dạng lịch sự chỉ phương hướng và địa điểm.',
-        examples: [
-          {
-            ja: 'トイレはあそこです。',
-            kana: 'といれは あそこです。',
-            vi: 'Nhà vệ sinh ở đằng kia.'
-          }
-        ]
-      },
-      {
-        id: 'g3-2',
-        pattern: 'N1 (sản phẩm) は N2 (nước/hãng) の N3 です',
-        meaningVi: 'Sản phẩm của nước nào / hãng nào',
-        explanationVi: 'の chỉ xuất xứ sản phẩm hoặc thuộc về tổ chức.',
-        examples: [
-          {
-            ja: 'これは日本の車です。',
-            kana: 'これは にほんの くるまです。',
-            vi: 'Đây là ô tô của Nhật.'
-          }
-        ]
-      },
-      {
-        id: 'g3-3',
-        pattern: 'いくらですか',
-        meaningVi: 'Bao nhiêu tiền?',
-        explanationVi: 'Dùng để hỏi giá tiền. Đơn vị tiền Nhật là えん (Yên).',
-        examples: [
-          {
-            ja: 'このワインはいくらですか。',
-            kana: 'この わいんは いくらですか。',
-            vi: 'Chai rượu vang này bao nhiêu tiền?'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[3],
     trapNotes: [
       {
         id: 'trap-3-hyaku',

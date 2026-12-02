@@ -1,3 +1,4 @@
+import { GRAMMAR_BY_LESSON } from '../grammar';
 import { buildStandardSteps, defineGuide } from './guides-helper';
 
 export const GUIDES_13_15 = [
@@ -14,35 +15,7 @@ export const GUIDES_13_15 = [
       'Luyện rủ bạn đi ăn trưa và đặt món trong nhà hàng Nhật Bản.',
       'Làm Đề 13.1 & 13.2 trước khi bước vào Mini Test Chặng 1 (30 câu).'
     ),
-    grammarPoints: [
-      {
-        id: 'g13-1',
-        pattern: 'N が ほしいです / V(bỏ ます) たいです',
-        meaningVi: 'Muốn có N / Muốn làm V (của ngôi thứ nhất)',
-        explanationVi:
-          'Vたい chia như tính từ đuôi い (～たくないです, ～たかったです). Tân ngữ có thể dùng が hoặc を.',
-        examples: [
-          {
-            ja: 'わたしはカメラがほしいです。日本へ旅行に行きたいです。',
-            kana: 'わたしは かめらが ほしいです。',
-            vi: 'Tôi muốn có máy ảnh. Tôi muốn đi du lịch Nhật.'
-          }
-        ]
-      },
-      {
-        id: 'g13-2',
-        pattern: '[Địa điểm] へ V(bỏ ます) / N に 行きます・来ます',
-        meaningVi: 'Đi/đến [địa điểm] để làm V / để thực hiện mục đích N',
-        explanationVi: 'Chỉ đi với nhóm động từ di chuyển như 行きます, 来ます, 帰ります.',
-        examples: [
-          {
-            ja: 'デパートへ靴を買いに行きます。',
-            kana: 'でぱーとへ くつを かいに いきます。',
-            vi: 'Tôi đi bách hóa để mua giày.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[13],
     trapNotes: [
       {
         id: 'trap-13-third-person',
@@ -90,36 +63,7 @@ export const GUIDES_13_15 = [
       'Luyện nhờ đồng nghiệp chỉ đường đi taxi hoặc giải thích thao tác tại sân bay.',
       'Làm Đề 14.1 & 14.2 + luyện 15 phút Conjugation Lab cho nhuần nhuyễn thể て.'
     ),
-    grammarPoints: [
-      {
-        id: 'g14-1',
-        pattern: 'Phân loại 3 nhóm động từ & Quy tắc chia thể て',
-        meaningVi: 'Cửa ngõ quan trọng nhất của N5',
-        explanationVi:
-          'Nhóm II: cột え (và nhóm đặc biệt 起きます・見ます・借ります・います・できます) -> bỏ ます + て. Nhóm III: します->して, きます->きて. Nhóm I: いちり->って, みびに->んで, き->いて, ぎ->いで, し->して (Ngoại lệ: 行きます->いって).',
-        examples: [
-          {
-            ja: '書きます→書いて／急ぎます→急いで／待ちます→待って／食べます→食べて',
-            kana: 'かきます→かいて',
-            vi: 'Viết, vội, đợi, ăn.'
-          }
-        ]
-      },
-      {
-        id: 'g14-2',
-        pattern: 'Vて ください / Vて います / Vましょうか',
-        meaningVi: 'Xin hãy V / Đang V / Để tôi làm V giúp nhé?',
-        explanationVi:
-          'Vています ngoài nghĩa đang diễn ra còn chỉ thời tiết đang rơi (雨が降っています).',
-        examples: [
-          {
-            ja: 'ちょっと待ってください。今雨が降っています。',
-            kana: 'ちょっと まって ください。',
-            vi: 'Xin hãy đợi một chút. Bây giờ trời đang mưa.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[14],
     trapNotes: [
       {
         id: 'trap-14-group2',
@@ -168,35 +112,7 @@ export const GUIDES_13_15 = [
       'Luyện hỏi quy định nơi công cộng (chụp ảnh bảo tàng, hút thuốc) và giới thiệu gia đình.',
       'Làm Đề 15.1 & 15.2, nhớ bẫy phủ định của 知っています là 知りません.'
     ),
-    grammarPoints: [
-      {
-        id: 'g15-1',
-        pattern: 'Vて も いいですか / Vて は いけません',
-        meaningVi: 'Tôi làm V có được không? / Không được phép làm V',
-        explanationVi: 'Dùng để xin phép và nêu nội quy cấm đoán.',
-        examples: [
-          {
-            ja: 'ここで写真を撮ってもいいですか。―いいえ、撮ってはいけません。',
-            kana: 'ここで しゃしんを とっても いいですか。',
-            vi: 'Ở đây chụp ảnh được không? - Không, không được chụp.'
-          }
-        ]
-      },
-      {
-        id: 'g15-2',
-        pattern: 'Vて います (Trạng thái hiện tại / Nghề nghiệp / Sản xuất)',
-        meaningVi: 'Đang ở trạng thái... / Làm nghề... / Sống tại...',
-        explanationVi:
-          'Ví dụ: 東京に住んでいます (sống ở Tokyo), 結婚しています (đã kết hôn), 知っています (biết).',
-        examples: [
-          {
-            ja: 'IMCで働いています。大阪に住んでいます。',
-            kana: 'おおさかに すんでいます。',
-            vi: 'Tôi đang làm việc ở IMC và sống tại Osaka.'
-          }
-        ]
-      }
-    ],
+    grammarPoints: GRAMMAR_BY_LESSON[15],
     trapNotes: [
       {
         id: 'trap-15-shiru',

@@ -36,11 +36,13 @@ function ExampleRow({ ex, showFurigana }: { ex: GrammarExample; showFurigana: bo
 
 function GrammarCard({
   gp,
+  index,
   lessonId,
   showFurigana,
   onQuickNote
 }: {
   gp: GrammarPoint;
+  index: number;
   lessonId: number;
   showFurigana: boolean;
   onQuickNote: (target: ActiveNoteTarget) => void;
@@ -49,7 +51,9 @@ function GrammarCard({
     <article className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-2">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h4 className="font-jp text-sm font-extrabold text-[var(--ux-accent)]">{gp.pattern}</h4>
+          <h4 className="font-jp text-sm font-extrabold text-[var(--ux-accent)]">
+            {index + 1}. {gp.pattern}
+          </h4>
           <p className="text-xs font-bold">{gp.meaningVi}</p>
         </div>
         <button
@@ -127,12 +131,14 @@ export function GrammarAndTrapsStep({
     <div className="space-y-4">
       <div className="space-y-3">
         <h3 className="flex items-center gap-2 text-sm font-extrabold">
-          <BookOpen className="h-4 w-4 text-[var(--ux-accent)]" /> Ngữ pháp trọng tâm
+          <BookOpen className="h-4 w-4 text-[var(--ux-accent)]" /> Ngữ pháp trọng tâm (
+          {guide.grammarPoints.length} mẫu)
         </h3>
-        {guide.grammarPoints.map((gp) => (
+        {guide.grammarPoints.map((gp, idx) => (
           <GrammarCard
             key={gp.id}
             gp={gp}
+            index={idx}
             lessonId={guide.lessonId}
             showFurigana={showFurigana}
             onQuickNote={onQuickNote}
