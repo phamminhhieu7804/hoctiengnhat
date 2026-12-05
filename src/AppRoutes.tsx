@@ -1,23 +1,22 @@
 import type { VocabChunk } from './core/session/chunk-builder';
 import type { CreateSessionOptions } from './core/session/session-machine';
 import { EXAM_MAP } from './data/exams';
+import { JLPT_2024_07_REFERENCE_EXAM } from './data/exams/jlpt-2024-reference';
 import { ALL_VOCAB, getVocabByLesson } from './data/vocab';
-import { AnalyticsStreakScreen } from './features/ai-analytics/AnalyticsStreakScreen';
-import { HomeScreen } from './features/lessons/HomeScreen';
 import { LessonDetailScreen } from './features/lessons/LessonDetailScreen';
 import { LessonIntroScreen } from './features/lessons/LessonIntroScreen';
-import { NotesHubScreen } from './features/notes/NotesHubScreen';
-import { TodayPlannerScreen } from './features/planner/TodayPlannerScreen';
 import { ExamRunnerScreen } from './features/practice/ExamRunnerScreen';
-import { PracticeHubScreen } from './features/practice/PracticeHubScreen';
 import { StudySessionScreen } from './features/study/StudySessionScreen';
 import type { useStudyStore } from './hooks/useStudyStore';
+import type { ExamPaper } from './types/exam';
 import type { ActiveNoteTarget, AppTab } from './types/navigation';
 import type { StudyNote } from './types/notes';
 import type { SchedulePlanResult } from './types/planner';
 import type { StudySessionState } from './types/session';
 import type { StreakSummary } from './types/streak';
 import type { StudyDirection } from './types/vocab';
+
+export { TabContentView } from './AppTabRoutes';
 
 export interface ActiveSessionConfig {
   readonly title: string;
@@ -33,6 +32,7 @@ export interface MainRouteProps {
   selectedLessonId: number | null;
   introOpen: boolean;
   activeExamId: string | null;
+  activeExamPaper: ExamPaper | null;
   activeSession: ActiveSessionConfig | null;
   practiceRoute: PracticeRouteState;
   direction: StudyDirection;
@@ -47,6 +47,7 @@ export interface MainRouteProps {
   onSetLesson: (id: number | null) => void;
   onSetIntro: (open: boolean) => void;
   onSetExam: (id: string | null) => void;
+  onStartExamPaper: (paper: ExamPaper | null) => void;
   onSetSession: (s: ActiveSessionConfig | null) => void;
   onSetPracticeRoute: (r: PracticeRouteState) => void;
   onSetDirection: (d: StudyDirection) => void;
@@ -151,9 +152,48 @@ function IntroRoute({ p, dayTarget }: { p: MainRouteProps; dayTarget: number }) 
   );
 }
 
+function ExamOverlayRoute({
+  p,
+  exam,
+  dayTarget
+}: {
+  p: MainRouteProps;
+  exam: ExamPaper;
+  dayTarget: number;
+}) {
+  return (
+    <ExamRunnerScreen
+      paper={exam}
+      romajiEnabled={p.store.state.settings.romajiImeEnabled}
+      onBack={() => {
+        p.onSetExam(null);
+        p.onStartExamPaper(null);
+      }}
+      onSubmitAttempt={(a, m) => {
+        p.store.recordExamAttempt(a, m);
+        if (a.passed && exam.targetUnlockLesson) {
+          p.store.unlockLessonViaPlacement(exam.targetUnlockLesson);
+        }
+        p.store.logStudyMinutes(
+          Math.max(5, Math.round(a.durationSeconds / 60)),
+          0,
+          p.todayKey,
+          dayTarget
+        );
+      }}
+    />
+  );
+}
+
 export function ActiveOverlayView({ p }: { p: MainRouteProps }) {
   const { state } = p.store;
-  const exam = p.activeExamId ? EXAM_MAP.get(p.activeExamId) : undefined;
+  const byId =
+    p.activeExamId === JLPT_2024_07_REFERENCE_EXAM.id
+      ? JLPT_2024_07_REFERENCE_EXAM
+      : p.activeExamId
+        ? EXAM_MAP.get(p.activeExamId)
+        : undefined;
+  const exam = p.activeExamPaper ?? byId;
   const dayTarget = p.plan.days[p.todayKey]?.availableMinutes ?? 60;
   if (p.activeSession)
     return (
@@ -169,131 +209,8 @@ export function ActiveOverlayView({ p }: { p: MainRouteProps }) {
         onSessionCompleted={p.onSessionCompleted}
       />
     );
-  if (exam)
-    return (
-      <ExamRunnerScreen
-        paper={exam}
-        romajiEnabled={state.settings.romajiImeEnabled}
-        onBack={() => p.onSetExam(null)}
-        onSubmitAttempt={(a, m) => {
-          p.store.recordExamAttempt(a, m);
-          p.store.logStudyMinutes(
-            Math.max(5, Math.round(a.durationSeconds / 60)),
-            0,
-            p.todayKey,
-            dayTarget
-          );
-        }}
-      />
-    );
+  if (exam) return <ExamOverlayRoute p={p} exam={exam} dayTarget={dayTarget} />;
   if (p.introOpen) return <IntroRoute p={p} dayTarget={dayTarget} />;
   if (p.selectedLessonId !== null) return <LessonDetailRoute p={p} lid={p.selectedLessonId} />;
   return null;
-}
-
-function PracticeRouteView({ p }: { p: MainRouteProps }) {
-  const onDue = () =>
-    p.onSetSession({
-      title: 'Ôn thẻ SRS đến hạn',
-      options: {
-        lessonId: null,
-        chunkIndex: null,
-        mode: 'srs-review',
-        direction: p.direction,
-        shuffle: p.shuffle,
-        showKanji: p.showKanji,
-        items: p.dueVocab
-      }
-    });
-  return (
-    <PracticeHubScreen
-      key={`${p.practiceRoute.subTab}-${p.practiceRoute.lessonId ?? 'all'}`}
-      state={p.store.state}
-      dueVocabCount={p.dueVocab.length}
-      initialSubTab={p.practiceRoute.subTab}
-      initialLesson={p.practiceRoute.lessonId}
-      onChangeSubTab={(subTab) => p.onSetPracticeRoute({ ...p.practiceRoute, subTab })}
-      onStartDueReview={onDue}
-      onRecordKanji={p.store.recordKanjiAnswer}
-      onLessonKanjiPassed={p.store.markLessonKanjiPassed}
-      onPassedSentence={p.store.markSentencePassed}
-      onOpenExam={p.onSetExam}
-      onUpdateAiConfig={p.store.updateAiConfig}
-    />
-  );
-}
-
-function SecondaryTabView({ p }: { p: MainRouteProps }) {
-  const { state } = p.store;
-  if (p.activeTab === 'practice') return <PracticeRouteView p={p} />;
-  if (p.activeTab === 'notes')
-    return (
-      <NotesHubScreen
-        notes={state.notes}
-        mistakes={state.mistakeLogs}
-        onCreateNote={p.onOpenNote}
-        onEditNote={(n) => p.onOpenNote(undefined, n)}
-        onTogglePin={p.store.toggleNotePin}
-        onDeleteNote={p.store.deleteNote}
-        onToggleMistakeResolved={p.store.toggleMistakeResolved}
-        onOpenExam={p.onSetExam}
-      />
-    );
-  const toggleSetting = (key: 'defaultShowFurigana' | 'romajiImeEnabled') =>
-    p.store.updateSettings({ [key]: !state.settings[key] });
-  return (
-    <AnalyticsStreakScreen
-      db={state}
-      streak={p.streak}
-      totalEstimatedMinutes={p.plan.totalEstimatedMinutes}
-      totalRemainingMinutes={p.plan.totalRemainingMinutes}
-      onUpdateAiConfig={p.store.updateAiConfig}
-      onToggleShowFurigana={() => toggleSetting('defaultShowFurigana')}
-      onToggleRomaji={() => toggleSetting('romajiImeEnabled')}
-      onImportBackup={p.store.replaceDatabase}
-    />
-  );
-}
-
-export function TabContentView({ p }: { p: MainRouteProps }) {
-  const { state } = p.store;
-  const dayTarget = p.plan.days[p.todayKey]?.availableMinutes ?? 60;
-  if (p.activeTab === 'today')
-    return (
-      <TodayPlannerScreen
-        plan={p.plan}
-        streak={p.streak}
-        todayDateKey={p.todayKey}
-        config={state.scheduleConfig}
-        completedUnitIds={p.syncedCompletedUnitIds}
-        dailyLogs={state.dailyLogs}
-        loggedMinutesToday={state.dailyLogs[p.todayKey]?.studiedMinutes ?? 0}
-        onUpdateWeeklyRule={p.store.updateWeeklyRule}
-        onSetDateOverride={p.store.setDateOverride}
-        onUpdateScheduleConfig={p.store.updateScheduleConfig}
-        onToggleUnitCompleted={p.store.toggleUnitCompleted}
-        onLogMinutes={(m) => p.store.logStudyMinutes(m, 0, p.todayKey, dayTarget)}
-        onOpenLesson={(id) => (id === 0 ? p.onSetIntro(true) : p.onSetLesson(id))}
-        onOpenExam={p.onSetExam}
-        onOpenSrs={() => {
-          p.onSetPracticeRoute({ subTab: 'srs' });
-          p.onSetTab('practice');
-        }}
-      />
-    );
-  if (p.activeTab === 'roadmap')
-    return (
-      <HomeScreen
-        lessonProgress={state.lessonProgress}
-        completedUnitIds={p.syncedCompletedUnitIds}
-        onOpenIntro={() => p.onSetIntro(true)}
-        onSelectLesson={p.onSetLesson}
-        onOpenExam={p.onSetExam}
-        onOpenKaiwa={() => {
-          p.onSetPracticeRoute({ subTab: 'kaiwa' });
-          p.onSetTab('practice');
-        }}
-      />
-    );
-  return <SecondaryTabView p={p} />;
 }

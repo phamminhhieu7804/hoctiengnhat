@@ -14,7 +14,7 @@ export function BottomNav({ activeTab, onChange, dueCount, mistakeCount }: Botto
       aria-label="Điều hướng chính"
       className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--ux-line)] bg-[var(--ux-surface)]/95 backdrop-blur-md pb-safe md:hidden"
     >
-      <div className="mx-auto grid max-w-lg grid-cols-5 px-1 py-1.5">
+      <div className="mx-auto grid max-w-lg grid-cols-6 px-1 py-1.5">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -25,7 +25,7 @@ export function BottomNav({ activeTab, onChange, dueCount, mistakeCount }: Botto
               key={item.id}
               type="button"
               onClick={() => onChange(item.id)}
-              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-colors ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition-colors ${
                 active
                   ? 'bg-[var(--ux-accent-soft)] text-[var(--ux-accent)]'
                   : 'text-[var(--ux-ink-2)] hover:text-[var(--ux-ink)]'

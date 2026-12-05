@@ -1,5 +1,5 @@
 export type ExamCategory =
-  'lesson-grammar' | 'lesson-vocab-kanji' | 'mini-test-c1' | 'mock-jlpt-n5';
+  'lesson-grammar' | 'lesson-vocab-kanji' | 'mini-test-c1' | 'mock-jlpt-n5' | 'placement-jlpt';
 
 export type QuestionFormat = 'choice' | 'fill' | 'kanji-reading';
 
@@ -26,6 +26,8 @@ export interface ExamPaper {
   readonly maxScore: number;
   readonly passScore: number;
   readonly timeLimitMinutes: number;
+  readonly proctored?: boolean;
+  readonly targetUnlockLesson?: number;
   readonly questions: readonly ExamQuestion[];
 }
 

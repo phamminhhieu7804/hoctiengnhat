@@ -173,9 +173,42 @@ export function withLessonTestPassed(
   return withSyncedUnits({
     ...prev,
     passedLessonTestIds: addUnique(prev.passedLessonTestIds ?? [], lessonId),
+    unlockedUpToLesson: Math.max(prev.unlockedUpToLesson ?? 1, Math.min(25, lessonId + 1)),
     lessonProgress: {
       ...prev.lessonProgress,
       [lessonId]: { ...cur, passedFullLesson: true }
     }
+  });
+}
+
+export function withActiveStartLesson(
+  prev: StudyDatabaseState,
+  targetLessonId: number
+): StudyDatabaseState {
+  const clamped = Math.max(1, Math.min(25, targetLessonId));
+  return withSyncedUnits({
+    ...prev,
+    activeStartLesson: clamped
+  });
+}
+
+export function withPlacementUnlocked(
+  prev: StudyDatabaseState,
+  targetLessonId: number
+): StudyDatabaseState {
+  const target = Math.max(1, Math.min(25, targetLessonId));
+  let passedTests = prev.passedLessonTestIds ?? [];
+  const nextProgress = { ...prev.lessonProgress };
+  for (let id = 1; id < target; id++) {
+    passedTests = addUnique(passedTests, id);
+    const cur = nextProgress[id] ?? createEmptyLessonProgress(id);
+    nextProgress[id] = { ...cur, passedFullLesson: true };
+  }
+  return withSyncedUnits({
+    ...prev,
+    passedLessonTestIds: passedTests,
+    lessonProgress: nextProgress,
+    unlockedUpToLesson: Math.max(prev.unlockedUpToLesson ?? 1, target),
+    activeStartLesson: target
   });
 }

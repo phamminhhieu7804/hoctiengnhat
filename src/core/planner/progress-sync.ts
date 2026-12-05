@@ -49,11 +49,17 @@ function collectLessonDerivedIds(lessonId: number, prog: LessonProgress | undefi
   return ids;
 }
 
-/** Derives planner unit IDs automatically satisfied by lesson/exam progress. */
+/** Derives planner unit IDs automatically satisfied by lesson/exam progress or active start lesson. */
 export function getDerivedCompletedUnits(state: StudyDatabaseState): string[] {
   const out: string[] = [];
+  const startFloor = Math.max(1, state.activeStartLesson ?? 1);
+  if (startFloor > 1) {
+    out.push('u-0-kana', 'u-0-mora', 'u-0-pitch');
+    if (startFloor > 13) out.push('u-milestone-c1-review', 'u-milestone-c1-exam');
+  }
   for (let id = 1; id <= 25; id++) {
-    out.push(...collectLessonDerivedIds(id, state.lessonProgress[id]));
+    if (id < startFloor) out.push(...getLessonUnitIds(id));
+    else out.push(...collectLessonDerivedIds(id, state.lessonProgress[id]));
   }
   if (state.examAttempts.some((a) => a.examId === 'exam-mini-c1' && a.passed)) {
     out.push('u-milestone-c1-exam');

@@ -65,4 +65,6 @@ export interface StudyDatabaseState {
   readonly completedReadingIds?: readonly string[];
   readonly passedTrapDrillIds?: readonly string[];
   readonly passedLessonTestIds?: readonly number[];
+  readonly activeStartLesson?: number;
+  readonly unlockedUpToLesson?: number;
 }

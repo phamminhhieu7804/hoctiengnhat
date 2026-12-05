@@ -1,4 +1,4 @@
-export type AppTab = 'today' | 'roadmap' | 'practice' | 'notes' | 'insights';
+export type AppTab = 'today' | 'roadmap' | 'exams' | 'practice' | 'notes' | 'insights';
 
 export interface ActiveNoteTarget {
   readonly anchorType: 'lesson' | 'grammar' | 'vocab' | 'kanji' | 'question' | 'general';

@@ -8,6 +8,7 @@ import { calculateStreakSummary } from '../core/streak/streak-engine';
 import { ALL_VOCAB } from '../data/vocab';
 import type { ActiveSessionConfig, MainRouteProps, PracticeRouteState } from '../AppRoutes';
 import type { ActiveNoteTarget, AppTab } from '../types/navigation';
+import type { ExamPaper } from '../types/exam';
 import type { StudyNote } from '../types/notes';
 import type { StudySessionState } from '../types/session';
 import type { StudyDirection } from '../types/vocab';
@@ -72,6 +73,7 @@ function useNavUiState() {
   const [selectedLessonId, setSelectedLessonId] = useState<number | null>(null);
   const [introOpen, setIntroOpen] = useState(false);
   const [activeExamId, setActiveExamId] = useState<string | null>(null);
+  const [activeExamPaper, setActiveExamPaper] = useState<ExamPaper | null>(null);
   const [activeSession, setActiveSession] = useState<ActiveSessionConfig | null>(null);
   const [practiceRoute, setPracticeRoute] = useState<PracticeRouteState>({ subTab: 'srs' });
   const [direction, setDirection] = useState<StudyDirection>('mixed');
@@ -91,6 +93,8 @@ function useNavUiState() {
     setIntroOpen,
     activeExamId,
     setActiveExamId,
+    activeExamPaper,
+    setActiveExamPaper,
     activeSession,
     setActiveSession,
     practiceRoute,
@@ -115,6 +119,7 @@ function buildRouteHandlers(ws: WorkspaceState, ui: NavUi, todayKey: string) {
     onSetLesson: ui.setSelectedLessonId,
     onSetIntro: ui.setIntroOpen,
     onSetExam: ui.setActiveExamId,
+    onStartExamPaper: ui.setActiveExamPaper,
     onSetSession: ui.setActiveSession,
     onSetPracticeRoute: ui.setPracticeRoute,
     onSetDirection: ui.setDirection,
@@ -144,6 +149,7 @@ function buildRouteProps(ws: WorkspaceState, ui: NavUi, todayKey: string): MainR
     selectedLessonId: ui.selectedLessonId,
     introOpen: ui.introOpen,
     activeExamId: ui.activeExamId,
+    activeExamPaper: ui.activeExamPaper,
     activeSession: ui.activeSession,
     practiceRoute: ui.practiceRoute,
     direction: ui.direction,
@@ -166,6 +172,7 @@ export function useAppRouteController() {
     ui.setSelectedLessonId(null);
     ui.setIntroOpen(false);
     ui.setActiveExamId(null);
+    ui.setActiveExamPaper(null);
     ui.setActiveSession(null);
   };
   return {

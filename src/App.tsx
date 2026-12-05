@@ -29,7 +29,11 @@ function AppShellView({ app }: { app: Controller }) {
   const { state } = app.store;
   const p = app.routeProps;
   const hasOverlay = Boolean(
-    p.activeSession || p.activeExamId || p.introOpen || p.selectedLessonId !== null
+    p.activeSession ||
+    p.activeExamId ||
+    p.activeExamPaper ||
+    p.introOpen ||
+    p.selectedLessonId !== null
   );
   const toggleTheme = () =>
     app.store.updateSettings({ theme: state.settings.theme === 'dark' ? 'light' : 'dark' });

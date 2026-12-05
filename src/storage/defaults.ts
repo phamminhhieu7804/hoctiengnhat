@@ -63,7 +63,9 @@ export function createInitialDatabaseState(): StudyDatabaseState {
     masteredVerbLessons: [],
     completedReadingIds: [],
     passedTrapDrillIds: [],
-    passedLessonTestIds: []
+    passedLessonTestIds: [],
+    activeStartLesson: 1,
+    unlockedUpToLesson: 1
   };
 }
 
