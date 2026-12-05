@@ -1,12 +1,21 @@
 import { useState } from 'react';
-import { BookCheck, ClipboardList, Languages, PenTool, Sparkles } from 'lucide-react';
+import {
+  BookCheck,
+  ClipboardList,
+  Languages,
+  MessageSquare,
+  PenTool,
+  Sparkles
+} from 'lucide-react';
 import { ALL_EXAMS } from '../../data/exams';
+import { KANJI_DICTIONARY } from '../../data/kanji';
 import type { StudyDatabaseState } from '../../types/progress';
 import { KanjiScreen } from '../kanji/KanjiScreen';
 import { TranslationScreen } from '../translation/TranslationScreen';
 import { ConjugationLabScreen } from './ConjugationLabScreen';
+import { KaiwaHubScreen } from './KaiwaHubScreen';
 
-type SubTabId = 'srs' | 'kanji' | 'translate' | 'conjugate' | 'exams';
+type SubTabId = 'srs' | 'kanji' | 'translate' | 'conjugate' | 'kaiwa' | 'exams';
 
 interface PracticeHubScreenProps {
   readonly state: StudyDatabaseState;
@@ -18,6 +27,7 @@ interface PracticeHubScreenProps {
   readonly onLessonKanjiPassed: (lessonId: number) => void;
   readonly onPassedSentence: (lessonId: number, sentenceId: string) => void;
   readonly onOpenExam: (examId: string) => void;
+  readonly onUpdateAiConfig: (patch: Partial<StudyDatabaseState['aiConfig']>) => void;
 }
 
 const PRACTICE_TABS = [
@@ -25,6 +35,7 @@ const PRACTICE_TABS = [
   { id: 'conjugate' as const, icon: BookCheck },
   { id: 'kanji' as const, icon: Languages },
   { id: 'translate' as const, icon: PenTool },
+  { id: 'kaiwa' as const, icon: MessageSquare },
   { id: 'exams' as const, icon: ClipboardList }
 ];
 
@@ -105,8 +116,9 @@ function TabStrip({
   const labels: Record<SubTabId, string> = {
     srs: `Ôn SRS (${dueCount})`,
     conjugate: '5 Thể & Lượng từ',
-    kanji: 'Kanji (496)',
+    kanji: `Kanji (${KANJI_DICTIONARY.length})`,
     translate: 'Dịch câu (25 bài)',
+    kaiwa: 'Kaiwa & AI (25 bài)',
     exams: 'Đề thi (52 đề)'
   };
   return (
@@ -153,6 +165,13 @@ export function PracticeHubScreen(props: PracticeHubScreenProps) {
           romajiEnabled={props.state.settings.romajiImeEnabled}
           lessonProgress={props.state.lessonProgress}
           onPassedSentence={props.onPassedSentence}
+        />
+      )}
+      {tab === 'kaiwa' && (
+        <KaiwaHubScreen
+          state={props.state}
+          initialLesson={props.initialLesson}
+          onUpdateAiConfig={props.onUpdateAiConfig}
         />
       )}
       {tab === 'exams' && (

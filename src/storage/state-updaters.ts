@@ -137,3 +137,45 @@ export function withGrammarCheckpointPassed(
     passedGrammarCheckpointIds: addUnique(prev.passedGrammarCheckpointIds ?? [], checkpointId)
   };
 }
+
+export function withVerbLessonMastered(
+  prev: StudyDatabaseState,
+  lessonId: number
+): StudyDatabaseState {
+  return {
+    ...prev,
+    masteredVerbLessons: addUnique(prev.masteredVerbLessons ?? [], lessonId)
+  };
+}
+
+export function withReadingCompleted(
+  prev: StudyDatabaseState,
+  readingId: string
+): StudyDatabaseState {
+  return {
+    ...prev,
+    completedReadingIds: addUnique(prev.completedReadingIds ?? [], readingId)
+  };
+}
+
+export function withTrapDrillPassed(prev: StudyDatabaseState, drillId: string): StudyDatabaseState {
+  return {
+    ...prev,
+    passedTrapDrillIds: addUnique(prev.passedTrapDrillIds ?? [], drillId)
+  };
+}
+
+export function withLessonTestPassed(
+  prev: StudyDatabaseState,
+  lessonId: number
+): StudyDatabaseState {
+  const cur = prev.lessonProgress[lessonId] ?? createEmptyLessonProgress(lessonId);
+  return withSyncedUnits({
+    ...prev,
+    passedLessonTestIds: addUnique(prev.passedLessonTestIds ?? [], lessonId),
+    lessonProgress: {
+      ...prev.lessonProgress,
+      [lessonId]: { ...cur, passedFullLesson: true }
+    }
+  });
+}

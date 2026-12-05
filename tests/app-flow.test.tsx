@@ -26,7 +26,7 @@ describe('App E2E Flow: Planner Weekly View & Theme', () => {
 describe('App E2E Flow: Quick Notes & Synced Roadmap', () => {
   beforeEach(resetStorage);
 
-  it('creates note, opens Lesson 14, syncs step progress, and displays note in hub', async () => {
+  it('creates note and opens Lesson 14 Phase 1 Verbs + Phase 2 Grammar/Reading/Traps + Step 3 Pass', async () => {
     render(<App />);
     await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
 
@@ -47,14 +47,34 @@ describe('App E2E Flow: Quick Notes & Synced Roadmap', () => {
     fireEvent.click(screen.getByRole('button', { name: /Xong Bước 1/i }));
     expect(screen.getByText(/Tiến độ đồng bộ lộ trình: 2\/8 mục/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '2. Ngữ pháp & Bẫy' }));
-    expect(screen.getByText(/Ngữ pháp trọng tâm/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/Ví dụ làm quen \(3 câu mẫu\):/i).length).toBeGreaterThanOrEqual(5);
-    expect(screen.getAllByText(/Luyện Cụm 5 mẫu #/i).length).toBeGreaterThanOrEqual(1);
-    fireEvent.click(screen.getAllByRole('button', { name: /Làm bài tập \(10 câu\)/i })[0]);
-    expect(screen.getByText(/Câu 1\/10/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '2. Động từ, Ngữ pháp & Đọc hiểu' }));
+    expect(screen.getByText(/Pha 1 • Thuộc Động từ & Chia Nhóm/i)).toBeInTheDocument();
+    expect(screen.getByText(/Đọc hiểu \(読解 Bài 14\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Luyện Bẫy JLPT & Câu Sao ★/i)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: /Làm bài tập \(12 câu\)/i })[0]);
+    expect(screen.getByText(/Câu 1\/12/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '3. Kiểm tra Pass Bài' }));
+    expect(screen.getByText(/Kiểm tra tổng hợp Pass Bài 14/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Ghi chép' })[0]);
     await waitFor(() => expect(screen.getByText('Nhớ thể て')).toBeInTheDocument());
+  });
+});
+
+describe('App E2E Flow: Standalone Kaiwa & AI Hub', () => {
+  beforeEach(resetStorage);
+
+  it('opens standalone Kaiwa & AI hub separately outside the lesson pass flow', async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
+    fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
+    await waitFor(() =>
+      expect(screen.getByText('Hội thoại Kaiwa & Gia sư AI')).toBeInTheDocument()
+    );
+    fireEvent.click(screen.getByText('Hội thoại Kaiwa & Gia sư AI'));
+    await waitFor(() =>
+      expect(screen.getByText(/Mục riêng • Kaiwa & Giao tiếp N5/i)).toBeInTheDocument()
+    );
   });
 });

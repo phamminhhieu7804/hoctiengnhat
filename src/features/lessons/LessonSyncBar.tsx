@@ -2,16 +2,15 @@ import { CheckCircle2, Circle } from 'lucide-react';
 import { getLessonCompletionSummary, getLessonUnitIds } from '../../core/planner/progress-sync';
 import type { LessonProgress } from '../../types/progress';
 
-const STEP_UNIT_MAP: Record<1 | 2 | 3 | 4, { suffixes: readonly string[]; label: string }> = {
+const STEP_UNIT_MAP: Record<1 | 2 | 3, { suffixes: readonly string[]; label: string }> = {
   1: { suffixes: ['vocab', 'kanji'], label: 'Xong Bước 1 (Từ vựng & Kanji)' },
-  2: { suffixes: ['grammar', 'trap'], label: 'Xong Bước 2 (Ngữ pháp & Bẫy)' },
-  3: { suffixes: ['kaiwa', 'ai'], label: 'Xong Bước 3 (Kaiwa & AI)' },
-  4: { suffixes: ['exam1', 'exam2'], label: 'Hoàn thành cả Bài' }
+  2: { suffixes: ['grammar', 'trap'], label: 'Xong Bước 2 (Động từ, Ngữ pháp & Đọc hiểu)' },
+  3: { suffixes: ['exam1', 'exam2'], label: 'Hoàn thành & Pass Bài' }
 };
 
 interface LessonSyncBarProps {
   readonly lessonId: number;
-  readonly step: 1 | 2 | 3 | 4;
+  readonly step: 1 | 2 | 3;
   readonly progress: LessonProgress | undefined;
   readonly completedUnitIds: readonly string[];
   readonly onToggleUnits: (unitIds: readonly string[], done: boolean, mins: number) => void;
@@ -27,10 +26,10 @@ export function LessonSyncBar({
   const completedSet = new Set(completedUnitIds);
   const summary = getLessonCompletionSummary(lessonId, progress, completedSet);
   const targetIds =
-    step === 4
+    step === 3
       ? getLessonUnitIds(lessonId)
       : STEP_UNIT_MAP[step].suffixes.map((s) => `u-${lessonId}-${s}`);
-  const isTargetDone = step === 4 ? summary.isComplete : summary.stepDone[step];
+  const isTargetDone = step === 3 ? summary.isComplete : summary.stepDone[step];
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-3.5 py-2.5">
@@ -50,7 +49,7 @@ export function LessonSyncBar({
       </div>
       <button
         type="button"
-        onClick={() => onToggleUnits(targetIds, !isTargetDone, step === 4 ? 45 : 20)}
+        onClick={() => onToggleUnits(targetIds, !isTargetDone, step === 3 ? 45 : 20)}
         className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
           isTargetDone
             ? 'bg-[var(--ux-mint)]/15 text-[var(--ux-mint)]'

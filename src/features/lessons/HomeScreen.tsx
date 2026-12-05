@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { Award, BookOpen, CheckCircle2, ClipboardCheck, Sparkles } from 'lucide-react';
+import {
+  Award,
+  BookOpen,
+  CheckCircle2,
+  ClipboardCheck,
+  MessageSquare,
+  Sparkles
+} from 'lucide-react';
 import { getLessonCompletionSummary } from '../../core/planner/progress-sync';
 import { LESSONS, type LessonMeta } from '../../data/lessons';
 import type { LessonProgress } from '../../types/progress';
@@ -10,6 +17,7 @@ interface HomeScreenProps {
   readonly onOpenIntro: () => void;
   readonly onSelectLesson: (lessonId: number) => void;
   readonly onOpenExam: (examId: string) => void;
+  readonly onOpenKaiwa?: () => void;
 }
 
 const STAGE_FILTERS = [
@@ -221,8 +229,32 @@ function MilestoneSection({
   );
 }
 
+function QuickKaiwaCard({ onOpenKaiwa }: { onOpenKaiwa: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpenKaiwa}
+      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--ux-accent)]/30 bg-[var(--ux-accent-soft)] p-4 text-left hover:border-[var(--ux-accent)]"
+    >
+      <div>
+        <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-[var(--ux-accent)]">
+          <MessageSquare className="h-3.5 w-3.5" /> Mục riêng • Tách khỏi Pass Bài
+        </span>
+        <h3 className="mt-0.5 text-sm font-extrabold">Hội thoại Kaiwa & Gia sư AI</h3>
+        <p className="text-xs text-[var(--ux-ink-2)]">
+          Nghe hội thoại 25 bài, văn hóa Nhật & chat thực hành AI.
+        </p>
+      </div>
+      <span className="shrink-0 rounded-xl bg-[var(--ux-accent)] px-3 py-1.5 text-xs font-bold text-[var(--ux-accent-ink)]">
+        Mở Kaiwa
+      </span>
+    </button>
+  );
+}
+
 export function HomeScreen(props: HomeScreenProps) {
-  const { lessonProgress, completedUnitIds, onOpenIntro, onSelectLesson, onOpenExam } = props;
+  const { lessonProgress, completedUnitIds, onOpenIntro, onSelectLesson, onOpenExam, onOpenKaiwa } =
+    props;
   const [stageFilter, setStageFilter] = useState<'all' | 'stage-1' | 'stage-2'>('all');
   const completedSet = new Set(completedUnitIds);
   const doneLessons = LESSONS.filter(
@@ -236,7 +268,10 @@ export function HomeScreen(props: HomeScreenProps) {
   return (
     <div className="space-y-5">
       <RoadmapHeader filter={stageFilter} doneCount={doneLessons} onFilter={setStageFilter} />
-      <IntroCard introDone={introDone} onOpenIntro={onOpenIntro} />
+      <div className="grid gap-3 md:grid-cols-2">
+        <IntroCard introDone={introDone} onOpenIntro={onOpenIntro} />
+        {onOpenKaiwa && <QuickKaiwaCard onOpenKaiwa={onOpenKaiwa} />}
+      </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {filteredLessons.map((l) => (
           <LessonGridItem

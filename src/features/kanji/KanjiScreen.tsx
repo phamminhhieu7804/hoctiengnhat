@@ -4,6 +4,7 @@ import { KANJI_DICTIONARY, getKanjiByLesson } from '../../data/kanji';
 import type { KanjiEntry } from '../../types/kanji';
 import { KanjiDetailCard } from './KanjiDetailCard';
 import { KanjiQuizPanel } from './KanjiQuizPanel';
+import { KanjiRadicalsPanel } from './KanjiRadicalsPanel';
 
 interface KanjiScreenProps {
   readonly initialLesson: number | 'all';
@@ -42,8 +43,8 @@ function KanjiHeader({
   onChangeMode
 }: {
   count: number;
-  mode: 'study' | 'quiz';
-  onChangeMode: (m: 'study' | 'quiz') => void;
+  mode: 'study' | 'quiz' | 'radicals';
+  onChangeMode: (m: 'study' | 'quiz' | 'radicals') => void;
 }) {
   return (
     <header className="flex items-center justify-between gap-2">
@@ -54,14 +55,20 @@ function KanjiHeader({
         </p>
       </div>
       <div className="flex shrink-0 rounded-xl bg-[var(--color-bg-subtle)] p-1">
-        {(['study', 'quiz'] as const).map((m) => (
+        {(
+          [
+            { id: 'study', label: 'Thẻ học' },
+            { id: 'radicals', label: 'Bộ thủ & Bẫy' },
+            { id: 'quiz', label: 'Kiểm tra' }
+          ] as const
+        ).map((m) => (
           <button
-            key={m}
+            key={m.id}
             type="button"
-            onClick={() => onChangeMode(m)}
-            className={`min-h-8 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold ${mode === m ? 'bg-[var(--color-bg-surface)] text-[var(--color-brand-primary)] shadow-xs' : 'text-[var(--color-text-secondary)]'}`}
+            onClick={() => onChangeMode(m.id)}
+            className={`min-h-8 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold ${mode === m.id ? 'bg-[var(--color-bg-surface)] text-[var(--color-brand-primary)] shadow-xs' : 'text-[var(--color-text-secondary)]'}`}
           >
-            {m === 'study' ? 'Thẻ học' : 'Kiểm tra'}
+            {m.label}
           </button>
         ))}
       </div>
@@ -170,7 +177,7 @@ function KanjiStudyStage({
  */
 export function KanjiScreen(props: KanjiScreenProps) {
   const [lesson, setLesson] = useState<number | 'all'>(props.initialLesson);
-  const [mode, setMode] = useState<'study' | 'quiz'>('study');
+  const [mode, setMode] = useState<'study' | 'quiz' | 'radicals'>('study');
   const [query, setQuery] = useState('');
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(true);
@@ -192,7 +199,9 @@ export function KanjiScreen(props: KanjiScreenProps) {
       <KanjiHeader count={list.length} mode={mode} onChangeMode={setMode} />
       <LessonFilterChips selected={lesson} onSelect={selectLesson} />
       <KanjiSearchInput value={query} onChange={changeQuery} />
-      {mode === 'study' ? (
+      {mode === 'radicals' ? (
+        <KanjiRadicalsPanel />
+      ) : mode === 'study' ? (
         <KanjiStudyStage
           list={list}
           idx={idx}

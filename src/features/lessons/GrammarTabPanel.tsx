@@ -13,6 +13,9 @@ import type {
 } from '../../types/curriculum';
 import type { ActiveNoteTarget } from '../../types/navigation';
 import { GrammarCheckpointPanel } from './GrammarCheckpointPanel';
+import { LessonReadingPanel } from './LessonReadingPanel';
+import { LessonTrapDrillPanel } from './LessonTrapDrillPanel';
+import { LessonVerbTrainer } from './LessonVerbTrainer';
 
 function ExampleRow({
   ex,
@@ -202,8 +205,14 @@ interface GrammarStepProps {
   showFurigana: boolean;
   learnedGrammarIds: readonly string[];
   passedCheckpointIds: readonly string[];
+  masteredVerbLessons?: readonly number[];
+  completedReadingIds?: readonly string[];
+  passedTrapDrillIds?: readonly string[];
   onToggleGrammarLearned: (grammarId: string) => void;
   onCheckpointPassed: (checkpointId: string, grammarIds: readonly string[]) => void;
+  onMasterVerbLesson?: (lessonId: number) => void;
+  onCompleteReading?: (readingId: string) => void;
+  onPassTrapDrill?: (drillId: string) => void;
   onQuickNote: (target: ActiveNoteTarget) => void;
 }
 
@@ -247,12 +256,18 @@ function GrammarListSection(p: GrammarStepProps) {
 
 export function GrammarAndTrapsStep(props: GrammarStepProps) {
   const { guide, learnedGrammarIds, passedCheckpointIds, onQuickNote } = props;
+  const lid = guide.lessonId;
   return (
     <div className="space-y-4">
+      <LessonVerbTrainer
+        lessonId={lid}
+        isMastered={(props.masteredVerbLessons ?? []).includes(lid)}
+        onMastered={(id) => props.onMasterVerbLesson?.(id)}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-4 py-3 text-xs">
         <span className="flex items-center gap-2 font-extrabold">
-          <BookOpen className="h-4 w-4 text-[var(--ux-accent)]" /> Ngữ pháp trọng tâm (
-          {guide.grammarPoints.length} mẫu)
+          <BookOpen className="h-4 w-4 text-[var(--ux-accent)]" /> Pha 2 • Ngữ pháp (
+          {guide.grammarPoints.length} mẫu) & Ứng dụng JLPT
         </span>
         <span className="font-semibold text-[var(--ux-ink-2)]">
           Đã nhớ: {learnedGrammarIds.length}/{ORDERED_GRAMMAR_POINTS.length} mẫu • Cụm 5 mẫu:{' '}
@@ -260,12 +275,24 @@ export function GrammarAndTrapsStep(props: GrammarStepProps) {
         </span>
       </div>
       <GrammarListSection {...props} />
+      <LessonReadingPanel
+        lessonId={lid}
+        showFurigana={props.showFurigana}
+        completedReadingIds={props.completedReadingIds ?? []}
+        onCompleteReading={(rid) => props.onCompleteReading?.(rid)}
+        onQuickNote={onQuickNote}
+      />
+      <LessonTrapDrillPanel
+        lessonId={lid}
+        passedTrapIds={props.passedTrapDrillIds ?? []}
+        onPassTrap={(did) => props.onPassTrapDrill?.(did)}
+      />
       <div className="space-y-2.5">
         <h3 className="flex items-center gap-2 text-sm font-extrabold text-amber-600 dark:text-amber-300">
           <AlertTriangle className="h-4 w-4" /> Ghi chú Bẫy vàng dễ mất điểm
         </h3>
         {guide.trapNotes.map((t) => (
-          <TrapNoteCard key={t.id} t={t} lessonId={guide.lessonId} onQuickNote={onQuickNote} />
+          <TrapNoteCard key={t.id} t={t} lessonId={lid} onQuickNote={onQuickNote} />
         ))}
       </div>
     </div>

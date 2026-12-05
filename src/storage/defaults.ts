@@ -59,7 +59,11 @@ export function createInitialDatabaseState(): StudyDatabaseState {
     notes: [],
     examAttempts: [],
     mistakeLogs: [],
-    aiConfig: DEFAULT_AI_CONFIG
+    aiConfig: DEFAULT_AI_CONFIG,
+    masteredVerbLessons: [],
+    completedReadingIds: [],
+    passedTrapDrillIds: [],
+    passedLessonTestIds: []
   };
 }
 

@@ -49,8 +49,8 @@ function CheckpointSummaryHeader({
         </div>
         <p className="text-xs font-bold">
           {ready
-            ? 'Bạn đã học xong cả 5 mẫu! Làm 10 câu luyện Ngữ pháp + Từ vựng để ghi nhớ sâu.'
-            : `Đã đánh dấu ${learnedCount}/${checkpoint.items.length} mẫu • Ôn 5 mẫu ngữ pháp lẫn từ vựng`}
+            ? 'Bạn đã học xong cả 5 mẫu! Làm 12 câu JLPT Mondai (Ngữ pháp + Từ vựng + Kanji + Sao ★ + Đọc hiểu).'
+            : `Đã đánh dấu ${learnedCount}/${checkpoint.items.length} mẫu • Ôn 5 mẫu ngữ pháp chuẩn JLPT`}
         </p>
       </div>
       <button
@@ -58,7 +58,7 @@ function CheckpointSummaryHeader({
         onClick={onToggleOpen}
         className="rounded-xl bg-[var(--ux-accent)] px-3.5 py-2 text-xs font-extrabold text-[var(--ux-accent-ink)] hover:opacity-95"
       >
-        {isOpen ? 'Thu gọn bài tập' : isPassed ? 'Luyện lại (10 câu)' : 'Làm bài tập (10 câu)'}
+        {isOpen ? 'Thu gọn bài tập' : isPassed ? 'Luyện lại (12 câu)' : 'Làm bài tập (12 câu)'}
       </button>
     </div>
   );
@@ -115,7 +115,7 @@ export function GrammarCheckpointPanel({
           checkpoint={checkpoint}
           roundSeed={roundSeed}
           onCompleted={(score) => {
-            if (score >= 7) {
+            if (score >= 9) {
               onPassed(
                 checkpoint.id,
                 checkpoint.items.map((item) => item.point.id)

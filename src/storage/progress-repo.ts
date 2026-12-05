@@ -59,7 +59,11 @@ export function mergeStudyStateWithDefaults(
     notes: raw.notes ?? [],
     examAttempts: raw.examAttempts ?? [],
     mistakeLogs: raw.mistakeLogs ?? [],
-    aiConfig: { ...DEFAULT_AI_CONFIG, ...(raw.aiConfig ?? {}) }
+    aiConfig: { ...DEFAULT_AI_CONFIG, ...(raw.aiConfig ?? {}) },
+    masteredVerbLessons: raw.masteredVerbLessons ?? [],
+    completedReadingIds: raw.completedReadingIds ?? [],
+    passedTrapDrillIds: raw.passedTrapDrillIds ?? [],
+    passedLessonTestIds: raw.passedLessonTestIds ?? []
   };
 }
 

@@ -24,7 +24,7 @@ export interface ActiveSessionConfig {
   readonly options: CreateSessionOptions;
 }
 export interface PracticeRouteState {
-  readonly subTab: 'srs' | 'kanji' | 'translate' | 'conjugate' | 'exams';
+  readonly subTab: 'srs' | 'kanji' | 'translate' | 'conjugate' | 'kaiwa' | 'exams';
   readonly lessonId?: number;
 }
 export interface MainRouteProps {
@@ -58,38 +58,34 @@ export interface MainRouteProps {
 
 function makeLessonActions(p: MainRouteProps, lid: number) {
   const { state } = p.store;
+  const openPr = (subTab: 'kanji' | 'translate' | 'kaiwa') => {
+    p.onSetLesson(null);
+    p.onSetPracticeRoute({ subTab, lessonId: lid });
+    p.onSetTab('practice');
+  };
+  const makeSession = (
+    title: string,
+    mode: 'chunk' | 'full-lesson',
+    chunkIndex: number | null,
+    items: typeof ALL_VOCAB
+  ) =>
+    p.onSetSession({
+      title,
+      options: {
+        lessonId: lid,
+        chunkIndex,
+        mode,
+        direction: p.direction,
+        shuffle: p.shuffle,
+        showKanji: p.showKanji,
+        items
+      }
+    });
   return {
-    openPr: (subTab: 'kanji' | 'translate') => {
-      p.onSetLesson(null);
-      p.onSetPracticeRoute({ subTab, lessonId: lid });
-      p.onSetTab('practice');
-    },
+    openPr,
     onChunk: (c: VocabChunk) =>
-      p.onSetSession({
-        title: `Bài ${lid} • Nhóm ${c.chunkIndex + 1}`,
-        options: {
-          lessonId: lid,
-          chunkIndex: c.chunkIndex,
-          mode: 'chunk',
-          direction: p.direction,
-          shuffle: p.shuffle,
-          showKanji: p.showKanji,
-          items: c.items
-        }
-      }),
-    onFull: () =>
-      p.onSetSession({
-        title: `Bài ${lid} • Tổng hợp`,
-        options: {
-          lessonId: lid,
-          chunkIndex: null,
-          mode: 'full-lesson',
-          direction: p.direction,
-          shuffle: p.shuffle,
-          showKanji: p.showKanji,
-          items: getVocabByLesson(lid)
-        }
-      }),
+      makeSession(`Bài ${lid} • Nhóm ${c.chunkIndex + 1}`, 'chunk', c.chunkIndex, c.items),
+    onFull: () => makeSession(`Bài ${lid} • Tổng hợp`, 'full-lesson', null, getVocabByLesson(lid)),
     toggleFuri: () =>
       p.store.updateSettings({ defaultShowFurigana: !state.settings.defaultShowFurigana })
   };
@@ -117,32 +113,35 @@ function LessonDetailRoute({ p, lid }: { p: MainRouteProps; lid: number }) {
       onStartFullLesson={act.onFull}
       onOpenKanji={() => act.openPr('kanji')}
       onOpenSentences={() => act.openPr('translate')}
+      onOpenKaiwa={() => act.openPr('kaiwa')}
       onOpenExam={p.onSetExam}
       onQuickNote={p.onOpenNote}
-      onUpdateAiConfig={p.store.updateAiConfig}
       onToggleUnits={(ids, done, mins) =>
         p.store.toggleUnitsBatch(ids, done, mins, p.todayKey, dayTarget)
       }
       onToggleGrammarLearned={p.store.toggleGrammarLearned}
       onCheckpointPassed={p.store.markGrammarCheckpointPassed}
+      onMasterVerbLesson={p.store.markVerbLessonMastered}
+      onCompleteReading={p.store.markReadingCompleted}
+      onPassTrapDrill={p.store.markTrapDrillPassed}
+      onPassLessonTest={p.store.markLessonTestPassed}
     />
   );
 }
 
 function IntroRoute({ p, dayTarget }: { p: MainRouteProps; dayTarget: number }) {
   const doneIds = p.syncedCompletedUnitIds;
-  const isDone = ['u-0-kana', 'u-0-mora', 'u-0-pitch'].every((id) => doneIds.includes(id));
+  const introIds = ['u-0-kana', 'u-0-mora', 'u-0-pitch'];
+  const isDone = introIds.every((id) => doneIds.includes(id));
   const markAll = () => {
-    const missing = ['u-0-kana', 'u-0-mora', 'u-0-pitch'].filter((id) => !doneIds.includes(id));
-    if (missing.length > 0) p.store.toggleUnitsBatch(missing, true, 60, p.todayKey, dayTarget);
-    else
-      p.store.toggleUnitsBatch(
-        ['u-0-kana', 'u-0-mora', 'u-0-pitch'],
-        false,
-        60,
-        p.todayKey,
-        dayTarget
-      );
+    const missing = introIds.filter((id) => !doneIds.includes(id));
+    p.store.toggleUnitsBatch(
+      missing.length ? missing : introIds,
+      missing.length > 0,
+      60,
+      p.todayKey,
+      dayTarget
+    );
   };
   return (
     <LessonIntroScreen
@@ -194,7 +193,6 @@ export function ActiveOverlayView({ p }: { p: MainRouteProps }) {
 }
 
 function PracticeRouteView({ p }: { p: MainRouteProps }) {
-  const { state } = p.store;
   const onDue = () =>
     p.onSetSession({
       title: 'Ôn thẻ SRS đến hạn',
@@ -211,7 +209,7 @@ function PracticeRouteView({ p }: { p: MainRouteProps }) {
   return (
     <PracticeHubScreen
       key={`${p.practiceRoute.subTab}-${p.practiceRoute.lessonId ?? 'all'}`}
-      state={state}
+      state={p.store.state}
       dueVocabCount={p.dueVocab.length}
       initialSubTab={p.practiceRoute.subTab}
       initialLesson={p.practiceRoute.lessonId}
@@ -220,6 +218,7 @@ function PracticeRouteView({ p }: { p: MainRouteProps }) {
       onLessonKanjiPassed={p.store.markLessonKanjiPassed}
       onPassedSentence={p.store.markSentencePassed}
       onOpenExam={p.onSetExam}
+      onUpdateAiConfig={p.store.updateAiConfig}
     />
   );
 }
@@ -232,7 +231,7 @@ function SecondaryTabView({ p }: { p: MainRouteProps }) {
       <NotesHubScreen
         notes={state.notes}
         mistakes={state.mistakeLogs}
-        onCreateNote={(t) => p.onOpenNote(t)}
+        onCreateNote={p.onOpenNote}
         onEditNote={(n) => p.onOpenNote(undefined, n)}
         onTogglePin={p.store.toggleNotePin}
         onDeleteNote={p.store.deleteNote}
@@ -240,6 +239,8 @@ function SecondaryTabView({ p }: { p: MainRouteProps }) {
         onOpenExam={p.onSetExam}
       />
     );
+  const toggleSetting = (key: 'defaultShowFurigana' | 'romajiImeEnabled') =>
+    p.store.updateSettings({ [key]: !state.settings[key] });
   return (
     <AnalyticsStreakScreen
       db={state}
@@ -247,12 +248,8 @@ function SecondaryTabView({ p }: { p: MainRouteProps }) {
       totalEstimatedMinutes={p.plan.totalEstimatedMinutes}
       totalRemainingMinutes={p.plan.totalRemainingMinutes}
       onUpdateAiConfig={p.store.updateAiConfig}
-      onToggleShowFurigana={() =>
-        p.store.updateSettings({ defaultShowFurigana: !state.settings.defaultShowFurigana })
-      }
-      onToggleRomaji={() =>
-        p.store.updateSettings({ romajiImeEnabled: !state.settings.romajiImeEnabled })
-      }
+      onToggleShowFurigana={() => toggleSetting('defaultShowFurigana')}
+      onToggleRomaji={() => toggleSetting('romajiImeEnabled')}
       onImportBackup={p.store.replaceDatabase}
     />
   );
@@ -292,6 +289,10 @@ export function TabContentView({ p }: { p: MainRouteProps }) {
         onOpenIntro={() => p.onSetIntro(true)}
         onSelectLesson={p.onSetLesson}
         onOpenExam={p.onSetExam}
+        onOpenKaiwa={() => {
+          p.onSetPracticeRoute({ subTab: 'kaiwa' });
+          p.onSetTab('practice');
+        }}
       />
     );
   return <SecondaryTabView p={p} />;

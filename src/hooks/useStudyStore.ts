@@ -9,8 +9,12 @@ import {
   withKanjiAnswer,
   withLessonKanjiPassed,
   withLessonReset,
+  withLessonTestPassed,
+  withReadingCompleted,
   withSentencePassed,
+  withTrapDrillPassed,
   withUpdatedSettings,
+  withVerbLessonMastered,
   withVocabAnswer
 } from '../storage/state-updaters';
 import {
@@ -34,7 +38,9 @@ import type { DateOverride, StudyScheduleConfig, WeekdayIndex } from '../types/p
 import type { AppSettings, StudyDatabaseState } from '../types/progress';
 import type { CardDirection } from '../types/session';
 
-function buildStoreActions(commit: (fn: (prev: StudyDatabaseState) => StudyDatabaseState) => void) {
+type StoreCommit = (fn: (prev: StudyDatabaseState) => StudyDatabaseState) => void;
+
+function buildCoreStudyActions(commit: StoreCommit) {
   return {
     recordVocabAnswer: (id: string, ok: boolean, dir: CardDirection) =>
       commit((p) => withVocabAnswer(p, id, ok, dir)),
@@ -50,6 +56,17 @@ function buildStoreActions(commit: (fn: (prev: StudyDatabaseState) => StudyDatab
       commit((p) => withGrammarLearnedToggled(p, grammarId, forceDone)),
     markGrammarCheckpointPassed: (checkpointId: string, grammarIds: readonly string[] = []) =>
       commit((p) => withGrammarCheckpointPassed(p, checkpointId, grammarIds)),
+    markVerbLessonMastered: (lessonId: number) =>
+      commit((p) => withVerbLessonMastered(p, lessonId)),
+    markReadingCompleted: (readingId: string) => commit((p) => withReadingCompleted(p, readingId)),
+    markTrapDrillPassed: (drillId: string) => commit((p) => withTrapDrillPassed(p, drillId)),
+    markLessonTestPassed: (lessonId: number) => commit((p) => withLessonTestPassed(p, lessonId))
+  };
+}
+
+function buildStoreActions(commit: StoreCommit) {
+  return {
+    ...buildCoreStudyActions(commit),
     updateSettings: (patch: Partial<AppSettings>) => commit((p) => withUpdatedSettings(p, patch)),
     updateScheduleConfig: (patch: Partial<StudyScheduleConfig>) =>
       commit((p) => withScheduleConfig(p, patch)),

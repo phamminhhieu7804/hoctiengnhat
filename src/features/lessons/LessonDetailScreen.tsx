@@ -9,7 +9,7 @@ import type { LessonProgress, StudyDatabaseState } from '../../types/progress';
 import type { StudyDirection, VocabItem } from '../../types/vocab';
 import { ChunkCard } from './ChunkCard';
 import { LessonHeaderBar } from './LessonHeaderBar';
-import { DialogueCultureAiStep, GrammarAndTrapsStep, LessonExamsStep } from './LessonStepTabs';
+import { GrammarAndTrapsStep, LessonPassStep } from './LessonStepTabs';
 import { LessonSyncBar } from './LessonSyncBar';
 import { StudyConfigBar } from './StudyConfigBar';
 
@@ -30,30 +30,27 @@ interface LessonDetailScreenProps {
   readonly onStartFullLesson: () => void;
   readonly onOpenKanji: (lessonId: number) => void;
   readonly onOpenSentences: (lessonId: number) => void;
+  readonly onOpenKaiwa: (lessonId: number) => void;
   readonly onOpenExam: (examId: string) => void;
   readonly onQuickNote: (target: ActiveNoteTarget) => void;
-  readonly onUpdateAiConfig: (patch: Partial<StudyDatabaseState['aiConfig']>) => void;
   readonly onToggleUnits: (unitIds: readonly string[], done: boolean, mins: number) => void;
   readonly onToggleGrammarLearned: (grammarId: string) => void;
   readonly onCheckpointPassed: (checkpointId: string, grammarIds: readonly string[]) => void;
+  readonly onMasterVerbLesson: (lessonId: number) => void;
+  readonly onCompleteReading: (readingId: string) => void;
+  readonly onPassTrapDrill: (drillId: string) => void;
+  readonly onPassLessonTest: (lessonId: number) => void;
 }
 
 const STEP_TABS = [
   { id: 1 as const, label: '1. Từ vựng & Kanji' },
-  { id: 2 as const, label: '2. Ngữ pháp & Bẫy' },
-  { id: 3 as const, label: '3. Kaiwa & AI' },
-  { id: 4 as const, label: '4. Kiểm tra (2 đề)' }
+  { id: 2 as const, label: '2. Động từ, Ngữ pháp & Đọc hiểu' },
+  { id: 3 as const, label: '3. Kiểm tra Pass Bài' }
 ];
 
-function StepTabStrip({
-  step,
-  onStep
-}: {
-  step: 1 | 2 | 3 | 4;
-  onStep: (s: 1 | 2 | 3 | 4) => void;
-}) {
+function StepTabStrip({ step, onStep }: { step: 1 | 2 | 3; onStep: (s: 1 | 2 | 3) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
       {STEP_TABS.map((t) => (
         <button
           key={t.id}
@@ -166,7 +163,7 @@ function StepContent({
   vocab,
   props
 }: {
-  step: 1 | 2 | 3 | 4;
+  step: 1 | 2 | 3;
   lesson: LessonMeta;
   vocab: readonly VocabItem[];
   props: LessonDetailScreenProps;
@@ -181,26 +178,30 @@ function StepContent({
         showFurigana={showFuri}
         learnedGrammarIds={props.db.learnedGrammarIds}
         passedCheckpointIds={props.db.passedGrammarCheckpointIds}
+        masteredVerbLessons={props.db.masteredVerbLessons}
+        completedReadingIds={props.db.completedReadingIds}
+        passedTrapDrillIds={props.db.passedTrapDrillIds}
         onToggleGrammarLearned={props.onToggleGrammarLearned}
         onCheckpointPassed={props.onCheckpointPassed}
+        onMasterVerbLesson={props.onMasterVerbLesson}
+        onCompleteReading={props.onCompleteReading}
+        onPassTrapDrill={props.onPassTrapDrill}
         onQuickNote={props.onQuickNote}
       />
     );
-  if (step === 3 && guide)
-    return (
-      <DialogueCultureAiStep
-        guide={guide}
-        db={props.db}
-        onUpdateAiConfig={props.onUpdateAiConfig}
-      />
-    );
   return (
-    <LessonExamsStep lessonId={lesson.id} progress={props.progress} onOpenExam={props.onOpenExam} />
+    <LessonPassStep
+      lessonId={lesson.id}
+      db={props.db}
+      progress={props.progress}
+      onOpenExam={props.onOpenExam}
+      onPassLessonTest={props.onPassLessonTest}
+    />
   );
 }
 
 export function LessonDetailScreen(props: LessonDetailScreenProps) {
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const lesson = LESSONS.find((l) => l.id === props.lessonId) ?? LESSONS[0];
   const guide = getLessonGuide(lesson.id);
   const vocab = getVocabByLesson(lesson.id);
@@ -222,6 +223,7 @@ export function LessonDetailScreen(props: LessonDetailScreenProps) {
           onBack={props.onBack}
           onToggleFurigana={props.onToggleFurigana}
           onQuickNote={openNote}
+          onOpenKaiwa={() => props.onOpenKaiwa(lesson.id)}
         />
         <StepTabStrip step={step} onStep={setStep} />
         <LessonSyncBar

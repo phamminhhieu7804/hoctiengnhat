@@ -7,6 +7,7 @@ import {
   type MixedExerciseQuestion
 } from '../../core/grammar/grammar-practice-engine';
 import type { ActiveNoteTarget } from '../../types/navigation';
+import { StarOrderingWidget } from './StarOrderingWidget';
 
 function QuestionFeedbackBox({
   q,
@@ -66,7 +67,8 @@ function QuizResultCard({
   onRetryNewVocab: () => void;
   onClose: () => void;
 }) {
-  const passed = score >= 7;
+  const passThreshold = Math.ceil(total * 0.7);
+  const passed = score >= passThreshold;
   return (
     <div className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 text-center space-y-3">
       <Award
@@ -78,8 +80,8 @@ function QuizResultCard({
         </h4>
         <p className="text-xs text-[var(--ux-ink-2)]">
           {passed
-            ? 'Tuyệt vời! Bạn đã nắm chắc 5 mẫu ngữ pháp cùng từ vựng đi kèm.'
-            : 'Cố thêm chút nữa (cần ≥ 7/10 câu). Hãy đổi bộ từ vựng và luyện lại nhé!'}
+            ? 'Tuyệt vời! Bạn đã nắm chắc 5 mẫu ngữ pháp cùng các dạng bài JLPT.'
+            : `Cố thêm chút nữa (cần ≥ ${passThreshold}/${total} câu). Hãy đổi bộ từ vựng và luyện lại nhé!`}
         </p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">
@@ -195,6 +197,32 @@ function QuizNextFooter({ hasMore, onNext }: { hasMore: boolean; onNext: () => v
   );
 }
 
+function QuizQuestionBody({
+  q,
+  selected,
+  onChoose
+}: {
+  q: MixedExerciseQuestion;
+  selected: number | null;
+  onChoose: (idx: number) => void;
+}) {
+  return (
+    <>
+      {q.passageParagraphs && (
+        <div className="font-jp rounded-xl bg-[var(--ux-surface-2)] p-3 text-xs leading-relaxed space-y-1">
+          {q.passageParagraphs.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+      )}
+      {q.kind === 'star-sort' && (
+        <StarOrderingWidget q={q} selected={selected} onSelectStarOption={onChoose} />
+      )}
+      <QuizOptionGrid q={q} selected={selected} onChoose={onChoose} />
+    </>
+  );
+}
+
 export function ActiveQuizRunner(props: ActiveQuizProps) {
   const questions = useMemo(
     () => buildCheckpointExercise(props.checkpoint, props.roundSeed),
@@ -235,7 +263,7 @@ export function ActiveQuizRunner(props: ActiveQuizProps) {
   return (
     <div className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-3">
       <QuizQuestionPrompt q={q} index={idx} total={questions.length} score={score} />
-      <QuizOptionGrid q={q} selected={selected} onChoose={choose} />
+      <QuizQuestionBody q={q} selected={selected} onChoose={choose} />
       {selected !== null && (
         <>
           <QuestionFeedbackBox q={q} selected={selected} onQuickNote={props.onQuickNote} />

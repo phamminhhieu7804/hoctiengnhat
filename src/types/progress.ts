@@ -61,4 +61,8 @@ export interface StudyDatabaseState {
   readonly examAttempts: readonly ExamAttempt[];
   readonly mistakeLogs: readonly MistakeRecord[];
   readonly aiConfig: AiConfig;
+  readonly masteredVerbLessons?: readonly number[];
+  readonly completedReadingIds?: readonly string[];
+  readonly passedTrapDrillIds?: readonly string[];
+  readonly passedLessonTestIds?: readonly number[];
 }
