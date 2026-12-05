@@ -76,3 +76,31 @@ export interface LessonGuideData {
   readonly cultureItems: readonly CultureReferenceItem[];
   readonly coreKanjiChars: readonly string[];
 }
+
+export interface ReadingGlossaryItem {
+  readonly termJa: string;
+  readonly kana: string;
+  readonly meaningVi: string;
+}
+
+export interface ReadingQuestion {
+  readonly id: string;
+  readonly promptJa: string;
+  readonly promptVi: string;
+  readonly options: readonly string[];
+  readonly correctIndex: number;
+  readonly explanationVi: string;
+}
+
+export interface ReadingPassage {
+  readonly id: string;
+  readonly lessonId: number;
+  readonly kind: 'warm-up' | 'main-reading' | 'plus-alpha';
+  readonly titleJa: string;
+  readonly titleVi: string;
+  readonly paragraphsJa: readonly string[];
+  readonly paragraphsKana: readonly string[];
+  readonly glossary: readonly ReadingGlossaryItem[];
+  readonly summaryVi: string;
+  readonly questions: readonly ReadingQuestion[];
+}
