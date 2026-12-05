@@ -6,7 +6,7 @@ export const GRAMMAR_L14: readonly GrammarPoint[] = [
     pattern: 'Phân loại 3 nhóm động từ + Mẹo nhận diện Nhóm II & Nhóm III',
     meaningVi: 'Quy tắc chuẩn + Ngoại lệ cột い (Nhóm II) + Mẹo đếm Hiragana / Katakana (Nhóm III)',
     explanationVi:
-      '• Nhóm I: Âm trước ます thuộc cột い (nhớ 1–2 chữ Hiragana trước します như かします, けします, はなします cũng là Nhóm I).\n• Nhóm II: Âm trước ます thuộc cột え (あけます, しめます, たべます...) CỘNG BẢNG NGOẠI LỆ CỘT い trước ます bắt buộc thuộc: おきます(き), みます(み), います(い), かります(り), できます(き), あびます(び), おります[xuống](%E3%82%8A), きます[着ます-mặc], たります(り).\n• Nhóm III: きます, します và Danh từ + します. MẸO NHANH khi không viết Kanji: nếu trước します có từ 3 chữ Hiragana trở lên (べんきょう・します, さんぽ・します, うんてん・します) là Nhóm III (trừ động từ ghép như おもいだします); nếu dùng Katakana + します (kể cả có を như コピーします, コピーをします, テニスをします) luôn là Nhóm III!',
+      '• Nhóm I: Âm trước ます thuộc cột い (nhớ 1–2 chữ Hiragana trước します như かします, けします, はなします cũng là Nhóm I).\n• Nhóm II: Âm trước ます thuộc cột え (あけます, しめます, たべます...) + BẢNG NGOẠI LỆ CỘT い trước ます bắt buộc thuộc: おきます (き), みます (み), います (い), かります (り), できます (き), あびます (び), 降[お]ります (り - xuống xe), 着[き]ます (き - mặc), たります (り).\n• Nhóm III: きます, します và Danh từ + します.\n• MẸO NHANH không chữ Hán: Trước します có ≥ 3 chữ Hiragana (べんきょうします, さんぽします, うんてんします) là Nhóm III (trừ động từ ghép như おもいだします); dùng Katakana + (を)します (コピーします, テニスをします) luôn là Nhóm III!',
     examples: [
       {
         ja: 'Nhóm I: 書きます・飲みます・貸します(か: 1 chữ) / 話します(はな: 2 chữ)',

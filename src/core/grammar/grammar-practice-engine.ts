@@ -115,6 +115,16 @@ function pickUniqueVocab(pool: readonly VocabItem[], count: number, seed: number
   return picked;
 }
 
+function resolveGrammarAudio(point: GrammarPoint): string {
+  const drill = point.drill;
+  if (!drill) return point.examples[0]?.kana ?? point.examples[0]?.ja ?? point.pattern;
+  const answer = drill.options[drill.correctIndex] ?? '';
+  if (drill.promptJa.includes('（')) {
+    return drill.promptJa.replace(/（[^）]*）/g, answer.split('（')[0].trim());
+  }
+  return point.examples[0]?.kana ?? point.examples[0]?.ja ?? point.pattern;
+}
+
 function buildGrammarQuestion(item: IndexedGrammarPoint): MixedExerciseQuestion {
   const { point, lessonId, globalOrder } = item;
   if (point.drill) {
@@ -124,7 +134,7 @@ function buildGrammarQuestion(item: IndexedGrammarPoint): MixedExerciseQuestion 
       badge: `Ngữ pháp #${globalOrder} (Bài ${lessonId})`,
       prompt: point.drill.promptJa,
       subPrompt: point.drill.promptVi,
-      audioText: point.examples[0]?.kana ?? point.examples[0]?.ja ?? point.pattern,
+      audioText: resolveGrammarAudio(point),
       options: point.drill.options,
       correctIndex: point.drill.correctIndex,
       explanationVi: `${point.pattern} — ${point.drill.hintVi}`,

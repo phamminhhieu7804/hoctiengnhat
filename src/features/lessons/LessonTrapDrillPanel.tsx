@@ -29,6 +29,7 @@ function TrapOptionsGrid({
           <button
             key={idx}
             type="button"
+            disabled={answered}
             onClick={() => onPick(idx)}
             className={`font-jp rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${cls}`}
           >
@@ -59,7 +60,7 @@ function TrapQuestionCard({
         <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-amber-800 dark:text-amber-300">
           {q.badge}
         </span>
-        {isPassed && (
+        {(isPassed || ok) && (
           <span className="inline-flex items-center gap-1 text-[var(--ux-mint)]">
             <CheckCircle2 className="h-3.5 w-3.5" /> Đã vượt bẫy
           </span>

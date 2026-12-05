@@ -22,6 +22,7 @@ interface PracticeHubScreenProps {
   readonly dueVocabCount: number;
   readonly initialSubTab?: SubTabId;
   readonly initialLesson?: number;
+  readonly onChangeSubTab?: (subTab: SubTabId) => void;
   readonly onStartDueReview: () => void;
   readonly onRecordKanji: (char: string, ok: boolean) => void;
   readonly onLessonKanjiPassed: (lessonId: number) => void;
@@ -142,9 +143,13 @@ function TabStrip({
 
 export function PracticeHubScreen(props: PracticeHubScreenProps) {
   const [tab, setTab] = useState<SubTabId>(props.initialSubTab ?? 'srs');
+  const handleTab = (next: SubTabId) => {
+    setTab(next);
+    props.onChangeSubTab?.(next);
+  };
   return (
     <div className="space-y-4">
-      <TabStrip tab={tab} dueCount={props.dueVocabCount} onTab={setTab} />
+      <TabStrip tab={tab} dueCount={props.dueVocabCount} onTab={handleTab} />
       {tab === 'srs' && (
         <SrsLandingPanel dueCount={props.dueVocabCount} onStart={props.onStartDueReview} />
       )}

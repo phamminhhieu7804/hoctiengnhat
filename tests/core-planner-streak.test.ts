@@ -68,6 +68,7 @@ describe('Flexible Custom-Minute Scheduler', () => {
     expect(plan.days['2026-12-08'].isPlannedRestDay).toBe(true);
     expect(plan.days['2026-12-09'].allocatedMinutes).toBeLessThanOrEqual(25);
     expect(plan.projectedFinishDate).not.toBeNull();
+    expect(plan.totalRemainingMinutes).toBe(plan.totalEstimatedMinutes);
   });
 });
 

@@ -44,6 +44,8 @@ describe('App E2E Flow: Quick Notes & Synced Roadmap', () => {
 
     fireEvent.click(screen.getByText('Bài 14'));
     await waitFor(() => expect(screen.getByText(/Tiến độ đồng bộ lộ trình/i)).toBeInTheDocument());
+    expect(screen.getByText(/Tổng quan Từ vựng \(45 từ\) & Kanji/i)).toBeInTheDocument();
+    expect(screen.getByText(/Toàn bộ Kanji trong bài/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Xong Bước 1/i }));
     expect(screen.getByText(/Tiến độ đồng bộ lộ trình: 2\/8 mục/i)).toBeInTheDocument();
 

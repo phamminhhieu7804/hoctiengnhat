@@ -87,23 +87,21 @@ function AiChatBox({
   );
 }
 
-function AiHeaderAndModes({
-  mode,
-  lessonScope,
-  onMode,
-  onLesson
-}: {
+interface AiHeaderProps {
   mode: AiMode;
   lessonScope: number;
   onMode: (m: AiMode) => void;
   onLesson: (id: number) => void;
-}) {
+}
+
+function AiHeaderAndModes({ mode, lessonScope, onMode, onLesson }: AiHeaderProps) {
+  const title = lessonScope === 1 ? 'Gia sư AI • Bài 1' : `Gia sư AI • Bài 1–${lessonScope}`;
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Bot className="h-4 w-4 text-[var(--ux-accent)]" />
-          <h3 className="text-sm font-extrabold">Gia sư AI • Bài 1–{lessonScope}</h3>
+          <h3 className="text-sm font-extrabold">{title}</h3>
         </div>
         <select
           value={lessonScope}

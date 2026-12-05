@@ -85,18 +85,29 @@ function MetricRow({
   );
 }
 
-function PlannerRightColumn({
-  props,
-  selectedDateKey,
-  onSelectDate
-}: {
+interface PlannerRightProps {
   props: TodayPlannerScreenProps;
   selectedDateKey: string;
   onSelectDate: (dateKey: string) => void;
-}) {
+}
+
+function PlannerRightColumn({ props, selectedDateKey, onSelectDate }: PlannerRightProps) {
   const selectedPlan = props.plan.days[selectedDateKey];
   const completedSet = new Set(props.completedUnitIds);
   const activeDays = Object.values(props.config.weeklyRules).filter((r) => r.enabled).length;
+  const toggleUnit = (b: { unitId: string; assignedMinutes: number }, done: boolean) =>
+    props.onToggleUnitCompleted(
+      b.unitId,
+      done,
+      b.assignedMinutes,
+      selectedDateKey,
+      selectedPlan?.availableMinutes ?? 60
+    );
+  const launchBlock = (b: { kind: string; examId?: string; lessonId: number }) => {
+    if (b.kind === 'srs') props.onOpenSrs();
+    else if (b.examId) props.onOpenExam(b.examId);
+    else props.onOpenLesson(b.lessonId <= 25 ? b.lessonId : 1);
+  };
   return (
     <div className="space-y-4">
       <WeeklyPlanPanel
@@ -112,24 +123,14 @@ function PlannerRightColumn({
         dayPlan={selectedPlan}
         selectedDateKey={selectedDateKey}
         completedSet={completedSet}
-        onToggleUnit={(b, done) =>
-          props.onToggleUnitCompleted(
-            b.unitId,
-            done,
-            b.assignedMinutes,
-            selectedDateKey,
-            selectedPlan?.availableMinutes ?? 60
-          )
-        }
-        onLaunchBlock={(b) => {
-          if (b.kind === 'srs') props.onOpenSrs();
-          else if (b.examId) props.onOpenExam(b.examId);
-          else props.onOpenLesson(b.lessonId <= 25 ? b.lessonId : 1);
-        }}
+        onToggleUnit={toggleUnit}
+        onLaunchBlock={launchBlock}
       />
       <div className="flex items-center gap-2 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-4 py-3 text-xs text-[var(--ux-ink-2)]">
         <CalendarCheck2 className="h-4 w-4 shrink-0 text-[var(--ux-mint)]" />
-        <span>Đang bật {activeDays} ngày/tuần. Nhấn ô lịch #431 để xem hoặc chỉnh phút riêng.</span>
+        <span>
+          Đang bật {activeDays} ngày/tuần. Nhấn từng ô ngày trên lịch để xem hoặc chỉnh phút riêng.
+        </span>
       </div>
     </div>
   );

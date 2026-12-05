@@ -192,6 +192,7 @@ function ExamHeader({ paper, onBack }: { paper: ExamPaper; onBack: () => void })
       <button
         type="button"
         onClick={onBack}
+        aria-label="Quay lại"
         className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)]"
       >
         <ArrowLeft className="h-4 w-4" />

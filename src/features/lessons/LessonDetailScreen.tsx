@@ -11,6 +11,7 @@ import { ChunkCard } from './ChunkCard';
 import { LessonHeaderBar } from './LessonHeaderBar';
 import { GrammarAndTrapsStep, LessonPassStep } from './LessonStepTabs';
 import { LessonSyncBar } from './LessonSyncBar';
+import { LessonVocabKanjiPreview } from './LessonVocabKanjiPreview';
 import { StudyConfigBar } from './StudyConfigBar';
 
 interface LessonDetailScreenProps {
@@ -112,6 +113,32 @@ function VocabQuickLinks({
   );
 }
 
+function ChunkListPanel({
+  chunks,
+  passedJa,
+  passedVi,
+  onStart
+}: {
+  chunks: readonly VocabChunk[];
+  passedJa: ReadonlySet<number>;
+  passedVi: ReadonlySet<number>;
+  onStart: (chunk: VocabChunk) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      {chunks.map((c) => (
+        <ChunkCard
+          key={c.chunkIndex}
+          chunk={c}
+          passedJaToVi={passedJa.has(c.chunkIndex)}
+          passedViToJa={passedVi.has(c.chunkIndex)}
+          onStart={onStart}
+        />
+      ))}
+    </div>
+  );
+}
+
 function VocabStepPanel({
   lesson,
   vocab,
@@ -126,6 +153,13 @@ function VocabStepPanel({
   const passedVi = new Set(props.progress?.passedChunksViToJa ?? []);
   return (
     <div className="space-y-4">
+      <LessonVocabKanjiPreview
+        lessonId={lesson.id}
+        vocab={vocab}
+        showKanji={props.showKanji}
+        showFurigana={props.db.settings.defaultShowFurigana}
+        onOpenKanji={() => props.onOpenKanji(lesson.id)}
+      />
       <StudyConfigBar
         direction={props.direction}
         shuffle={props.shuffle}
@@ -142,17 +176,12 @@ function VocabStepPanel({
         onOpenKanji={props.onOpenKanji}
         onOpenSentences={props.onOpenSentences}
       />
-      <div className="space-y-2">
-        {chunks.map((c) => (
-          <ChunkCard
-            key={c.chunkIndex}
-            chunk={c}
-            passedJaToVi={passedJa.has(c.chunkIndex)}
-            passedViToJa={passedVi.has(c.chunkIndex)}
-            onStart={props.onStartChunk}
-          />
-        ))}
-      </div>
+      <ChunkListPanel
+        chunks={chunks}
+        passedJa={passedJa}
+        passedVi={passedVi}
+        onStart={props.onStartChunk}
+      />
     </div>
   );
 }

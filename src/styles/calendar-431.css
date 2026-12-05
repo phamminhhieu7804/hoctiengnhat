@@ -168,6 +168,11 @@
   transform: scale(1.03);
 }
 
+.u431-d[data-selected='true'] .u431-num,
+.u431-d[data-selected='true'] .u431-min {
+  color: var(--ux-accent-ink);
+}
+
 .u431-num {
   font-size: 13px;
   font-weight: 600;

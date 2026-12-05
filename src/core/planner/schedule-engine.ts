@@ -180,6 +180,7 @@ export function generateStudySchedule(
   const queue: PendingUnitSlice[] = catalog
     .filter((u) => !doneSet.has(u.id))
     .map((unit) => ({ unit, remainingMinutes: unit.estimatedMinutes, slices: [] }));
+  const totalRemainingMinutes = queue.reduce((acc, q) => acc + q.remainingMinutes, 0);
 
   const drafts: Record<string, { available: number; blocks: AllocatedBlock[] }> = {};
   const orderedDateKeys: string[] = [];
@@ -206,7 +207,7 @@ export function generateStudySchedule(
     orderedDateKeys,
     projectedFinishDate,
     stage1FinishDate,
-    totalRemainingMinutes: queue.reduce((acc, q) => acc + q.remainingMinutes, 0),
+    totalRemainingMinutes,
     totalEstimatedMinutes: catalog.reduce((acc, u) => acc + u.estimatedMinutes, 0),
     unallocatedUnitCount: Math.max(0, queue.length - cursorRef.idx)
   };

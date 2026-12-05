@@ -5,14 +5,10 @@ import {
   ORDERED_GRAMMAR_POINTS,
   getCheckpointsForLesson
 } from '../../core/grammar/grammar-practice-engine';
-import type {
-  GrammarExample,
-  GrammarPoint,
-  LessonGuideData,
-  TrapNote
-} from '../../types/curriculum';
+import type { GrammarExample, GrammarPoint, LessonGuideData } from '../../types/curriculum';
 import type { ActiveNoteTarget } from '../../types/navigation';
 import { GrammarCheckpointPanel } from './GrammarCheckpointPanel';
+import { GrammarExplanationBlock, TrapNoteCard } from './GrammarExplanationBlock';
 import { LessonReadingPanel } from './LessonReadingPanel';
 import { LessonTrapDrillPanel } from './LessonTrapDrillPanel';
 import { LessonVerbTrainer } from './LessonVerbTrainer';
@@ -151,48 +147,9 @@ function GrammarCard({
           onQuickNote={onQuickNote}
         />
       </div>
-      <p className="text-xs leading-relaxed text-[var(--ux-ink-2)]">{gp.explanationVi}</p>
+      <GrammarExplanationBlock text={gp.explanationVi} />
       <GrammarExampleList gpId={gp.id} examples={gp.examples} showFurigana={showFurigana} />
     </article>
-  );
-}
-
-function TrapNoteCard({
-  t,
-  lessonId,
-  onQuickNote
-}: {
-  t: TrapNote;
-  lessonId: number;
-  onQuickNote: (target: ActiveNoteTarget) => void;
-}) {
-  return (
-    <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 space-y-2 text-xs">
-      <div className="flex items-center justify-between gap-2">
-        <strong className="text-amber-700 dark:text-amber-300">{t.title}</strong>
-        <button
-          type="button"
-          onClick={() =>
-            onQuickNote({
-              anchorType: 'grammar',
-              anchorId: t.id,
-              lessonId,
-              defaultTitle: `Bẫy: ${t.title}`
-            })
-          }
-          className="rounded-lg bg-[var(--ux-surface)] px-2 py-1 text-[11px] font-bold"
-        >
-          + Lưu sổ tay
-        </button>
-      </div>
-      <p className="leading-relaxed">{t.detailVi}</p>
-      {(t.wrongExample || t.rightExample) && (
-        <div className="font-jp space-y-1 rounded-xl bg-[var(--ux-surface)] p-2.5">
-          {t.wrongExample && <p className="text-[var(--ux-danger)]">✗ {t.wrongExample}</p>}
-          {t.rightExample && <p className="text-[var(--ux-mint)]">✓ {t.rightExample}</p>}
-        </div>
-      )}
-    </div>
   );
 }
 

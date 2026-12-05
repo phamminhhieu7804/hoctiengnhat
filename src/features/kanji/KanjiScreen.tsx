@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { KANJI_DICTIONARY, getKanjiByLesson } from '../../data/kanji';
+import { KANJI_DICTIONARY, getKanjiByLesson, getSampleVocabForKanji } from '../../data/kanji';
 import type { KanjiEntry } from '../../types/kanji';
 import { KanjiDetailCard } from './KanjiDetailCard';
 import { KanjiQuizPanel } from './KanjiQuizPanel';
@@ -129,13 +129,18 @@ function KanjiPager({
 
 function filterEntries(lesson: number | 'all', query: string): KanjiEntry[] {
   const base = lesson === 'all' ? [...KANJI_DICTIONARY] : getKanjiByLesson(lesson);
-  const q = query.trim().toLowerCase();
+  const raw = query.trim();
+  const q = raw.toLowerCase();
   if (!q) return base;
   return base.filter(
     (k) =>
-      k.char.includes(q) ||
+      k.char.includes(raw) ||
+      raw.includes(k.char) ||
       k.hanViet.toLowerCase().includes(q) ||
-      k.meaningVi.toLowerCase().includes(q)
+      k.meaningVi.toLowerCase().includes(q) ||
+      getSampleVocabForKanji(k.char, 6).some(
+        (v) => (v.kanji?.includes(raw) ?? false) || v.kana.includes(q)
+      )
   );
 }
 

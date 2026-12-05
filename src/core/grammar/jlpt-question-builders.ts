@@ -88,6 +88,17 @@ export function buildKanjiWriteQuestion(
   };
 }
 
+function buildTrapAudio(drill: JlptTrapDrill): string {
+  if (drill.segments) {
+    let idx = 0;
+    const filled = drill.promptJa.replace(/＿＿|★/g, () => drill.segments?.[idx++] ?? '');
+    if (idx > 0) return filled.replace(/\s+/g, ' ').trim();
+    return drill.segments.join(' ');
+  }
+  const ans = drill.options[drill.correctIndex] ?? '';
+  return drill.promptJa.replace(/（[^）]*）/g, ans.split('/')[0].trim());
+}
+
 /**
  * Converts a JlptTrapDrill (trap or star-sort) into a uniform MixedExerciseQuestion.
  */
@@ -98,7 +109,7 @@ export function trapDrillToQuestion(drill: JlptTrapDrill): MixedExerciseQuestion
     badge: drill.badge,
     prompt: drill.promptJa,
     subPrompt: drill.promptVi,
-    audioText: drill.segments ? drill.segments.join('') : drill.promptJa,
+    audioText: buildTrapAudio(drill),
     options: drill.options,
     correctIndex: drill.correctIndex,
     explanationVi: drill.explanationVi,

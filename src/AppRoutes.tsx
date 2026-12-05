@@ -213,6 +213,7 @@ function PracticeRouteView({ p }: { p: MainRouteProps }) {
       dueVocabCount={p.dueVocab.length}
       initialSubTab={p.practiceRoute.subTab}
       initialLesson={p.practiceRoute.lessonId}
+      onChangeSubTab={(subTab) => p.onSetPracticeRoute({ ...p.practiceRoute, subTab })}
       onStartDueReview={onDue}
       onRecordKanji={p.store.recordKanjiAnswer}
       onLessonKanjiPassed={p.store.markLessonKanjiPassed}
