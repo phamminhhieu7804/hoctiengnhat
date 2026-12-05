@@ -1,42 +1,45 @@
 import { buildLessonVocab } from './vocab-helper';
 
 export const LESSON_06_VOCAB = buildLessonVocab(6, [
-  { o: 1, kana: 'たべます', kanji: '食べます', vi: 'ăn' },
-  { o: 2, kana: 'のみます', kanji: '飲みます', vi: 'uống' },
+  { o: 1, kana: 'たべます', kanji: '食べます', vi: 'ăn', note: 'Nhóm II' },
+  { o: 2, kana: 'のみます', kanji: '飲みます', vi: 'uống', note: 'Nhóm I' },
   {
     o: 3,
     kana: 'すいます [たばこを〜]',
     kanji: '吸います',
     vi: 'hút [thuốc lá]',
+    note: 'Nhóm I (thể ない: すわない)',
     altJa: ['すいます', 'たばこをすいます', 'たばこを吸います'],
     extraVi: ['hút', 'hút thuốc', 'hút thuốc lá']
   },
-  { o: 4, kana: 'みます', kanji: '見ます', vi: 'nhìn, xem' },
-  { o: 5, kana: 'ききます', kanji: '聞きます', vi: 'nghe' },
-  { o: 6, kana: 'よみます', kanji: '読みます', vi: 'đọc' },
+  { o: 4, kana: 'みます', kanji: '見ます', vi: 'nhìn, xem', note: 'Nhóm II (ngoại lệ cột い: み)' },
+  { o: 5, kana: 'ききます', kanji: '聞きます', vi: 'nghe', note: 'Nhóm I' },
+  { o: 6, kana: 'よみます', kanji: '読みます', vi: 'đọc', note: 'Nhóm I' },
   {
     o: 7,
     kana: 'かきます',
     kanji: '書きます',
     vi: 'viết',
-    note: 'かきます còn có nghĩa là "vẽ" (viết bằng Hiragana)',
+    note: 'Nhóm I • かきます còn có nghĩa là "vẽ" (viết bằng Hiragana)',
     extraVi: ['vẽ']
   },
-  { o: 8, kana: 'かいます', kanji: '買います', vi: 'mua' },
+  { o: 8, kana: 'かいます', kanji: '買います', vi: 'mua', note: 'Nhóm I (thể ない: かわない)' },
   {
     o: 9,
     kana: 'とります [しゃしんを〜]',
     kanji: '撮ります',
     vi: 'chụp [ảnh]',
+    note: 'Nhóm I',
     altJa: ['とります', 'しゃしんをとります', '写真をとります', '写真を撮ります'],
     extraVi: ['chụp', 'chụp ảnh']
   },
-  { o: 10, kana: 'します', kanji: null, vi: 'làm, chơi' },
+  { o: 10, kana: 'します', kanji: null, vi: 'làm, chơi', note: 'Nhóm III (bất quy tắc)' },
   {
     o: 11,
     kana: 'あいます [ともだちに〜]',
     kanji: '会います',
     vi: 'gặp [bạn]',
+    note: 'Nhóm I (thể ない: あわない)',
     altJa: ['あいます', 'ともだちにあいます', '友達に会います'],
     extraVi: ['gặp', 'gặp bạn']
   },

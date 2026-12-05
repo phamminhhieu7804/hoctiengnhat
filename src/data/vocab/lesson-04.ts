@@ -1,12 +1,24 @@
 import { buildLessonVocab } from './vocab-helper';
 
 export const LESSON_04_VOCAB = buildLessonVocab(4, [
-  { o: 1, kana: 'おきます', kanji: '起きます', vi: 'dậy, thức dậy' },
-  { o: 2, kana: 'ねます', kanji: '寝ます', vi: 'ngủ, đi ngủ' },
-  { o: 3, kana: 'はたらきます', kanji: '働きます', vi: 'làm việc' },
-  { o: 4, kana: 'やすみます', kanji: '休みます', vi: 'nghỉ, nghỉ ngơi' },
-  { o: 5, kana: 'べんきょうします', kanji: '勉強します', vi: 'học' },
-  { o: 6, kana: 'おわります', kanji: '終わります', vi: 'hết, kết thúc, xong' },
+  {
+    o: 1,
+    kana: 'おきます',
+    kanji: '起きます',
+    vi: 'dậy, thức dậy',
+    note: 'Nhóm II (ngoại lệ cột い: き)'
+  },
+  { o: 2, kana: 'ねます', kanji: '寝ます', vi: 'ngủ, đi ngủ', note: 'Nhóm II (cột え)' },
+  { o: 3, kana: 'はたらきます', kanji: '働きます', vi: 'làm việc', note: 'Nhóm I' },
+  { o: 4, kana: 'やすみます', kanji: '休みます', vi: 'nghỉ, nghỉ ngơi', note: 'Nhóm I' },
+  {
+    o: 5,
+    kana: 'べんきょうします',
+    kanji: '勉強します',
+    vi: 'học',
+    note: 'Nhóm III (≥3 chữ Hiragana trước します)'
+  },
+  { o: 6, kana: 'おわります', kanji: '終わります', vi: 'hết, kết thúc, xong', note: 'Nhóm I' },
   { o: 7, kana: 'デパート', kanji: null, vi: 'bách hóa', extraVi: ['trung tâm thương mại'] },
   { o: 8, kana: 'ぎんこう', kanji: '銀行', vi: 'ngân hàng' },
   { o: 9, kana: 'ゆうびんきょく', kanji: '郵便局', vi: 'bưu điện' },

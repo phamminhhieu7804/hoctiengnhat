@@ -1,9 +1,9 @@
 import { buildLessonVocab } from './vocab-helper';
 
 export const LESSON_05_VOCAB = buildLessonVocab(5, [
-  { o: 1, kana: 'いきます', kanji: '行きます', vi: 'đi' },
-  { o: 2, kana: 'きます', kanji: '来ます', vi: 'đến' },
-  { o: 3, kana: 'かえります', kanji: '帰ります', vi: 'về' },
+  { o: 1, kana: 'いきます', kanji: '行きます', vi: 'đi', note: 'Nhóm I (ngoại lệ thể て: いって)' },
+  { o: 2, kana: 'きます', kanji: '来ます', vi: 'đến', note: 'Nhóm III (bất quy tắc)' },
+  { o: 3, kana: 'かえります', kanji: '帰ります', vi: 'về', note: 'Nhóm I (dễ nhầm Nhóm II)' },
   { o: 4, kana: 'がっこう', kanji: '学校', vi: 'trường học' },
   { o: 5, kana: 'スーパー', kanji: null, vi: 'siêu thị' },
   { o: 6, kana: 'えき', kanji: '駅', vi: 'ga, nhà ga' },

@@ -1,12 +1,20 @@
 import { buildLessonVocab } from './vocab-helper';
 
 export const LESSON_10_VOCAB = buildLessonVocab(10, [
-  { o: 1, kana: 'あります', kanji: null, vi: 'ở (tồn tại, dùng cho đồ vật)', extraVi: ['ở', 'có'] },
+  {
+    o: 1,
+    kana: 'あります',
+    kanji: null,
+    vi: 'ở (tồn tại, dùng cho đồ vật)',
+    note: 'Nhóm I (thể ない: ない)',
+    extraVi: ['ở', 'có']
+  },
   {
     o: 2,
     kana: 'います',
     kanji: null,
     vi: 'ở (tồn tại, dùng cho người và động vật)',
+    note: 'Nhóm II (ngoại lệ cột い: い)',
     extraVi: ['ở', 'có']
   },
   { o: 3, kana: 'いろいろ[な]', kanji: null, vi: 'nhiều, đa dạng', altJa: ['いろいろ'] },

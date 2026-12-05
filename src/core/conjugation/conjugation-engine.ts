@@ -76,6 +76,93 @@ export function buildCounterChallenges(
   }));
 }
 
+export interface VerbClassificationHint {
+  readonly group: 1 | 2 | 3;
+  readonly isException: boolean;
+  readonly tipVi: string;
+}
+
+const GROUP2_I_EXCEPTIONS = new Set([
+  'おきます',
+  'みます',
+  'います',
+  'かります',
+  'できます',
+  'あびます',
+  'おります',
+  'たります'
+]);
+const E_ROW_KANA = new Set('えけせてねへめれげぜでべぺ'.split(''));
+const KATAKANA_RE = /[\u30A0-\u30FF]/;
+const HIRAGANA_RE = /[\u3041-\u3096]/g;
+const COMPOUND_G1_SHIMASU = ['おもいだします', 'とりだします', 'ひきだします'];
+
+function classifyShimasuVerb(clean: string): VerbClassificationHint {
+  if (COMPOUND_G1_SHIMASU.includes(clean)) {
+    return {
+      group: 1,
+      isException: true,
+      tipVi: 'Động từ ghép (VD: 思い+出します) thuộc Nhóm I.'
+    };
+  }
+  const beforeShimasu = clean.slice(0, -3).replace(/を$/, '').trim();
+  if (KATAKANA_RE.test(beforeShimasu)) {
+    return {
+      group: 3,
+      isException: false,
+      tipVi: 'Katakana + (を)します luôn thuộc Nhóm III.'
+    };
+  }
+  const hiraCount = (beforeShimasu.match(HIRAGANA_RE) ?? []).length;
+  if (hiraCount >= 3) {
+    return {
+      group: 3,
+      isException: false,
+      tipVi: `Có ${hiraCount} chữ Hiragana (≥3) trước します → Nhóm III.`
+    };
+  }
+  return { group: 1, isException: false, tipVi: 'Chỉ có 1–2 chữ Hiragana trước します → Nhóm I.' };
+}
+
+/**
+ * Classifies a polite ます-form Japanese verb into Group 1, 2, or 3 using N5 recognition rules.
+ */
+export function classifyVerbHint(masuForm: string): VerbClassificationHint {
+  const clean = masuForm.split('[')[0].trim();
+  if (clean === 'きます' || clean === '来ます' || clean === 'します') {
+    return {
+      group: 3,
+      isException: false,
+      tipVi: 'Động từ bất quy tắc Nhóm III (きます・します).'
+    };
+  }
+  if (clean === '着ます') {
+    return { group: 2, isException: true, tipVi: 'Ngoại lệ Nhóm II (cột い: 着[き]ます).' };
+  }
+  if (GROUP2_I_EXCEPTIONS.has(clean)) {
+    return {
+      group: 2,
+      isException: true,
+      tipVi: 'Ngoại lệ Nhóm II dù âm trước ます thuộc cột い!'
+    };
+  }
+  if (clean.endsWith('します')) return classifyShimasuVerb(clean);
+  const stem = clean.endsWith('ます') ? clean.slice(0, -2) : clean;
+  const preChar = stem.slice(-1);
+  if (E_ROW_KANA.has(preChar)) {
+    return {
+      group: 2,
+      isException: false,
+      tipVi: `Âm 「${preChar}」 trước ます thuộc cột え → Nhóm II.`
+    };
+  }
+  return {
+    group: 1,
+    isException: false,
+    tipVi: `Âm 「${preChar}」 trước ます thuộc cột い → Nhóm I.`
+  };
+}
+
 /**
  * Evaluates learner input against a conjugation or counter target using Kana normalization.
  */

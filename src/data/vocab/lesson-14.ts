@@ -23,15 +23,27 @@ export const LESSON_14_VOCAB = buildLessonVocab(14, [
     altJa: ['おしえます', '教えます'],
     note: 'Nhóm II'
   },
-  { o: 16, kana: 'すわります', kanji: '座ります', vi: 'ngồi', note: 'Nhóm I' },
-  { o: 17, kana: 'たちます', kanji: '立ちます', vi: 'đứng', note: 'Nhóm I' },
+  {
+    o: 16,
+    kana: 'すわります',
+    kanji: '座ります',
+    vi: 'ngồi',
+    note: 'Nhóm I • Ngồi đâu dùng trợ từ に (いすに座ります)'
+  },
+  {
+    o: 17,
+    kana: 'たちます',
+    kanji: '立ちます',
+    vi: 'đứng',
+    note: 'Nhóm I • Đứng đâu dùng trợ từ に (ドアの前に立ちます)'
+  },
   {
     o: 18,
     kana: 'はいります [きっさてんに〜]',
     kanji: '入ります [喫茶店に〜]',
     vi: 'vào [quán giải khát]',
     altJa: ['はいります', '入ります'],
-    note: 'Nhóm I (nhầm sang II rất hay sai!)'
+    note: 'Nhóm I (nhầm sang II rất hay sai!) • Vào đâu dùng trợ từ に'
   },
   {
     o: 19,
@@ -39,7 +51,7 @@ export const LESSON_14_VOCAB = buildLessonVocab(14, [
     kanji: '出ます [喫茶店を〜]',
     vi: 'ra, ra khỏi [quán giải khát]',
     altJa: ['でます', '出ます'],
-    note: 'Nhóm II'
+    note: 'Nhóm II • Rời khỏi đâu dùng trợ từ を'
   },
   {
     o: 20,
@@ -47,9 +59,15 @@ export const LESSON_14_VOCAB = buildLessonVocab(14, [
     kanji: '降ります [雨が〜]',
     vi: 'mưa (rơi)',
     altJa: ['ふります', '降ります', 'あめがふります', '雨が降ります'],
-    note: 'Nhóm I (phân biệt với 電車を降ります Nhóm II)'
+    note: 'Nhóm I (hiện tượng tự nhiên dùng が) • phân biệt với 電車を降ります [おります] Nhóm II'
   },
-  { o: 21, kana: 'コピーします', kanji: null, vi: 'copy, phô-tô', note: 'Nhóm III' },
+  {
+    o: 21,
+    kana: 'コピーします',
+    kanji: null,
+    vi: 'copy, phô-tô',
+    note: 'Nhóm III (Katakana + します đều là Nhóm III)'
+  },
   { o: 22, kana: 'でんき', kanji: '電気', vi: 'điện, đèn điện' },
   { o: 23, kana: 'エアコン', kanji: null, vi: 'máy điều hòa (nhiệt độ)' },
   { o: 24, kana: 'パスポート', kanji: null, vi: 'hộ chiếu' },

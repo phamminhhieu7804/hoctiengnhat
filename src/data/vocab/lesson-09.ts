@@ -1,8 +1,15 @@
 import { buildLessonVocab } from './vocab-helper';
 
 export const LESSON_09_VOCAB = buildLessonVocab(9, [
-  { o: 1, kana: 'わかります', kanji: null, vi: 'hiểu, nắm được' },
-  { o: 2, kana: 'あります', kanji: null, vi: 'có (sở hữu)', extraVi: ['có'] },
+  { o: 1, kana: 'わかります', kanji: null, vi: 'hiểu, nắm được', note: 'Nhóm I (dùng trợ từ が)' },
+  {
+    o: 2,
+    kana: 'あります',
+    kanji: null,
+    vi: 'có (sở hữu)',
+    note: 'Nhóm I (thể ない: ない)',
+    extraVi: ['có']
+  },
   { o: 3, kana: 'すき[な]', kanji: '好き[な]', vi: 'thích', altJa: ['すき', '好き'] },
   {
     o: 4,

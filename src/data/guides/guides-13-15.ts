@@ -69,11 +69,22 @@ export const GUIDES_13_15 = [
         id: 'trap-14-group2',
         lessonId: 14,
         category: 'conjugation',
-        title: 'Bẫy nhóm I đặc biệt cột い thuộc Nhóm II & Ngoại lệ 行きます',
+        title:
+          'Ngoại lệ Nhóm II cột い trước ます & Mẹo nhận biết Nhóm III (Hiragana ≥3 / Katakana)',
         detailVi:
-          '起き(お)きます, 見(み)ます, 降(お)ります, 借(か)ります, います kết thúc cột い trước ます nhưng thuộc NHÓM II (起きて, 見て). Ngược lại 行きます (nhóm I) có đuôi き nhưng KHÔNG chia いいて mà thành いって!',
-        wrongExample: 'いいて / おきって / みって',
-        rightExample: 'いって / おきて / みて'
+          '• Nhóm II đặc biệt cột い trước ます: 起(お)きます, 見(み)ます, います, 借(か)ります, できます, 浴(あ)びます, 降(お)ります[xuống], 着(き)ます[mặc], 足(た)ります → bỏ ます+て (起きて, 見て).\n• Mẹo Nhóm III khi không có Hán tự: Từ 3 chữ Hiragana trở lên trước します (べんきょうします, さんぽします) là Nhóm III; 1–2 chữ (かします, けします, はなします) là Nhóm I. Mọi Katakana + (を)します (コピーします, テニスをします) luôn là Nhóm III.\n• Ngoại lệ Nhóm I: 行きます → いって (không phải いいて)!',
+        wrongExample: 'いいて / おきって / べんきょうして(×Nhóm I)',
+        rightExample: 'いって / おきて / べんきょうして(Nhóm III)'
+      },
+      {
+        id: 'trap-14-ni-ga',
+        lessonId: 14,
+        category: 'particle',
+        title: 'Đứng đâu / Ngồi đâu là に — Hiện tượng tự nhiên (mưa rơi) là が',
+        detailVi:
+          '1) Đứng đâu, ngồi đâu, vào đâu, đỗ xe đâu dùng に: いすに 座ります, ドアの前に 立ちます, 喫茶店に 入ります, 花屋の前に 止めます (khác với nơi hành động で và rời khỏi を).\n2) Các động từ theo hướng tự nhiên dùng が: 雨が 降ります [Nhóm I], 雪が 降ります, 風が 吹きます (phân biệt với 電車を 降ります [おります - Nhóm II]).',
+        wrongExample: 'いすで 座ります / 雨が 降ります(×を)',
+        rightExample: 'いすに 座ります / 雨が 降ります(が)'
       }
     ],
     dialogue: {

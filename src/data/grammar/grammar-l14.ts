@@ -3,33 +3,39 @@ import type { GrammarPoint } from '../../types/curriculum';
 export const GRAMMAR_L14: readonly GrammarPoint[] = [
   {
     id: 'g14-1',
-    pattern: 'Phân loại 3 nhóm động từ (Nhóm I, II, III)',
-    meaningVi: 'Quy tắc nhận biết nhóm động từ theo thể ます',
+    pattern: 'Phân loại 3 nhóm động từ + Mẹo nhận diện Nhóm II & Nhóm III',
+    meaningVi: 'Quy tắc chuẩn + Ngoại lệ cột い (Nhóm II) + Mẹo đếm Hiragana / Katakana (Nhóm III)',
     explanationVi:
-      'Nhóm I: âm trước ます thuộc cột い (かきます, のみます). Nhóm II: âm trước ます thuộc cột え (たべます, あけます) cùng một số động từ cột い đặc biệt (みます, おきます, かります, います, できます, あびます, おります...). Nhóm III: します (và N+します) cùng với きます.',
+      '• Nhóm I: Âm trước ます thuộc cột い (nhớ 1–2 chữ Hiragana trước します như かします, けします, はなします cũng là Nhóm I).\n• Nhóm II: Âm trước ます thuộc cột え (あけます, しめます, たべます...) CỘNG BẢNG NGOẠI LỆ CỘT い trước ます bắt buộc thuộc: おきます(き), みます(み), います(い), かります(り), できます(き), あびます(び), おります[xuống](%E3%82%8A), きます[着ます-mặc], たります(り).\n• Nhóm III: きます, します và Danh từ + します. MẸO NHANH khi không viết Kanji: nếu trước します có từ 3 chữ Hiragana trở lên (べんきょう・します, さんぽ・します, うんてん・します) là Nhóm III (trừ động từ ghép như おもいだします); nếu dùng Katakana + します (kể cả có を như コピーします, コピーをします, テニスをします) luôn là Nhóm III!',
     examples: [
       {
-        ja: 'Nhóm I: 書きます・飲みます・待ちます・急ぎます',
-        kana: 'かきます・のみます・まちます・いそぎます',
-        vi: 'Các động từ cột い trước ます (đa số thuộc nhóm I).'
+        ja: 'Nhóm I: 書きます・飲みます・貸します(か: 1 chữ) / 話します(はな: 2 chữ)',
+        kana: 'かきます・のみます・かします・はなします',
+        vi: 'Âm cột い trước ます và từ có 1–2 Hiragana trước します.'
       },
       {
-        ja: 'Nhóm II: 食べます・開けます・起きます・見ます・借ります',
-        kana: 'たべます・あけます・おきます・みます・かります',
-        vi: 'Các động từ cột え và ngoại lệ cột い (nhóm II).'
+        ja: 'Nhóm II đặc biệt cột い: 起きます・見ます・います・借ります・できます・浴びます・降ります[おり]・着ます',
+        kana: 'おきます・みます・います・かります・できます・あびます・おります・きます',
+        vi: 'Tuy có âm cột い trước ます nhưng đều chia Nhóm II (chỉ bỏ ます thêm て).'
       },
       {
-        ja: 'Nhóm III: 来ます（きます）・します・コピーします',
-        kana: 'きます・します・こぴーします',
-        vi: 'Chỉ có 2 động từ gốc là 来ます và します.'
+        ja: 'Nhóm III mẹo nhanh: べんきょうします(5 chữ) / さんぽします(3 chữ) / コピー(を)します',
+        kana: 'べんきょうします・さんぽします・こぴーします',
+        vi: 'Từ ≥3 Hiragana trước します hoặc Katakana + (を)します đều là Nhóm III.'
       }
     ],
     drill: {
-      promptJa: 'Động từ nào sau đây thuộc NHÓM II (bất quy tắc cột い)?',
-      promptVi: 'Phân biệt động từ đặc biệt nhóm II với nhóm I.',
-      options: ['書きます', '起きます', '飲みます', '行きます'],
+      promptJa: 'Động từ nào sau đây thuộc NHÓM II (ngoại lệ cột い trước ます)?',
+      promptVi: 'Phân biệt ngoại lệ Nhóm II với động từ Nhóm I dễ nhầm.',
+      options: [
+        '入ります（はいります）',
+        '起きます（おきます）',
+        '帰ります（かえります）',
+        '貸します（かします）'
+      ],
       correctIndex: 1,
-      hintVi: '起きます (dậy), 見ます, 借ります, います thuộc Nhóm II nên chia thể て là 起きて.'
+      hintVi:
+        '起きます (dậy), 見ます, います, 借ります, できます, 浴びます thuộc bảng ngoại lệ Nhóm II.'
     }
   },
   {
@@ -37,7 +43,7 @@ export const GRAMMAR_L14: readonly GrammarPoint[] = [
     pattern: 'Quy tắc chia Thể て (Vて) của động từ',
     meaningVi: 'Cách biến đổi từ thể ます sang thể て',
     explanationVi:
-      'Nhóm I: い・ち・り → って; み・び・に → んで; き → いて (ngoại lệ 行きます → 行って); ぎ → いで; し → して. Nhóm II: bỏ ます + て. Nhóm III: します → して, きます → きて.',
+      'Nhóm I: い・ち・り → って; み・び・に → んで; き → いて (ngoại lệ 行きます → 行って); ぎ → いで; し → して. Nhóm II: bỏ ます + て (cả cột え lẫn ngoại lệ cột い như 起きて, 見て, 借りて). Nhóm III: します → して, きます → きて.',
     examples: [
       {
         ja: '書きます → 書いて / 急ぎます → 急いで / 話します → 話して',
@@ -50,48 +56,54 @@ export const GRAMMAR_L14: readonly GrammarPoint[] = [
         vi: 'Đuôi い・ち・り → って; み・び・に → んで.'
       },
       {
-        ja: '食べます → 食べて / 来ます → 来て / します → して / 行きます → 行って',
-        kana: 'たべます → たべて / きます → きて / します → して / いきます → いって',
-        vi: 'Nhóm II, nhóm III và ngoại lệ đặc biệt 行って.'
+        ja: '食べます → 食べて / 起きます → 起きて / コピーします → コピーして / 行きます → 行って',
+        kana: 'たべます → たべて / おきます → おきて / こぴーして / いって',
+        vi: 'Nhóm II, Nhóm III Katakana và ngoại lệ đặc biệt 行って.'
       }
     ],
     drill: {
-      promptJa: 'Thể て đúng của 「行きます」 và 「呼びます」 lần lượt là:',
-      promptVi: 'Nhớ ngoại lệ 行きます và nhóm み・び・に.',
-      options: ['いいて / よびて', 'いって / よんで', 'いって / よびんで', 'いきって / よんで'],
+      promptJa: 'Thể て đúng của 「行きます」「呼びます」「起きます」 lần lượt là:',
+      promptVi: 'Kiểm tra cả 3 bẫy: ngoại lệ 行きます, nhóm みび và Nhóm II cột い.',
+      options: [
+        'いいて / よびて / おきって',
+        'いって / よんで / おきて',
+        'いって / よびんで / おきいて',
+        'いきって / よんで / おきて'
+      ],
       correctIndex: 1,
-      hintVi: '行きます là ngoại lệ thành いって; 呼びます (đuôi び) thành よんで.'
+      hintVi: '行きます → いって; 呼びます (び) → よんで; 起きます (Nhóm II ngoại lệ) → おきて.'
     }
   },
   {
     id: 'g14-3',
-    pattern: 'Vて ください',
-    meaningVi: 'Hãy làm V (Yêu cầu, nhờ vả hoặc khuyên mời)',
+    pattern: 'Vて ください & Quy tắc "Đứng đâu / Ngồi đâu dùng に"',
+    meaningVi: 'Hãy làm V (Lưu ý trợ từ に với động từ chỉ vị trí tiếp xúc)',
     explanationVi:
-      'Dùng để nhờ vả, chỉ dẫn hoặc mời một cách lịch sự. Để nhờ vả nhẹ nhàng hơn, thường mở đầu bằng すみませんが hoặc gắn kèm ちょっと.',
+      'Vて ください dùng để nhờ vả, chỉ dẫn hoặc mời lịch sự. Chú ý quy tắc trợ từ quan trọng: Đứng đâu, ngồi đâu, vào đâu, đỗ xe ở đâu ĐỀU DÙNG TRỢ TỪ に (いすに 座ります, ドアの前に 立ちます, 喫茶店に 入ります, 花屋の前に 止めます) — khác với で (nơi làm việc/ăn uống) và を (rời khỏi 喫茶店を出ます).',
     examples: [
       {
-        ja: 'ここに 名前を 書いて ください。',
-        kana: 'ここに なまえを かいて ください。',
-        vi: 'Xin hãy viết tên vào đây.'
+        ja: 'すみませんが、ここに 名前を 書いて ください。',
+        kana: 'すみませんが、ここに なまえを かいて ください。',
+        vi: 'Xin lỗi, vui lòng viết tên vào đây ạ.'
       },
       {
-        ja: 'すみませんが、あの 窓を 開けて ください。',
-        kana: 'すみませんが、あの まどを あけて ください。',
-        vi: 'Xin lỗi, làm ơn mở giúp tôi cửa sổ kia.'
+        ja: 'どうぞ この いすに 座って ください。（Ngồi đâu dùng に）',
+        kana: 'どうぞ この いすに すわって ください。',
+        vi: 'Xin mời anh/chị ngồi vào chiếc ghế này.'
       },
       {
-        ja: 'どうぞ たくさん 食べて ください。',
-        kana: 'どうぞ たくさん たべて ください。',
-        vi: 'Xin mời ăn thật nhiều nhé.'
+        ja: 'ドアの 前に 立たないで、中に 入って ください。（Đứng đâu / vào đâu dùng に）',
+        kana: 'どあの まえに たたないで、なかに はいって ください。',
+        vi: 'Xin đừng đứng trước cửa mà hãy bước vào bên trong.'
       }
     ],
     drill: {
-      promptJa: 'エアコンを （　） ください。（つけます = bật lên）',
-      promptVi: 'Xin hãy bật điều hòa lên.',
-      options: ['つかって', 'つけて', 'つけって', 'つきって'],
-      correctIndex: 1,
-      hintVi: 'つけます thuộc Nhóm II (âm け cột え) nên chia là つけて.'
+      promptJa: '疲れましたね。どうぞ あの いす（　） 座って ください。',
+      promptVi: 'Anh mệt rồi nhỉ. Xin mời ngồi vào chiếc ghế đằng kia.',
+      options: ['で', 'を', 'に', 'へ'],
+      correctIndex: 2,
+      hintVi:
+        'Động từ định vị điểm đứng/ngồi/vào/đỗ (座ります, 立ちます, 入ります, 止めます) luôn dùng に.'
     }
   },
   {
@@ -112,8 +124,8 @@ export const GRAMMAR_L14: readonly GrammarPoint[] = [
         vi: 'Bây giờ trời đang mưa phải không? — Vâng, đang mưa.'
       },
       {
-        ja: '山下先生は 今 コピーを して います。',
-        kana: 'やましたせんせいは いま こぴーを して います。',
+        ja: '山下先生は 今 資料を コピーして います。',
+        kana: 'やましたせんせいは いま しりょうを こぴーして います。',
         vi: 'Thầy Yamashita hiện đang photo tài liệu.'
       }
     ],
@@ -122,7 +134,7 @@ export const GRAMMAR_L14: readonly GrammarPoint[] = [
       promptVi: 'Chị Sato hiện đang đọc tài liệu trong phòng họp.',
       options: ['読んで います', '読みて います', '読んで あります', '読む います'],
       correctIndex: 0,
-      hintVi: '読(よ)みます thuộc nhóm I đuôi み → んで + います = 読んで います.'
+      hintVi: '読みます thuộc Nhóm I đuôi み → んで + います = 読んで います.'
     }
   },
   {
@@ -158,33 +170,34 @@ export const GRAMMAR_L14: readonly GrammarPoint[] = [
   },
   {
     id: 'g14-6',
-    pattern: 'N が V (Hiện tượng tự nhiên / Trực quan)',
-    meaningVi: 'Miêu tả hiện tượng tự nhiên hoặc sự việc đập vào mắt',
+    pattern: 'N が V (Hiện tượng tự nhiên & Tự động từ trực quan)',
+    meaningVi: 'Các động từ theo hướng tự nhiên (mưa rơi, tuyết rơi, hoa nở...) đi với が',
     explanationVi:
-      'Khi mô tả hiện tượng tự nhiên (雨が降ります, 雪が降ります) hoặc tình huống diễn ra trước mắt người nói, chủ thể thực hiện đi với trợ từ が thay cho は.',
+      'Mọi hiện tượng tự nhiên xảy ra khách quan hoặc sự việc đập vào mắt không do người nói chủ động tác động ĐỀU dùng trợ từ が: 雨が 降ります (mưa rơi), 雪が 降ります (tuyết rơi), 風が 吹きます (gió thổi), 桜が 咲きます (hoa nở), 電車が 来ます (tàu đến). Đặc biệt phân biệt: 雨が 降ります[ふります] (Nhóm I, dùng が) vs 電車を 降ります[おります] (Nhóm II, dùng を).',
     examples: [
       {
-        ja: 'あ、電車が 来ましたよ。',
-        kana: 'あ、でんしゃが きましたよ。',
-        vi: 'Ồ, tàu điện đến rồi kìa.'
+        ja: '今 外で 雨が 降って います。',
+        kana: 'いま そとで あめが ふって います。',
+        vi: 'Bây giờ bên ngoài trời đang mưa.'
       },
       {
-        ja: '今朝 雪が 降りました。',
-        kana: 'けさ ゆきが ふりました。',
-        vi: 'Sáng nay tuyết đã rơi.'
+        ja: '冬になると、北海道で 雪が 降ります。',
+        kana: 'ふゆになると、ほっかいどうで ゆきが ふります。',
+        vi: 'Cứ vào mùa đông thì tuyết rơi ở Hokkaido.'
       },
       {
-        ja: 'あそこに 白い バスが 止まって います。',
-        kana: 'あそこに しろい ばすが とまって います。',
-        vi: 'Ở đằng kia có một chiếc xe buýt trắng đang dừng.'
+        ja: 'あ、バスが 来ましたよ。急ぎましょう。',
+        kana: 'あ、ばすが きましたよ。いそぎましょう。',
+        vi: 'Ồ, xe buýt đến rồi kìa. Nhanh lên nào.'
       }
     ],
     drill: {
-      promptJa: 'あ、雨が （　） きましたよ。傘を さしましょう。',
-      promptVi: 'Ồ, trời bắt đầu mưa rồi kìa. Mở ô thôi.',
-      options: ['は / 降って', 'が / 降って', 'を / 降りて', 'に / 降って'],
+      promptJa: '今朝 寒いから、たくさん 雪（　） 降って います。',
+      promptVi: 'Sáng nay trời lạnh nên tuyết đang rơi rất nhiều.',
+      options: ['を', 'が', 'に', 'で'],
       correctIndex: 1,
-      hintVi: 'Hiện tượng tự nhiên (mưa/tuyết) dùng trợ từ が; 降ります chia thành 降って.'
+      hintVi:
+        'Các động từ theo hướng tự nhiên (mưa/tuyết rơi, gió thổi, hoa nở) luôn đi với trợ từ が.'
     }
   },
   {

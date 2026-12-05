@@ -1,24 +1,43 @@
 import { buildLessonVocab } from './vocab-helper';
 
 export const LESSON_13_VOCAB = buildLessonVocab(13, [
-  { o: 1, kana: 'あそびます', kanji: '遊びます', vi: 'chơi' },
-  { o: 2, kana: 'およぎます', kanji: '泳ぎます', vi: 'bơi' },
-  { o: 3, kana: 'むかえます', kanji: '迎えます', vi: 'đón' },
+  { o: 1, kana: 'あそびます', kanji: '遊びます', vi: 'chơi', note: 'Nhóm I' },
+  { o: 2, kana: 'およぎます', kanji: '泳ぎます', vi: 'bơi', note: 'Nhóm I' },
+  { o: 3, kana: 'むかえます', kanji: '迎えます', vi: 'đón', note: 'Nhóm II' },
   {
     o: 4,
     kana: 'つかれます',
     kanji: '疲れます',
     vi: 'mệt',
-    note: 'khi nói trạng thái đã mệt rồi dùng つかれました'
+    note: 'Nhóm II • khi nói trạng thái đã mệt rồi dùng つかれました'
   },
-  { o: 5, kana: 'けっこんします', kanji: '結婚します', vi: 'kết hôn, lập gia đình, cưới' },
-  { o: 6, kana: 'かいものします', kanji: '買い物します', vi: 'mua sắm, mua hàng' },
-  { o: 7, kana: 'しょくじします', kanji: '食事します', vi: 'ăn cơm, dùng bữa' },
+  {
+    o: 5,
+    kana: 'けっこんします',
+    kanji: '結婚します',
+    vi: 'kết hôn, lập gia đình, cưới',
+    note: 'Nhóm III (≥3 Hiragana + します)'
+  },
+  {
+    o: 6,
+    kana: 'かいものします',
+    kanji: '買い物します',
+    vi: 'mua sắm, mua hàng',
+    note: 'Nhóm III (≥3 Hiragana + します)'
+  },
+  {
+    o: 7,
+    kana: 'しょくじします',
+    kanji: '食事します',
+    vi: 'ăn cơm, dùng bữa',
+    note: 'Nhóm III (≥3 Hiragana + します)'
+  },
   {
     o: 8,
     kana: 'さんぽします [こうえんを〜]',
     kanji: '散歩します [公園を〜]',
     vi: 'đi dạo [ở công viên]',
+    note: 'Nhóm III (≥3 Hiragana + します)',
     altJa: ['さんぽします', '散歩します', 'こうえんをさんぽします', '公園を散歩します'],
     extraVi: ['đi dạo', 'đi dạo ở công viên']
   },
@@ -61,7 +80,7 @@ export const LESSON_13_VOCAB = buildLessonVocab(13, [
     kana: 'のどが かわきます',
     kanji: null,
     vi: 'khát',
-    note: 'khi nói trạng thái đang khát dùng のどが かわきました',
+    note: 'Nhóm I (dùng trợ từ が) • khi nói trạng thái đang khát dùng のどが かわきました',
     extraVi: ['khát nước']
   },
   {
@@ -69,7 +88,7 @@ export const LESSON_13_VOCAB = buildLessonVocab(13, [
     kana: 'おなかが すきます',
     kanji: null,
     vi: 'đói',
-    note: 'khi nói trạng thái đang đói dùng おなかが すきました',
+    note: 'Nhóm I (dùng trợ từ が) • khi nói trạng thái đang đói dùng おなかが すきました',
     extraVi: ['đói bụng']
   },
   {

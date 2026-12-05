@@ -6,6 +6,7 @@ export const LESSON_11_VOCAB = buildLessonVocab(11, [
     kana: 'います [こどもが〜]',
     kanji: '[子どもが〜]',
     vi: 'có [con]',
+    note: 'Nhóm II (ngoại lệ cột い: い)',
     altJa: ['います', 'こどもがいます', '子どもがいます'],
     extraVi: ['có', 'có con']
   },
@@ -14,15 +15,17 @@ export const LESSON_11_VOCAB = buildLessonVocab(11, [
     kana: 'います [にほんに〜]',
     kanji: '[日本に〜]',
     vi: 'ở [Nhật]',
+    note: 'Nhóm II (ngoại lệ cột い: い)',
     altJa: ['います', 'にほんにいます', '日本にいます'],
     extraVi: ['ở', 'ở nhật']
   },
-  { o: 3, kana: 'かかります', kanji: null, vi: 'mất, tốn (thời gian, tiền bạc)' },
+  { o: 3, kana: 'かかります', kanji: null, vi: 'mất, tốn (thời gian, tiền bạc)', note: 'Nhóm I' },
   {
     o: 4,
     kana: 'やすみます [かいしゃを〜]',
     kanji: '休みます [会社を〜]',
     vi: 'nghỉ [làm việc]',
+    note: 'Nhóm I',
     altJa: ['やすみます', 'かいしゃをやすみます', '会社を休みます'],
     extraVi: ['nghỉ', 'nghỉ làm việc', 'nghỉ làm']
   },

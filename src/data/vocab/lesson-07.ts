@@ -1,19 +1,32 @@
 import { buildLessonVocab } from './vocab-helper';
 
 export const LESSON_07_VOCAB = buildLessonVocab(7, [
-  { o: 1, kana: 'きります', kanji: '切ります', vi: 'cắt' },
-  { o: 2, kana: 'おくります', kanji: '送ります', vi: 'gửi' },
-  { o: 3, kana: 'あげます', kanji: null, vi: 'cho, tặng' },
-  { o: 4, kana: 'もらいます', kanji: null, vi: 'nhận' },
-  { o: 5, kana: 'かします', kanji: '貸します', vi: 'cho mượn, cho vay' },
-  { o: 6, kana: 'かります', kanji: '借ります', vi: 'mượn, vay' },
-  { o: 7, kana: 'おしえます', kanji: '教えます', vi: 'dạy' },
-  { o: 8, kana: 'ならいます', kanji: '習います', vi: 'học, tập' },
+  { o: 1, kana: 'きります', kanji: '切ります', vi: 'cắt', note: 'Nhóm I (dễ nhầm Nhóm II)' },
+  { o: 2, kana: 'おくります', kanji: '送ります', vi: 'gửi', note: 'Nhóm I' },
+  { o: 3, kana: 'あげます', kanji: null, vi: 'cho, tặng', note: 'Nhóm II' },
+  { o: 4, kana: 'もらいます', kanji: null, vi: 'nhận', note: 'Nhóm I' },
+  {
+    o: 5,
+    kana: 'かします',
+    kanji: '貸します',
+    vi: 'cho mượn, cho vay',
+    note: 'Nhóm I (1 Hiragana trước します)'
+  },
+  {
+    o: 6,
+    kana: 'かります',
+    kanji: '借ります',
+    vi: 'mượn, vay',
+    note: 'Nhóm II (ngoại lệ cột い: り)'
+  },
+  { o: 7, kana: 'おしえます', kanji: '教えます', vi: 'dạy', note: 'Nhóm II' },
+  { o: 8, kana: 'ならいます', kanji: '習います', vi: 'học, tập', note: 'Nhóm I' },
   {
     o: 9,
     kana: 'かけます [でんわを〜]',
     kanji: 'かけます [電話を〜]',
     vi: 'gọi [điện thoại]',
+    note: 'Nhóm II',
     altJa: ['かけます', 'でんわをかけます', '電話をかけます'],
     extraVi: ['gọi', 'gọi điện thoại', 'gọi điện']
   },
