@@ -1,6 +1,7 @@
 import type { VerbConjugationItem } from '../../data/conjugation';
 
-export type LessonTargetVerbForm = 'te' | 'nai' | 'dict' | 'ta' | 'plain' | 'tara' | 'masu';
+export type LessonTargetVerbForm =
+  'te' | 'nai' | 'dict' | 'ta' | 'plain' | 'tara' | 'stem' | 'masu';
 
 export interface LessonFormFocusMeta {
   readonly targetForm: LessonTargetVerbForm;
@@ -11,6 +12,14 @@ export interface LessonFormFocusMeta {
 }
 
 const CONJUGATION_FOCUS_BY_LESSON: Readonly<Record<number, LessonFormFocusMeta>> = {
+  13: {
+    targetForm: 'stem',
+    isConjugationLesson: true,
+    formLabel: 'Thể bỏ ます (Vたい / Vに 行きます)',
+    grammarSummary: 'V(bỏ ます) + たいです / V(bỏ ます) + に 行きます',
+    ruleTipVi:
+      '• Quy tắc: Áp dụng giống nhau cho cả 3 nhóm I, II, III — chỉ cần bỏ đuôi ます ở cuối rồi ghép trực tiếp + たいです (muốn làm) hoặc + に 行きます (đi để làm).\n• Lưu ý: Thức Vたい chia như Tính từ đuôi い (〜たくない / 〜たかった); Nhóm II cột い như 見ます → 見たい, Nhóm III 勉強します → 勉強したい.'
+  },
   14: {
     targetForm: 'te',
     isConjugationLesson: true,
@@ -127,6 +136,7 @@ export function getTargetFormDisplay(v: VerbConjugationItem, form: LessonTargetV
   if (form === 'dict') return v.dict;
   if (form === 'ta') return v.ta;
   if (form === 'tara') return `${v.ta}ら / ${v.te}も`;
+  if (form === 'stem') return `${v.masu.replace(/ます$/, '')}(たい)`;
   if (form === 'plain') return `${v.dict} • ${v.nai} • ${v.ta}`;
   return v.masu;
 }

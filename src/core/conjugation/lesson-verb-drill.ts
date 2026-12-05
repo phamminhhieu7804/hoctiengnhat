@@ -57,9 +57,11 @@ function buildWrongConjugations(
         ? [`${stem}る`, `${base}う`, `${base}く`, `${base}す`]
         : targetForm === 'tara'
           ? [`${v.te}ら`, `${v.dict}たら`, `${stem}たら`, `${v.nai}ら`]
-          : targetForm === 'ta'
-            ? [`${stem}た`, `${base}った`, `${base}いた`, `${base}んだ`]
-            : [`${stem}て`, `${base}って`, `${base}いて`, `${base}んで`];
+          : targetForm === 'stem'
+            ? [`${v.dict}たい`, `${v.te}たい`, `${v.masu}たい`, `${base}たい`]
+            : targetForm === 'ta'
+              ? [`${stem}た`, `${base}った`, `${base}いた`, `${base}んだ`]
+              : [`${stem}て`, `${base}って`, `${base}いて`, `${base}んで`];
   const unique = Array.from(new Set(pool)).filter((x) => x !== correct && x.length > 1);
   const fallbacks = [
     `${stem}${pre === 'き' ? 'いで' : 'て'}`,
@@ -127,7 +129,12 @@ function buildConjugationQuestion(
           ? 'Thể ない (Vない)'
           : 'Thể た (Vた)'
       : focusLabel;
-  const expected = resolvedForm === 'tara' ? `${v.ta}ら` : getTargetFormDisplay(v, resolvedForm);
+  const expected =
+    resolvedForm === 'tara'
+      ? `${v.ta}ら`
+      : resolvedForm === 'stem'
+        ? `${v.masu.replace(/ます$/, '')}たい`
+        : getTargetFormDisplay(v, resolvedForm);
   const wrongs = buildWrongConjugations(v, resolvedForm, expected);
   const pos = (idx * 3 + v.group) % 4;
   const options = [...wrongs];

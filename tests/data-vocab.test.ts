@@ -4,6 +4,10 @@ import {
   buildLessonVerbDrillQuestions,
   groupLessonVerbs
 } from '../src/core/conjugation/lesson-verb-drill';
+import {
+  buildVerbTypingPool,
+  checkVerbTypingAnswer
+} from '../src/core/conjugation/verb-typing-engine';
 import { N5_VERB_CONJUGATIONS } from '../src/data/conjugation';
 import { ALL_LESSON_GUIDES } from '../src/data/guides';
 import { LESSONS } from '../src/data/lessons';
@@ -63,8 +67,8 @@ describe('Verb classification helper rules', () => {
     expect(classifyVerbHint('たべます')).toMatchObject({ group: 2, isException: false });
   });
 
-  it('builds grouped lists and 4-stage verb/form/grammar drills across all conjugation lessons (L14-L25)', () => {
-    for (let lessonId = 14; lessonId <= 25; lessonId++) {
+  it('builds grouped lists and 4-stage verb/form/grammar drills across all conjugation lessons (L13-L25)', () => {
+    for (let lessonId = 13; lessonId <= 25; lessonId++) {
       const grouped = groupLessonVerbs(lessonId);
       expect(grouped.all.length).toBeGreaterThanOrEqual(2);
       expect(grouped.group1.length + grouped.group2.length + grouped.group3.length).toBe(
@@ -77,5 +81,28 @@ describe('Verb classification helper rules', () => {
       expect(kinds.has('conjugate')).toBe(true);
       expect(kinds.has('grammar-apply')).toBe(true);
     }
+  });
+});
+
+describe('2-step verb conjugation engine (Group 2 exceptions + full N5 + Romaji/Kanji)', () => {
+  it('includes Group 2 cột い exceptions & full N5 pool and accepts Romaji, Hiragana, and Kanji answers', () => {
+    const l14Pool = buildVerbTypingPool('lesson-with-exceptions', 14);
+    expect(l14Pool.some((v) => v.masu === 'おきます' && v.group === 2)).toBe(true);
+    expect(l14Pool.some((v) => v.masu === 'かります' && v.group === 2)).toBe(true);
+    const fullN5 = buildVerbTypingPool('all-n5');
+    expect(fullN5.length).toBeGreaterThanOrEqual(135);
+
+    const okimasu = fullN5.find((v) => v.id === 'v-okimasu')!;
+    const nomimasu = fullN5.find((v) => v.id === 'v-nomimasu')!;
+    const kopi = fullN5.find((v) => v.id === 'v-kopishimasu')!;
+
+    expect(checkVerbTypingAnswer('okite', okimasu, 'te').isCorrect).toBe(true);
+    expect(checkVerbTypingAnswer('おきて', okimasu, 'te').isCorrect).toBe(true);
+    expect(checkVerbTypingAnswer('起きて', okimasu, 'te').isCorrect).toBe(true);
+    expect(checkVerbTypingAnswer('okitte', okimasu, 'te').isCorrect).toBe(false);
+    expect(checkVerbTypingAnswer('nonda', nomimasu, 'ta').isCorrect).toBe(true);
+    expect(checkVerbTypingAnswer('nomanaide', nomimasu, 'nai').isCorrect).toBe(false);
+    expect(checkVerbTypingAnswer('nomanai', nomimasu, 'nai').isCorrect).toBe(true);
+    expect(checkVerbTypingAnswer('kopishite', kopi, 'te').isCorrect).toBe(true);
   });
 });

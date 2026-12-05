@@ -72,6 +72,30 @@ describe('App E2E Flow: Quick Notes & Synced Roadmap', () => {
   });
 });
 
+describe('App E2E Flow: 2-Step Verb Rule Drill', () => {
+  beforeEach(resetStorage);
+
+  it('opens 2-step Romaji/Japanese verb typing drill directly from Lesson 14 Thể て grammar card', async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
+    fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
+    await waitFor(() => expect(screen.getByText('Bài 14')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Bài 14'));
+    fireEvent.click(screen.getByRole('button', { name: '2. Động từ, Ngữ pháp & Đọc hiểu' }));
+
+    const launchBtn = screen.getAllByRole('button', { name: /Luyện gõ chia Thể て \(Vて\)/i })[0];
+    fireEvent.click(launchBtn);
+    expect(screen.getByText(/Bài giảng trước khi làm: Nhóm I \/ II \/ III/i)).toBeInTheDocument();
+    expect(screen.getByText(/Bước 1: Động từ này thuộc Nhóm mấy\?/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Nhóm I$/i }));
+    const input = screen.getByPlaceholderText(/VD: okite/i);
+    fireEvent.change(input, { target: { value: 'keshite' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Kiểm tra' }));
+    expect(screen.getByText(/Chính xác!/i)).toBeInTheDocument();
+  });
+});
+
 describe('App E2E Flow: Standalone Kaiwa & AI Hub', () => {
   beforeEach(resetStorage);
 
