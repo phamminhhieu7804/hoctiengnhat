@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { classifyVerbHint } from '../src/core/conjugation/conjugation-engine';
+import {
+  buildLessonVerbDrillQuestions,
+  groupLessonVerbs
+} from '../src/core/conjugation/lesson-verb-drill';
 import { N5_VERB_CONJUGATIONS } from '../src/data/conjugation';
 import { ALL_LESSON_GUIDES } from '../src/data/guides';
 import { LESSONS } from '../src/data/lessons';
@@ -57,5 +61,21 @@ describe('Verb classification helper rules', () => {
     expect(classifyVerbHint('おきます')).toMatchObject({ group: 2, isException: true });
     expect(classifyVerbHint('みます')).toMatchObject({ group: 2, isException: true });
     expect(classifyVerbHint('たべます')).toMatchObject({ group: 2, isException: false });
+  });
+
+  it('builds grouped lists and 4-stage verb/form/grammar drills across all conjugation lessons (L14-L25)', () => {
+    for (let lessonId = 14; lessonId <= 25; lessonId++) {
+      const grouped = groupLessonVerbs(lessonId);
+      expect(grouped.all.length).toBeGreaterThanOrEqual(2);
+      expect(grouped.group1.length + grouped.group2.length + grouped.group3.length).toBe(
+        grouped.all.length
+      );
+      const qs = buildLessonVerbDrillQuestions(lessonId);
+      const kinds = new Set(qs.map((q) => q.kind));
+      expect(kinds.has('group')).toBe(true);
+      expect(kinds.has('meaning')).toBe(true);
+      expect(kinds.has('conjugate')).toBe(true);
+      expect(kinds.has('grammar-apply')).toBe(true);
+    }
   });
 });

@@ -222,6 +222,7 @@ export function GrammarAndTrapsStep(props: GrammarStepProps) {
         lessonId={lid}
         isMastered={(props.masteredVerbLessons ?? []).includes(lid)}
         onMastered={(id) => props.onMasterVerbLesson?.(id)}
+        onQuickNote={onQuickNote}
       />
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-4 py-3 text-xs">
         <span className="flex items-center gap-2 font-extrabold">
