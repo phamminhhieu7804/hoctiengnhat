@@ -87,6 +87,8 @@ describe('Task 3 Ôn thi N5 Hub, Roadmap Placement & Proctored Anti-Cheat Shield
     fireEvent.click(examTab);
     expect(screen.getByText(/Trung tâm Ôn Thi JLPT N5/i)).toBeInTheDocument();
     expect(screen.getByText(/Đề Tham Khảo Chính Thức JLPT N5/i)).toBeInTheDocument();
+    expect(screen.getByLabelText('Chọn bộ đề luyện thi N5')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Làm đề →/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Vào phòng Thi Thật/i }));
     expect(screen.getByText(/Quy chế Môi Trường Thi Thật Nghiêm Ngặt/i)).toBeInTheDocument();

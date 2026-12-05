@@ -85,40 +85,6 @@ function PlacementJumpPanel({
   );
 }
 
-function MockExamTile({
-  paper,
-  index,
-  best,
-  onStart
-}: {
-  paper: ExamPaper;
-  index: number;
-  best?: number;
-  onStart: () => void;
-}) {
-  const passed = best !== undefined && best >= paper.passScore;
-  return (
-    <button
-      type="button"
-      onClick={onStart}
-      className="flex flex-col justify-between rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] p-3.5 text-left hover:border-[var(--ux-accent)] space-y-2"
-    >
-      <div>
-        <span className="text-[10px] font-extrabold uppercase text-[var(--ux-accent)]">
-          Bộ đề N5 #{index + 1} • Thi Thật
-        </span>
-        <h3 className="text-xs font-extrabold">{paper.title}</h3>
-      </div>
-      <div className="flex items-center justify-between text-[11px] font-bold">
-        <span className="text-[var(--ux-ink-2)]">{paper.questions.length} câu</span>
-        <span className={passed ? 'text-[var(--ux-mint)]' : 'text-[var(--ux-accent)]'}>
-          {best !== undefined ? `${best}/${paper.maxScore}` : 'Làm đề →'}
-        </span>
-      </div>
-    </button>
-  );
-}
-
 function MockExamScopeSelect({
   scopeLesson,
   onChangeScope
@@ -131,13 +97,44 @@ function MockExamScopeSelect({
       aria-label="Phạm vi bài ôn thi N5"
       value={scopeLesson}
       onChange={(e) => onChangeScope(Number(e.target.value))}
-      className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-1.5 text-xs font-bold"
+      className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-2 text-xs font-bold"
     >
       {Array.from({ length: 25 }, (_, i) => i + 1).map((lid) => (
         <option key={lid} value={lid}>
-          {lid === 25 ? 'Full 25 Bài N5' : `Đã học: Bài 1 → Bài ${lid}`}
+          {lid === 25 ? 'Full 25 Bài N5' : `Phạm vi: Bài 1 → Bài ${lid}`}
         </option>
       ))}
+    </select>
+  );
+}
+
+function MockExamSetSelect({
+  papers,
+  selectedSet,
+  bestMap,
+  onSelect
+}: {
+  papers: readonly ExamPaper[];
+  selectedSet: number;
+  bestMap: ReadonlyMap<string, number>;
+  onSelect: (idx: number) => void;
+}) {
+  return (
+    <select
+      aria-label="Chọn bộ đề luyện thi N5"
+      value={selectedSet}
+      onChange={(e) => onSelect(Number(e.target.value))}
+      className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-2 text-xs font-bold"
+    >
+      {papers.map((p, idx) => {
+        const b = bestMap.get(p.id);
+        const scoreNote = b !== undefined ? ` • Đạt ${b}/${p.maxScore}` : '';
+        return (
+          <option key={p.id} value={idx}>
+            Bộ đề #{idx + 1} ({p.questions.length} câu){scoreNote}
+          </option>
+        );
+      })}
     </select>
   );
 }
@@ -155,30 +152,38 @@ function MockExamGrid({
   onChangeScope: (next: number) => void;
   onStartPaper: (paper: ExamPaper) => void;
 }) {
+  const [selectedSet, setSelectedSet] = useState(0);
+  const currentPaper = papers[selectedSet] ?? papers[0];
+  const best = currentPaper ? bestMap.get(currentPaper.id) : undefined;
+
   return (
     <section className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-extrabold">
-            6 Bộ Đề Thi N5 Xoay Quanh Kiến Thức Đã Học (Bài 1 → Bài {scopeLesson})
-          </h2>
-          <p className="text-xs text-[var(--ux-ink-2)]">
-            Đủ 6 Mondai chuẩn T7-2024: Đọc Kanji, Viết Kanji, Từ vựng, Đồng nghĩa, Ngữ pháp ★ & Đọc
-            hiểu.
-          </p>
-        </div>
-        <MockExamScopeSelect scopeLesson={scopeLesson} onChangeScope={onChangeScope} />
+      <div>
+        <h2 className="text-sm font-extrabold">
+          6 Bộ Đề Thi N5 Xoay Quanh Kiến Thức Đã Học (Bài 1 → Bài {scopeLesson})
+        </h2>
+        <p className="text-xs text-[var(--ux-ink-2)]">
+          Đủ 6 Mondai chuẩn T7-2024: Đọc Kanji, Viết Kanji, Từ vựng, Đồng nghĩa, Ngữ pháp ★ & Đọc
+          hiểu.
+        </p>
       </div>
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-        {papers.map((p, idx) => (
-          <MockExamTile
-            key={p.id}
-            paper={p}
-            index={idx}
-            best={bestMap.get(p.id)}
-            onStart={() => onStartPaper(p)}
-          />
-        ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <MockExamScopeSelect scopeLesson={scopeLesson} onChangeScope={onChangeScope} />
+        <MockExamSetSelect
+          papers={papers}
+          selectedSet={selectedSet}
+          bestMap={bestMap}
+          onSelect={setSelectedSet}
+        />
+        {currentPaper && (
+          <button
+            type="button"
+            onClick={() => onStartPaper(currentPaper)}
+            className="rounded-xl bg-[var(--ux-accent)] px-4 py-2 text-xs font-extrabold text-[var(--ux-accent-ink)]"
+          >
+            {best !== undefined ? `Làm lại (${best}/${currentPaper.maxScore})` : 'Làm đề →'}
+          </button>
+        )}
       </div>
     </section>
   );
