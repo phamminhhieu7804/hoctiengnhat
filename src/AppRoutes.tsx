@@ -58,7 +58,7 @@ export interface MainRouteProps {
 
 function makeLessonActions(p: MainRouteProps, lid: number) {
   const { state } = p.store;
-  const openPr = (subTab: 'kanji' | 'translate' | 'kaiwa') => {
+  const openPr = (subTab: 'kanji' | 'translate') => {
     p.onSetLesson(null);
     p.onSetPracticeRoute({ subTab, lessonId: lid });
     p.onSetTab('practice');
@@ -113,7 +113,6 @@ function LessonDetailRoute({ p, lid }: { p: MainRouteProps; lid: number }) {
       onStartFullLesson={act.onFull}
       onOpenKanji={() => act.openPr('kanji')}
       onOpenSentences={() => act.openPr('translate')}
-      onOpenKaiwa={() => act.openPr('kaiwa')}
       onOpenExam={p.onSetExam}
       onQuickNote={p.onOpenNote}
       onToggleUnits={(ids, done, mins) =>

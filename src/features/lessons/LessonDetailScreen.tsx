@@ -31,7 +31,6 @@ interface LessonDetailScreenProps {
   readonly onStartFullLesson: () => void;
   readonly onOpenKanji: (lessonId: number) => void;
   readonly onOpenSentences: (lessonId: number) => void;
-  readonly onOpenKaiwa: (lessonId: number) => void;
   readonly onOpenExam: (examId: string) => void;
   readonly onQuickNote: (target: ActiveNoteTarget) => void;
   readonly onToggleUnits: (unitIds: readonly string[], done: boolean, mins: number) => void;
@@ -252,7 +251,6 @@ export function LessonDetailScreen(props: LessonDetailScreenProps) {
           onBack={props.onBack}
           onToggleFurigana={props.onToggleFurigana}
           onQuickNote={openNote}
-          onOpenKaiwa={() => props.onOpenKaiwa(lesson.id)}
         />
         <StepTabStrip step={step} onStep={setStep} />
         <LessonSyncBar

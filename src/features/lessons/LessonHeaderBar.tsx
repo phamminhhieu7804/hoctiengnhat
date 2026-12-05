@@ -1,28 +1,17 @@
-import { ArrowLeft, Eye, EyeOff, MessageSquare, PenSquare } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, PenSquare } from 'lucide-react';
 import type { LessonMeta } from '../../data/lessons';
 
 function HeaderQuickButtons({
   showFurigana,
   onToggleFurigana,
-  onQuickNote,
-  onOpenKaiwa
+  onQuickNote
 }: {
   showFurigana: boolean;
   onToggleFurigana: () => void;
   onQuickNote: () => void;
-  onOpenKaiwa?: () => void;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {onOpenKaiwa && (
-        <button
-          type="button"
-          onClick={onOpenKaiwa}
-          className="inline-flex items-center gap-1 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-3 py-1.5 text-xs font-bold hover:border-[var(--ux-accent)]"
-        >
-          <MessageSquare className="h-3.5 w-3.5 text-[var(--ux-accent)]" /> Kaiwa & AI
-        </button>
-      )}
       <button
         type="button"
         onClick={onToggleFurigana}
@@ -48,8 +37,7 @@ export function LessonHeaderBar({
   showFurigana,
   onBack,
   onToggleFurigana,
-  onQuickNote,
-  onOpenKaiwa
+  onQuickNote
 }: {
   lesson: LessonMeta;
   hoursLabel: string;
@@ -57,7 +45,6 @@ export function LessonHeaderBar({
   onBack: () => void;
   onToggleFurigana: () => void;
   onQuickNote: () => void;
-  onOpenKaiwa?: () => void;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -81,7 +68,6 @@ export function LessonHeaderBar({
         showFurigana={showFurigana}
         onToggleFurigana={onToggleFurigana}
         onQuickNote={onQuickNote}
-        onOpenKaiwa={onOpenKaiwa}
       />
     </div>
   );
