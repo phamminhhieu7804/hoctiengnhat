@@ -120,14 +120,14 @@ describe('Complete un-merged N5 grammar inventory (147 points across 25 lessons)
     }
   });
 
-  it('builds 5-pattern mixed grammar + vocab drills across all 30 sequential checkpoints', () => {
+  it('builds 5-pattern JLPT mixed drills (12 questions) across all 30 sequential checkpoints', () => {
     expect(GRAMMAR_CHECKPOINTS).toHaveLength(30);
     for (const cp of GRAMMAR_CHECKPOINTS) {
       expect(cp.items).toHaveLength(5);
       const questions = buildCheckpointExercise(cp, 0);
-      expect(questions).toHaveLength(10);
+      expect(questions).toHaveLength(12);
       expect(questions.filter((q) => q.kind === 'grammar')).toHaveLength(5);
-      expect(questions.filter((q) => q.kind === 'vocab')).toHaveLength(5);
+      expect(questions.filter((q) => q.kind === 'vocab')).toHaveLength(3);
       for (const q of questions) {
         expect(q.options).toHaveLength(4);
         expect(q.correctIndex).toBeGreaterThanOrEqual(0);

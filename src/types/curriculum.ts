@@ -104,3 +104,17 @@ export interface ReadingPassage {
   readonly summaryVi: string;
   readonly questions: readonly ReadingQuestion[];
 }
+
+export interface JlptTrapDrill {
+  readonly id: string;
+  readonly lessonId: number;
+  readonly kind: 'trap' | 'star-sort';
+  readonly badge: string;
+  readonly promptJa: string;
+  readonly promptVi: string;
+  readonly segments?: readonly string[];
+  readonly starSlotIndex?: number;
+  readonly options: readonly string[];
+  readonly correctIndex: number;
+  readonly explanationVi: string;
+}

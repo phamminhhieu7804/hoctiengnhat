@@ -1,7 +1,18 @@
 import { GRAMMAR_BY_LESSON } from '../../data/grammar';
+import { getReadingByLesson } from '../../data/reading';
 import { ALL_VOCAB, VOCAB_BY_LESSON } from '../../data/vocab';
 import type { GrammarPoint } from '../../types/curriculum';
 import type { VocabItem } from '../../types/vocab';
+import {
+  buildKanjiReadQuestion,
+  buildKanjiWriteQuestion,
+  buildLessonTrapQuestions,
+  buildReadingQuestion,
+  buildStarSortQuestion
+} from './jlpt-question-builders';
+
+export type MixedQuestionKind =
+  'grammar' | 'vocab' | 'kanji-read' | 'kanji-write' | 'star-sort' | 'reading' | 'trap';
 
 export interface IndexedGrammarPoint {
   readonly lessonId: number;
@@ -23,7 +34,7 @@ export interface GrammarCheckpoint {
 
 export interface MixedExerciseQuestion {
   readonly id: string;
-  readonly kind: 'grammar' | 'vocab';
+  readonly kind: MixedQuestionKind;
   readonly badge: string;
   readonly prompt: string;
   readonly subPrompt?: string;
@@ -32,6 +43,9 @@ export interface MixedExerciseQuestion {
   readonly correctIndex: number;
   readonly explanationVi: string;
   readonly sourceLessonId: number;
+  readonly segments?: readonly string[];
+  readonly starSlotIndex?: number;
+  readonly passageParagraphs?: readonly string[];
 }
 
 function buildOrderedGrammar(): readonly IndexedGrammarPoint[] {
@@ -56,7 +70,6 @@ function buildCheckpoints(all: readonly IndexedGrammarPoint[]): readonly Grammar
     const rawSlice = all.slice(i, i + 5);
     const slice = rawSlice.length === 5 ? rawSlice : all.slice(Math.max(0, all.length - 5));
     const anchor = slice[slice.length - 1];
-    const lessonIds = [...new Set(slice.map((item) => item.lessonId))];
     checkpoints.push({
       id: `gp-cp-${cpNumber}`,
       number: cpNumber,
@@ -65,7 +78,7 @@ function buildCheckpoints(all: readonly IndexedGrammarPoint[]): readonly Grammar
       anchorLessonId: anchor.lessonId,
       anchorGrammarId: anchor.point.id,
       items: slice,
-      lessonIds
+      lessonIds: [...new Set(slice.map((item) => item.lessonId))]
     });
     cpNumber += 1;
   }
@@ -123,7 +136,6 @@ function buildGrammarQuestion(item: IndexedGrammarPoint): MixedExerciseQuestion 
     .filter((g) => g.id !== point.id)
     .slice(0, 3)
     .map((g) => g.pattern);
-  const options = [point.pattern, ...siblings];
   return {
     id: `q-gram-${point.id}`,
     kind: 'grammar',
@@ -131,7 +143,7 @@ function buildGrammarQuestion(item: IndexedGrammarPoint): MixedExerciseQuestion 
     prompt: `Chọn mẫu ngữ pháp ứng với câu: "${ex?.vi ?? point.meaningVi}"`,
     subPrompt: ex?.ja,
     audioText: ex?.kana ?? ex?.ja ?? point.pattern,
-    options,
+    options: [point.pattern, ...siblings],
     correctIndex: 0,
     explanationVi: `${point.pattern}: ${point.explanationVi}`,
     sourceLessonId: lessonId
@@ -152,8 +164,8 @@ function buildVocabQuestion(
     seed + index + 1
   );
   const slot = (index * 3 + seed) % 4;
-  const allChoiceItems = [...distractors];
-  allChoiceItems.splice(slot, 0, vocab);
+  const choices = [...distractors];
+  choices.splice(slot, 0, vocab);
   return {
     id: `q-voc-${vocab.id}-${seed}`,
     kind: 'vocab',
@@ -162,25 +174,28 @@ function buildVocabQuestion(
       ? `Từ vựng 「${formatVocabLabel(vocab)}」 nghĩa là gì?`
       : `Chọn từ tiếng Nhật đúng với nghĩa: "${vocab.meaningVi}"`,
     audioText: vocab.kana,
-    options: allChoiceItems.map((item) => (jaToVi ? item.meaningVi : formatVocabLabel(item))),
+    options: choices.map((item) => (jaToVi ? item.meaningVi : formatVocabLabel(item))),
     correctIndex: slot,
     explanationVi: `${formatVocabLabel(vocab)}: ${vocab.meaningVi}${vocab.noteVi ? ` (${vocab.noteVi})` : ''}`,
     sourceLessonId: vocab.lessonId
   };
 }
 
+/**
+ * Builds a 12-question JLPT N5 Mondai 1–6 mixed checkpoint (5 grammar, 3 vocab, Kanji Read, Kanji Write, ★ Sort, Reading).
+ */
 export function buildCheckpointExercise(
   checkpoint: GrammarCheckpoint,
   roundSeed: number = 0
 ): readonly MixedExerciseQuestion[] {
   const vocabPool = checkpoint.lessonIds.flatMap((lid) => VOCAB_BY_LESSON[lid] ?? []);
-  const selectedVocab = pickUniqueVocab(vocabPool, checkpoint.items.length, roundSeed);
-  const mixed: MixedExerciseQuestion[] = [];
-  checkpoint.items.forEach((gramItem, idx) => {
-    mixed.push(buildGrammarQuestion(gramItem));
-    const vocab = selectedVocab[idx];
-    if (vocab) mixed.push(buildVocabQuestion(vocab, idx, roundSeed, vocabPool));
-  });
+  const selectedVocab = pickUniqueVocab(vocabPool, 3, roundSeed);
+  const mixed: MixedExerciseQuestion[] = checkpoint.items.map(buildGrammarQuestion);
+  selectedVocab.forEach((v, idx) => mixed.push(buildVocabQuestion(v, idx, roundSeed, vocabPool)));
+  mixed.push(buildKanjiReadQuestion(checkpoint.lessonIds, roundSeed));
+  mixed.push(buildKanjiWriteQuestion(checkpoint.lessonIds, roundSeed));
+  mixed.push(buildStarSortQuestion(checkpoint.lessonIds, roundSeed));
+  mixed.push(buildReadingQuestion(checkpoint.anchorLessonId, roundSeed));
   return mixed;
 }
 
@@ -190,4 +205,48 @@ export function getCheckpointVocabPreview(
 ): readonly VocabItem[] {
   const vocabPool = checkpoint.lessonIds.flatMap((lid) => VOCAB_BY_LESSON[lid] ?? []);
   return pickUniqueVocab(vocabPool, 6, roundSeed);
+}
+
+/**
+ * Returns dedicated JLPT trap & ★ star drills for a lesson.
+ */
+export function buildLessonTrapQuiz(lessonId: number): readonly MixedExerciseQuestion[] {
+  return buildLessonTrapQuestions(lessonId);
+}
+
+/**
+ * Builds the consolidated JLPT Lesson Pass Test combining Grammar, Vocab, Kanji, Traps/★, and Reading.
+ */
+export function buildLessonPassExam(
+  lessonId: number,
+  seed: number = 0
+): readonly MixedExerciseQuestion[] {
+  const vocabPool = VOCAB_BY_LESSON[lessonId] ?? [];
+  const grammarQs = (GRAMMAR_BY_LESSON[lessonId] ?? []).slice(0, 4).map((point, idx) =>
+    buildGrammarQuestion({
+      lessonId,
+      lessonOrder: idx + 1,
+      globalOrder: idx + 1,
+      point
+    })
+  );
+  const vocabQs = pickUniqueVocab(vocabPool, 3, seed).map((v, i) =>
+    buildVocabQuestion(v, i, seed, vocabPool)
+  );
+  const allTraps = buildLessonTrapQuestions(lessonId);
+  const particleTrap = allTraps.find((q) => q.kind === 'trap');
+  const starQ = buildStarSortQuestion([lessonId], seed);
+  const reading = getReadingByLesson(lessonId);
+  const readingQs = (reading?.questions ?? []).map((_, qIdx) =>
+    buildReadingQuestion(lessonId, seed, qIdx)
+  );
+  return [
+    ...grammarQs,
+    ...vocabQs,
+    buildKanjiReadQuestion([lessonId], seed),
+    buildKanjiWriteQuestion([lessonId], seed),
+    ...(particleTrap ? [particleTrap] : []),
+    starQ,
+    ...readingQs
+  ];
 }
