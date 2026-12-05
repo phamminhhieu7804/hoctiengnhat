@@ -5,13 +5,37 @@ import {
   buildCheckpointExercise
 } from '../src/core/grammar/grammar-practice-engine';
 import { ALL_LESSON_GUIDES } from '../src/data/guides';
-import { KANJI_DICTIONARY, KANJI_MAP, getSampleVocabForKanji } from '../src/data/kanji';
+import {
+  KANJI_DICTIONARY,
+  KANJI_LOOKALIKE_TRAPS,
+  KANJI_MAP,
+  KANJI_RADICAL_NOTES,
+  getSampleVocabForKanji
+} from '../src/data/kanji';
 import { LESSONS } from '../src/data/lessons';
 import { ALL_SENTENCES, getSentencesByLesson } from '../src/data/sentences';
 import { ALL_VOCAB } from '../src/data/vocab';
 
+const REQUIRED_CORE_BOOK_KANJI = [
+  '二',
+  '三',
+  '四',
+  '五',
+  '六',
+  '七',
+  '八',
+  '九',
+  '十',
+  '東',
+  '京',
+  '門',
+  '林',
+  '森',
+  '民'
+] as const;
+
 describe('Kanji dictionary coverage across all 896 words', () => {
-  it('covers 100% of unique Kanji characters appearing in vocab and alt forms', () => {
+  it('covers 100% of unique Kanji characters appearing in vocab and core textbook Kanji (511)', () => {
     const missing: string[] = [];
     for (const item of ALL_VOCAB) {
       const texts = [item.kanji ?? '', ...(item.altJapanese ?? [])].join('');
@@ -21,8 +45,13 @@ describe('Kanji dictionary coverage across all 896 words', () => {
         }
       }
     }
+    for (const coreChar of REQUIRED_CORE_BOOK_KANJI) {
+      if (!KANJI_MAP.has(coreChar)) missing.push(`${coreChar} (core-book)`);
+    }
     expect(missing).toEqual([]);
-    expect(KANJI_DICTIONARY.length).toBe(496);
+    expect(KANJI_DICTIONARY.length).toBe(511);
+    expect(KANJI_RADICAL_NOTES.length).toBeGreaterThanOrEqual(9);
+    expect(KANJI_LOOKALIKE_TRAPS.length).toBeGreaterThanOrEqual(4);
   });
 
   it('has valid Han-Viet, On/Kun readings, and sample vocab for every Kanji', () => {

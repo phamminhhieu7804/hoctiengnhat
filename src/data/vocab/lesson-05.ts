@@ -42,26 +42,77 @@ export const LESSON_05_VOCAB = buildLessonVocab(5, [
   { o: 33, kana: '〜がつ', kanji: '〜月', vi: 'tháng —', extraVi: ['tháng'] },
   { o: 34, kana: 'なんがつ', kanji: '何月', vi: 'tháng mấy' },
   { o: 35, kana: 'ついたち', kanji: '1日', vi: 'ngày mồng 1', extraVi: ['ngày 1', 'mùng 1'] },
-  { o: 36, kana: 'ふつか', kanji: '2日', vi: 'ngày mồng 2, 2 ngày', extraVi: ['ngày 2', 'mùng 2'] },
-  { o: 37, kana: 'みっか', kanji: '3日', vi: 'ngày mồng 3, 3 ngày', extraVi: ['ngày 3', 'mùng 3'] },
-  { o: 38, kana: 'よっか', kanji: '4日', vi: 'ngày mồng 4, 4 ngày', extraVi: ['ngày 4', 'mùng 4'] },
-  { o: 39, kana: 'いつか', kanji: '5日', vi: 'ngày mồng 5, 5 ngày', extraVi: ['ngày 5', 'mùng 5'] },
-  { o: 40, kana: 'むいか', kanji: '6日', vi: 'ngày mồng 6, 6 ngày', extraVi: ['ngày 6', 'mùng 6'] },
-  { o: 41, kana: 'なのか', kanji: '7日', vi: 'ngày mồng 7, 7 ngày', extraVi: ['ngày 7', 'mùng 7'] },
-  { o: 42, kana: 'ようか', kanji: '8日', vi: 'ngày mồng 8, 8 ngày', extraVi: ['ngày 8', 'mùng 8'] },
+  {
+    o: 36,
+    kana: 'ふつか',
+    kanji: '2日',
+    vi: 'ngày mồng 2, 2 ngày',
+    extraVi: ['ngày 2', 'mùng 2'],
+    altJa: ['二日']
+  },
+  {
+    o: 37,
+    kana: 'みっか',
+    kanji: '3日',
+    vi: 'ngày mồng 3, 3 ngày',
+    extraVi: ['ngày 3', 'mùng 3'],
+    altJa: ['三日']
+  },
+  {
+    o: 38,
+    kana: 'よっか',
+    kanji: '4日',
+    vi: 'ngày mồng 4, 4 ngày',
+    extraVi: ['ngày 4', 'mùng 4'],
+    altJa: ['四日']
+  },
+  {
+    o: 39,
+    kana: 'いつか',
+    kanji: '5日',
+    vi: 'ngày mồng 5, 5 ngày',
+    extraVi: ['ngày 5', 'mùng 5'],
+    altJa: ['五日']
+  },
+  {
+    o: 40,
+    kana: 'むいか',
+    kanji: '6日',
+    vi: 'ngày mồng 6, 6 ngày',
+    extraVi: ['ngày 6', 'mùng 6'],
+    altJa: ['六日']
+  },
+  {
+    o: 41,
+    kana: 'なのか',
+    kanji: '7日',
+    vi: 'ngày mồng 7, 7 ngày',
+    extraVi: ['ngày 7', 'mùng 7'],
+    altJa: ['七日']
+  },
+  {
+    o: 42,
+    kana: 'ようか',
+    kanji: '8日',
+    vi: 'ngày mồng 8, 8 ngày',
+    extraVi: ['ngày 8', 'mùng 8'],
+    altJa: ['八日']
+  },
   {
     o: 43,
     kana: 'ここのか',
     kanji: '9日',
     vi: 'ngày mồng 9, 9 ngày',
-    extraVi: ['ngày 9', 'mùng 9']
+    extraVi: ['ngày 9', 'mùng 9'],
+    altJa: ['九日']
   },
   {
     o: 44,
     kana: 'とおか',
     kanji: '10日',
     vi: 'ngày mồng 10, 10 ngày',
-    extraVi: ['ngày 10', 'mùng 10']
+    extraVi: ['ngày 10', 'mùng 10'],
+    altJa: ['十日']
   },
   { o: 45, kana: 'じゅうよっか', kanji: '14日', vi: 'ngày 14, 14 ngày' },
   { o: 46, kana: 'はつか', kanji: '20日', vi: 'ngày 20, 20 ngày' },

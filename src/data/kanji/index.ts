@@ -10,6 +10,14 @@ import { KANJI_GROUP_6 } from './kanji-g6';
 import { KANJI_GROUP_7 } from './kanji-g7';
 import { KANJI_GROUP_8 } from './kanji-g8';
 import { KANJI_GROUP_9 } from './kanji-g9';
+import {
+  KANJI_CORE_BOOK_SAMPLES,
+  KANJI_GROUP_10,
+  KANJI_LOOKALIKE_TRAPS,
+  KANJI_RADICAL_NOTES
+} from './kanji-g10';
+
+export { KANJI_LOOKALIKE_TRAPS, KANJI_RADICAL_NOTES };
 
 export const KANJI_DICTIONARY: readonly KanjiEntry[] = [
   ...KANJI_GROUP_1,
@@ -20,7 +28,8 @@ export const KANJI_DICTIONARY: readonly KanjiEntry[] = [
   ...KANJI_GROUP_6,
   ...KANJI_GROUP_7,
   ...KANJI_GROUP_8,
-  ...KANJI_GROUP_9
+  ...KANJI_GROUP_9,
+  ...KANJI_GROUP_10
 ];
 
 export const KANJI_MAP: ReadonlyMap<string, KanjiEntry> = new Map(
@@ -28,18 +37,21 @@ export const KANJI_MAP: ReadonlyMap<string, KanjiEntry> = new Map(
 );
 
 /**
- * Returns all Kanji entries introduced or used in a specific lesson (1..13).
+ * Returns all Kanji entries introduced or used in a specific lesson (1..25).
  */
 export function getKanjiByLesson(lessonId: number): KanjiEntry[] {
   return KANJI_DICTIONARY.filter((entry) => entry.lessonIds.includes(lessonId));
 }
 
 /**
- * Finds Minna vocabulary items (from lessons 1..13) that contain the specified Kanji character.
+ * Finds Minna and Kanji-book vocabulary items containing the specified Kanji character.
  */
 export function getSampleVocabForKanji(char: string, maxItems = 6): VocabItem[] {
-  return ALL_VOCAB.filter(
-    (item) =>
-      (item.kanji?.includes(char) ?? false) || item.altJapanese.some((alt) => alt.includes(char))
-  ).slice(0, maxItems);
+  const pool = [...ALL_VOCAB, ...KANJI_CORE_BOOK_SAMPLES];
+  return pool
+    .filter(
+      (item) =>
+        (item.kanji?.includes(char) ?? false) || item.altJapanese.some((alt) => alt.includes(char))
+    )
+    .slice(0, maxItems);
 }
