@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Award, CheckCircle2, XCircle } from 'lucide-react';
+import { Award, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import { AudioButton } from '../../components/AudioButton';
 import type { MixedExerciseQuestion } from '../../core/grammar/grammar-practice-engine';
 import { StarOrderingWidget } from './StarOrderingWidget';
@@ -88,38 +88,59 @@ function PassQuestionView({
   );
 }
 
-function PassResultCard({
-  lessonId,
-  score,
-  total,
-  passThreshold
-}: {
+interface PassResultProps {
   lessonId: number;
+  setLabel: string;
   score: number;
   total: number;
   passThreshold: number;
-}) {
+  onNextSet: () => void;
+}
+
+function PassResultCard({
+  lessonId,
+  setLabel,
+  score,
+  total,
+  passThreshold,
+  onNextSet
+}: PassResultProps) {
   const passed = score >= passThreshold;
+  const pct = Math.round((score / Math.max(1, total)) * 100);
   return (
-    <section className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-5 text-center space-y-2.5">
+    <section className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-5 text-center space-y-3">
       <Award
         className={`mx-auto h-9 w-9 ${passed ? 'text-[var(--ux-mint)]' : 'text-[var(--ux-warn)]'}`}
       />
       <h4 className="text-base font-extrabold">
-        {passed ? `CHÚC MỪNG! ĐÃ PASS BÀI ${lessonId}` : `CHƯA ĐẠT BÀI ${lessonId} — CẦN ÔN LẠI`}
+        {passed
+          ? `CHÚC MỪNG! ĐÃ PASS BÀI ${lessonId} (${setLabel})`
+          : `CHƯA ĐẠT BÀI ${lessonId} (${setLabel}) — CẦN > 95%`}
       </h4>
       <p className="text-xs text-[var(--ux-ink-2)]">
-        Điểm số:{' '}
+        Kết quả:{' '}
         <strong>
-          {score}/{total}
+          {score}/{total} câu ({pct}%)
         </strong>{' '}
-        (Mức chuẩn PASS: ≥ {passThreshold} câu).
+        • Yêu cầu PASS:{' '}
+        <strong>
+          ≥ {passThreshold}/{total} (&gt; 95%)
+        </strong>
+        .
       </p>
+      <button
+        type="button"
+        onClick={onNextSet}
+        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ux-accent)] px-4 py-2 text-xs font-extrabold text-[var(--ux-accent-ink)]"
+      >
+        <RotateCcw className="h-3.5 w-3.5" /> Chuyển sang Bộ đề khác (tránh trùng)
+      </button>
     </section>
   );
 }
 
 function PassActiveCard({
+  setLabel,
   q,
   index,
   total,
@@ -128,6 +149,7 @@ function PassActiveCard({
   onChoose,
   onNext
 }: {
+  setLabel: string;
   q: MixedExerciseQuestion;
   index: number;
   total: number;
@@ -138,9 +160,9 @@ function PassActiveCard({
 }) {
   return (
     <section className="rounded-2xl border border-[var(--ux-accent)]/40 bg-[var(--ux-surface)] p-4 space-y-3">
-      <div className="flex items-center justify-between text-[11px] font-bold">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold">
         <span className="rounded-full bg-[var(--ux-accent-soft)] px-2.5 py-0.5 text-[var(--ux-accent)]">
-          {q.badge}
+          {setLabel} • {q.badge}
         </span>
         <span>
           Câu {index + 1}/{total} • Đúng {score}
@@ -154,7 +176,7 @@ function PassActiveCard({
             onClick={onNext}
             className="rounded-xl bg-[var(--ux-accent)] px-4 py-2 text-xs font-extrabold text-[var(--ux-accent-ink)]"
           >
-            {index + 1 < total ? 'Câu tiếp theo →' : 'Chấm điểm Pass Bài'}
+            {index + 1 < total ? 'Câu tiếp theo →' : 'Chấm điểm Pass Bài (> 95%)'}
           </button>
         </div>
       )}
@@ -164,55 +186,54 @@ function PassActiveCard({
 
 interface PassQuizRunnerProps {
   readonly lessonId: number;
+  readonly setLabel: string;
   readonly questions: readonly MixedExerciseQuestion[];
   readonly passThreshold: number;
   readonly onPassLessonTest: (lessonId: number) => void;
+  readonly onSwitchNextSet: () => void;
 }
 
+const INIT_QUIZ = { index: 0, selected: null as number | null, score: 0, done: false };
+
 /**
- * Interactive JLPT-style question runner used by LessonPassStep.
+ * Interactive cumulative JLPT-style question runner requiring >95% to pass.
  */
-export function PassQuizRunner({
-  lessonId,
-  questions,
-  passThreshold,
-  onPassLessonTest
-}: PassQuizRunnerProps) {
-  const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [score, setScore] = useState(0);
-  const [done, setDone] = useState(false);
-  if (done) {
+export function PassQuizRunner(props: PassQuizRunnerProps) {
+  const { lessonId, setLabel, questions, passThreshold, onPassLessonTest, onSwitchNextSet } = props;
+  const [quiz, setQuiz] = useState(INIT_QUIZ);
+  if (quiz.done) {
     return (
       <PassResultCard
         lessonId={lessonId}
-        score={score}
+        setLabel={setLabel}
+        score={quiz.score}
         total={questions.length}
         passThreshold={passThreshold}
+        onNextSet={onSwitchNextSet}
       />
     );
   }
-  const q = questions[index];
+  const q = questions[quiz.index];
   const choose = (optIdx: number) => {
-    if (selected !== null) return;
-    setSelected(optIdx);
-    if (optIdx === q.correctIndex) setScore((s) => s + 1);
+    if (quiz.selected !== null) return;
+    const hit = optIdx === q.correctIndex ? 1 : 0;
+    setQuiz((p) => ({ ...p, selected: optIdx, score: p.score + hit }));
   };
   const next = () => {
-    if (index + 1 < questions.length) {
-      setIndex((i) => i + 1);
-      return setSelected(null);
+    if (quiz.index + 1 < questions.length) {
+      return setQuiz((p) => ({ ...p, index: p.index + 1, selected: null }));
     }
-    setDone(true);
-    if (score >= passThreshold) onPassLessonTest(lessonId);
+    setQuiz((p) => ({ ...p, done: true }));
+    if (quiz.score >= passThreshold) onPassLessonTest(lessonId);
   };
   return (
     <PassActiveCard
+      setLabel={setLabel}
       q={q}
-      index={index}
+      index={quiz.index}
       total={questions.length}
-      score={score}
-      selected={selected}
+      score={quiz.score}
+      selected={quiz.selected}
       onChoose={choose}
       onNext={next}
     />

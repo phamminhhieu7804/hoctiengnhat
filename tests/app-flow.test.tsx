@@ -51,13 +51,20 @@ describe('App E2E Flow: Quick Notes & Synced Roadmap', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '2. Động từ, Ngữ pháp & Đọc hiểu' }));
     expect(screen.getByText(/Pha 1 • Thuộc Động từ & Chia Nhóm/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Bài tập nhỏ áp dụng ngay/i).length).toBeGreaterThanOrEqual(5);
+    expect(screen.getByText(/Tổng hợp Bài 14/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Bài 13, 14/i)).not.toBeInTheDocument();
     expect(screen.getByText(/Đọc hiểu \(読解 Bài 14\)/i)).toBeInTheDocument();
-    expect(screen.getByText(/Luyện Bẫy JLPT & Câu Sao ★/i)).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole('button', { name: /Làm bài tập \(12 câu\)/i })[0]);
-    expect(screen.getByText(/Câu 1\/12/i)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: /Làm bài tập \(14 câu\)/i })[0]);
+    expect(screen.getByText(/Câu 1\/14/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '3. Kiểm tra Pass Bài' }));
     expect(screen.getByText(/Kiểm tra tổng hợp Pass Bài 14/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Bộ đề #1$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Bộ đề #5$/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Bắt đầu Bộ đề #1 \(25 câu Bài 1→14 • Đạt ≥ 24\/25\)/i })
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Ghi chép' })[0]);
     await waitFor(() => expect(screen.getByText('Nhớ thể て')).toBeInTheDocument());

@@ -9,6 +9,7 @@ import type { GrammarExample, GrammarPoint, LessonGuideData } from '../../types/
 import type { ActiveNoteTarget } from '../../types/navigation';
 import { GrammarCheckpointPanel } from './GrammarCheckpointPanel';
 import { GrammarExplanationBlock, TrapNoteCard } from './GrammarExplanationBlock';
+import { GrammarMiniDrill } from './GrammarMiniDrill';
 import { LessonReadingPanel } from './LessonReadingPanel';
 import { LessonTrapDrillPanel } from './LessonTrapDrillPanel';
 import { LessonVerbTrainer } from './LessonVerbTrainer';
@@ -149,6 +150,7 @@ function GrammarCard({
       </div>
       <GrammarExplanationBlock text={gp.explanationVi} />
       <GrammarExampleList gpId={gp.id} examples={gp.examples} showFurigana={showFurigana} />
+      <GrammarMiniDrill gp={gp} lessonId={lessonId} onQuickNote={onQuickNote} />
     </article>
   );
 }

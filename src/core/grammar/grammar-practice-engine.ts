@@ -65,22 +65,20 @@ export const ORDERED_GRAMMAR_POINTS: readonly IndexedGrammarPoint[] = buildOrder
 
 function buildCheckpoints(all: readonly IndexedGrammarPoint[]): readonly GrammarCheckpoint[] {
   const checkpoints: GrammarCheckpoint[] = [];
-  let cpNumber = 1;
-  for (let i = 0; i < all.length; i += 5) {
-    const rawSlice = all.slice(i, i + 5);
-    const slice = rawSlice.length === 5 ? rawSlice : all.slice(Math.max(0, all.length - 5));
+  for (let lessonId = 1; lessonId <= 25; lessonId++) {
+    const slice = all.filter((item) => item.lessonId === lessonId);
+    if (slice.length === 0) continue;
     const anchor = slice[slice.length - 1];
     checkpoints.push({
-      id: `gp-cp-${cpNumber}`,
-      number: cpNumber,
+      id: `gp-cp-l${lessonId}`,
+      number: lessonId,
       startOrder: slice[0].globalOrder,
       endOrder: anchor.globalOrder,
-      anchorLessonId: anchor.lessonId,
+      anchorLessonId: lessonId,
       anchorGrammarId: anchor.point.id,
       items: slice,
-      lessonIds: [...new Set(slice.map((item) => item.lessonId))]
+      lessonIds: [lessonId]
     });
-    cpNumber += 1;
   }
   return checkpoints;
 }
@@ -96,7 +94,11 @@ function formatVocabLabel(v: VocabItem): string {
   return v.kanji ? `${v.kanji}（${v.kana}）` : v.kana;
 }
 
-function pickUniqueVocab(pool: readonly VocabItem[], count: number, seed: number): VocabItem[] {
+export function pickUniqueVocab(
+  pool: readonly VocabItem[],
+  count: number,
+  seed: number
+): VocabItem[] {
   const picked: VocabItem[] = [];
   const used = new Set<string>();
   if (pool.length === 0) return picked;
@@ -115,7 +117,10 @@ function pickUniqueVocab(pool: readonly VocabItem[], count: number, seed: number
   return picked;
 }
 
-function resolveGrammarAudio(point: GrammarPoint): string {
+/**
+ * Resolves spoken Japanese audio matching a grammar point or its filled drill prompt.
+ */
+export function resolveGrammarAudio(point: GrammarPoint): string {
   const drill = point.drill;
   if (!drill) return point.examples[0]?.kana ?? point.examples[0]?.ja ?? point.pattern;
   const answer = drill.options[drill.correctIndex] ?? '';
@@ -125,7 +130,7 @@ function resolveGrammarAudio(point: GrammarPoint): string {
   return point.examples[0]?.kana ?? point.examples[0]?.ja ?? point.pattern;
 }
 
-function buildGrammarQuestion(item: IndexedGrammarPoint): MixedExerciseQuestion {
+export function buildGrammarQuestion(item: IndexedGrammarPoint): MixedExerciseQuestion {
   const { point, lessonId, globalOrder } = item;
   if (point.drill) {
     return {
@@ -160,7 +165,7 @@ function buildGrammarQuestion(item: IndexedGrammarPoint): MixedExerciseQuestion 
   };
 }
 
-function buildVocabQuestion(
+export function buildVocabQuestion(
   vocab: VocabItem,
   index: number,
   seed: number,
@@ -192,20 +197,21 @@ function buildVocabQuestion(
 }
 
 /**
- * Builds a 12-question JLPT N5 Mondai 1–6 mixed checkpoint (5 grammar, 3 vocab, Kanji Read, Kanji Write, ★ Sort, Reading).
+ * Builds a strictly single-lesson JLPT N5 checkpoint combining that lesson's grammar, vocab, Kanji, ★ Sort, and Reading.
  */
 export function buildCheckpointExercise(
   checkpoint: GrammarCheckpoint,
   roundSeed: number = 0
 ): readonly MixedExerciseQuestion[] {
-  const vocabPool = checkpoint.lessonIds.flatMap((lid) => VOCAB_BY_LESSON[lid] ?? []);
+  const lid = checkpoint.anchorLessonId;
+  const vocabPool = VOCAB_BY_LESSON[lid] ?? [];
   const selectedVocab = pickUniqueVocab(vocabPool, 3, roundSeed);
   const mixed: MixedExerciseQuestion[] = checkpoint.items.map(buildGrammarQuestion);
   selectedVocab.forEach((v, idx) => mixed.push(buildVocabQuestion(v, idx, roundSeed, vocabPool)));
-  mixed.push(buildKanjiReadQuestion(checkpoint.lessonIds, roundSeed));
-  mixed.push(buildKanjiWriteQuestion(checkpoint.lessonIds, roundSeed));
-  mixed.push(buildStarSortQuestion(checkpoint.lessonIds, roundSeed));
-  mixed.push(buildReadingQuestion(checkpoint.anchorLessonId, roundSeed));
+  mixed.push(buildKanjiReadQuestion([lid], roundSeed));
+  mixed.push(buildKanjiWriteQuestion([lid], roundSeed));
+  mixed.push(buildStarSortQuestion([lid], roundSeed));
+  mixed.push(buildReadingQuestion(lid, roundSeed));
   return mixed;
 }
 
@@ -213,7 +219,7 @@ export function getCheckpointVocabPreview(
   checkpoint: GrammarCheckpoint,
   roundSeed: number = 0
 ): readonly VocabItem[] {
-  const vocabPool = checkpoint.lessonIds.flatMap((lid) => VOCAB_BY_LESSON[lid] ?? []);
+  const vocabPool = VOCAB_BY_LESSON[checkpoint.anchorLessonId] ?? [];
   return pickUniqueVocab(vocabPool, 6, roundSeed);
 }
 
@@ -224,39 +230,4 @@ export function buildLessonTrapQuiz(lessonId: number): readonly MixedExerciseQue
   return buildLessonTrapQuestions(lessonId);
 }
 
-/**
- * Builds the consolidated JLPT Lesson Pass Test combining Grammar, Vocab, Kanji, Traps/★, and Reading.
- */
-export function buildLessonPassExam(
-  lessonId: number,
-  seed: number = 0
-): readonly MixedExerciseQuestion[] {
-  const vocabPool = VOCAB_BY_LESSON[lessonId] ?? [];
-  const grammarQs = (GRAMMAR_BY_LESSON[lessonId] ?? []).slice(0, 4).map((point, idx) =>
-    buildGrammarQuestion({
-      lessonId,
-      lessonOrder: idx + 1,
-      globalOrder: idx + 1,
-      point
-    })
-  );
-  const vocabQs = pickUniqueVocab(vocabPool, 3, seed).map((v, i) =>
-    buildVocabQuestion(v, i, seed, vocabPool)
-  );
-  const allTraps = buildLessonTrapQuestions(lessonId);
-  const particleTrap = allTraps.find((q) => q.kind === 'trap');
-  const starQ = buildStarSortQuestion([lessonId], seed);
-  const reading = getReadingByLesson(lessonId);
-  const readingQs = (reading?.questions ?? []).map((_, qIdx) =>
-    buildReadingQuestion(lessonId, seed, qIdx)
-  );
-  return [
-    ...grammarQs,
-    ...vocabQs,
-    buildKanjiReadQuestion([lessonId], seed),
-    buildKanjiWriteQuestion([lessonId], seed),
-    ...(particleTrap ? [particleTrap] : []),
-    starQ,
-    ...readingQs
-  ];
-}
+export { getReadingByLesson };

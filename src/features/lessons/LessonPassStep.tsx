@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Award, CheckCircle2, ClipboardCheck, RotateCcw, ShieldCheck } from 'lucide-react';
-import { buildLessonPassExam } from '../../core/grammar/grammar-practice-engine';
+import { Award, CheckCircle2, ClipboardCheck, Layers, ShieldCheck } from 'lucide-react';
+import {
+  buildLessonPassExamSets,
+  type LessonPassExamSet
+} from '../../core/grammar/lesson-pass-builder';
 import { N5_VERB_CONJUGATIONS } from '../../data/conjugation';
 import { getExamsByLesson } from '../../data/exams';
 import type { ExamPaper } from '../../types/exam';
@@ -34,15 +37,13 @@ function ChecklistGrid({
   const vocabDone =
     Boolean(progress?.passedFullLesson) || (progress?.passedChunksJaToVi.length ?? 0) > 0;
   const passDone = (db.passedLessonTestIds ?? []).includes(lessonId);
-
   const items = [
     { label: 'Từ vựng / Kanji', ok: vocabDone || Boolean(progress?.passedKanji) },
     ...(hasVerbs ? [{ label: 'Pha 1 Động từ', ok: verbDone }] : []),
     { label: 'Đọc hiểu Bài', ok: readingDone },
     { label: '2 Đề Minna', ok: examDone },
-    { label: 'Test Pass Bài JLPT', ok: passDone }
+    { label: 'Pass > 95% (Bài 1→' + lessonId + ')', ok: passDone }
   ];
-
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {items.map((it) => (
@@ -116,6 +117,7 @@ function PassHeaderBanner({
   lessonId: number;
   alreadyPassed: boolean;
 }) {
+  const scopeLabel = lessonId === 1 ? 'Bài 1' : `Bài 1 → Bài ${lessonId}`;
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
@@ -124,8 +126,8 @@ function PassHeaderBanner({
           {lessonId}
         </h3>
         <p className="text-xs text-[var(--ux-ink-2)]">
-          Hoàn thành các phần luyện tập rồi làm Bài Test Pass chuẩn JLPT (Từ vựng + Kanji + Ngữ pháp
-          + Bẫy ★ + Đọc hiểu).
+          Tổng hợp kiến thức tích lũy <strong>{scopeLabel}</strong> • Chọn 1 trong 5 bộ đề tách biệt
+          (trên <strong>95%</strong> mới đạt PASS).
         </p>
       </div>
       <span
@@ -135,58 +137,145 @@ function PassHeaderBanner({
             : 'bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'
         }`}
       >
-        {alreadyPassed ? '✓ ĐÃ PASS BÀI' : 'Chưa làm Test Pass'}
+        {alreadyPassed ? '✓ ĐÃ PASS BÀI' : 'Chưa đạt (> 95%)'}
       </span>
     </div>
   );
 }
 
-/**
- * Step 3 consolidated checklist, 2 lesson exams, and unified JLPT Pass Test verifying whether the lesson is passed.
- */
-export function LessonPassStep({
+function ExamSetSelector({
+  sets,
+  activeSetIdx,
+  triedSets,
+  onSelectSet
+}: {
+  sets: readonly LessonPassExamSet[];
+  activeSetIdx: number;
+  triedSets: ReadonlySet<number>;
+  onSelectSet: (idx: number) => void;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <p className="flex items-center gap-1 text-[11px] font-bold text-[var(--ux-ink-2)]">
+        <Layers className="h-3.5 w-3.5 text-[var(--ux-accent)]" /> 5 Bộ đề chuẩn bị sẵn (chuyển bộ
+        khác nếu làm lại):
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {sets.map((s) => {
+          const isCur = s.setIndex === activeSetIdx;
+          const tried = triedSets.has(s.setIndex);
+          return (
+            <button
+              key={s.setIndex}
+              type="button"
+              onClick={() => onSelectSet(s.setIndex)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${
+                isCur
+                  ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]'
+                  : tried
+                    ? 'border border-[var(--ux-line)] bg-[var(--ux-surface-3)] text-[var(--ux-ink-2)]'
+                    : 'border border-[var(--ux-line)] bg-[var(--ux-surface-2)] hover:border-[var(--ux-accent)]'
+              }`}
+            >
+              {s.label} {tried ? '• Đã làm' : ''}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PassSetupSection({
   lessonId,
   db,
   progress,
-  onOpenExam,
-  onPassLessonTest
-}: LessonPassStepProps) {
+  examDone,
+  alreadyPassed,
+  examSets,
+  activeSetIdx,
+  triedSets,
+  curSet,
+  onLaunch
+}: {
+  lessonId: number;
+  db: StudyDatabaseState;
+  progress: LessonProgress | undefined;
+  examDone: boolean;
+  alreadyPassed: boolean;
+  examSets: readonly LessonPassExamSet[];
+  activeSetIdx: number;
+  triedSets: ReadonlySet<number>;
+  curSet: LessonPassExamSet;
+  onLaunch: (idx: number) => void;
+}) {
+  return (
+    <section className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-3">
+      <PassHeaderBanner lessonId={lessonId} alreadyPassed={alreadyPassed} />
+      <ChecklistGrid lessonId={lessonId} db={db} progress={progress} examDone={examDone} />
+      <ExamSetSelector
+        sets={examSets}
+        activeSetIdx={activeSetIdx}
+        triedSets={triedSets}
+        onSelectSet={onLaunch}
+      />
+      <button
+        type="button"
+        onClick={() => onLaunch(activeSetIdx)}
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--ux-accent)] px-4 text-xs font-extrabold text-[var(--ux-accent-ink)]"
+      >
+        <Award className="h-4 w-4" />
+        Bắt đầu {curSet.label} ({curSet.questions.length} câu Bài 1→{lessonId} • Đạt ≥{' '}
+        {curSet.passThreshold}/{curSet.questions.length})
+      </button>
+    </section>
+  );
+}
+
+const INIT_PASS_UI = { idx: 0, active: false, tried: [] as number[], nonce: 0 };
+
+/**
+ * Step 3 consolidated checklist, 2 lesson exams, and 5 pre-built cumulative JLPT Pass Test sets (>95% to pass).
+ */
+export function LessonPassStep(props: LessonPassStepProps) {
+  const { lessonId, db, progress, onOpenExam, onPassLessonTest } = props;
   const exams = getExamsByLesson(lessonId);
   const examDone = (progress?.exam1BestScore ?? 0) >= 8 || (progress?.exam2BestScore ?? 0) >= 8;
   const alreadyPassed = (db.passedLessonTestIds ?? []).includes(lessonId);
-  const [seed, setSeed] = useState(0);
-  const [active, setActive] = useState(false);
-  const questions = useMemo(() => buildLessonPassExam(lessonId, seed), [lessonId, seed]);
-  const passThreshold = Math.ceil(questions.length * 0.7);
-
+  const examSets = useMemo(() => buildLessonPassExamSets(lessonId), [lessonId]);
+  const [ui, setUi] = useState(INIT_PASS_UI);
+  const curSet = examSets[ui.idx] ?? examSets[0];
+  const launchSet = (idx: number) => {
+    setUi((p) => ({
+      idx,
+      active: true,
+      nonce: p.nonce + 1,
+      tried: p.tried.includes(idx) ? p.tried : [...p.tried, idx]
+    }));
+  };
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-3">
-        <PassHeaderBanner lessonId={lessonId} alreadyPassed={alreadyPassed} />
-        <ChecklistGrid lessonId={lessonId} db={db} progress={progress} examDone={examDone} />
-        <button
-          type="button"
-          onClick={() => {
-            setSeed((s) => s + 1);
-            setActive(true);
-          }}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--ux-accent)] px-4 text-xs font-extrabold text-[var(--ux-accent-ink)]"
-        >
-          {active ? <RotateCcw className="h-4 w-4" /> : <Award className="h-4 w-4" />}
-          {active
-            ? `Tạo đề Pass mới (${questions.length} câu)`
-            : alreadyPassed
-              ? `Làm lại Bài Test Pass Bài ${lessonId} (${questions.length} câu)`
-              : `Bắt đầu Bài Test Pass chuẩn JLPT (${questions.length} câu • Đạt ≥ ${passThreshold})`}
-        </button>
-      </section>
-      {active && (
+      <PassSetupSection
+        lessonId={lessonId}
+        db={db}
+        progress={progress}
+        examDone={examDone}
+        alreadyPassed={alreadyPassed}
+        examSets={examSets}
+        activeSetIdx={ui.idx}
+        triedSets={new Set(ui.tried)}
+        curSet={curSet}
+        onLaunch={launchSet}
+      />
+      {ui.active && (
         <PassQuizRunner
-          key={`${lessonId}-${seed}`}
+          key={`${lessonId}-${ui.idx}-${ui.nonce}`}
           lessonId={lessonId}
-          questions={questions}
-          passThreshold={passThreshold}
+          setLabel={curSet.label}
+          questions={curSet.questions}
+          passThreshold={curSet.passThreshold}
           onPassLessonTest={onPassLessonTest}
+          onSwitchNextSet={() => launchSet((ui.idx + 1) % examSets.length)}
         />
       )}
       <ExamPairButtons exams={exams} progress={progress} onOpenExam={onOpenExam} />

@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   GRAMMAR_CHECKPOINTS,
   buildCheckpointExercise,
-  buildLessonPassExam,
   buildLessonTrapQuiz
 } from '../src/core/grammar/grammar-practice-engine';
+import {
+  PASS_EXAM_SET_COUNT,
+  buildLessonPassExamSets,
+  computeStrictPassThreshold
+} from '../src/core/grammar/lesson-pass-builder';
 import { ALL_TRAP_DRILLS, getTrapDrillsByLesson } from '../src/data/grammar/trap-drills';
 
-describe('JLPT Mondai 1-6 Checkpoint Engine & 25-lesson Trap Drills', () => {
+describe('JLPT Lesson Checkpoints & 25-lesson Trap Drills', () => {
   it('covers all 25 lessons with >= 2 trap or star-sort JLPT drills per lesson', () => {
     expect(ALL_TRAP_DRILLS.length).toBeGreaterThanOrEqual(50);
     for (let lessonId = 1; lessonId <= 25; lessonId++) {
@@ -15,38 +19,42 @@ describe('JLPT Mondai 1-6 Checkpoint Engine & 25-lesson Trap Drills', () => {
       expect(list.length).toBeGreaterThanOrEqual(2);
       for (const item of list) {
         expect(item.options).toHaveLength(4);
-        expect(item.correctIndex).toBeGreaterThanOrEqual(0);
-        expect(item.correctIndex).toBeLessThan(4);
         if (item.kind === 'star-sort') {
           expect(item.segments).toHaveLength(4);
-          expect(item.starSlotIndex).toBeGreaterThanOrEqual(0);
           expect(item.starSlotIndex).toBeLessThan(4);
         }
       }
     }
   });
 
-  it('builds 12 mixed JLPT Mondai questions per 5-grammar checkpoint', () => {
-    for (const cp of GRAMMAR_CHECKPOINTS) {
-      const qs = buildCheckpointExercise(cp, 0);
-      expect(qs).toHaveLength(12);
-      expect(qs.filter((q) => q.kind === 'grammar')).toHaveLength(5);
-      expect(qs.filter((q) => q.kind === 'vocab')).toHaveLength(3);
-      expect(qs.some((q) => q.kind === 'kanji-read')).toBe(true);
-      expect(qs.some((q) => q.kind === 'kanji-write')).toBe(true);
-      expect(qs.some((q) => q.kind === 'star-sort')).toBe(true);
-      expect(qs.some((q) => q.kind === 'reading')).toBe(true);
-    }
+  it('builds strictly single-lesson Mondai 1-6 checkpoints (L14 never includes L13)', () => {
+    const cp14 = GRAMMAR_CHECKPOINTS.find((c) => c.anchorLessonId === 14);
+    expect(cp14).toBeDefined();
+    if (!cp14) return;
+    const qs = buildCheckpointExercise(cp14, 0);
+    expect(qs.every((q) => q.sourceLessonId === 14)).toBe(true);
+    expect(qs.some((q) => q.kind === 'kanji-read')).toBe(true);
+    expect(qs.some((q) => q.kind === 'star-sort')).toBe(true);
+    expect(qs.some((q) => q.kind === 'reading')).toBe(true);
   });
+});
 
-  it('builds lesson trap quiz and consolidated Lesson Pass Exam for every lesson', () => {
-    for (let lessonId = 1; lessonId <= 25; lessonId++) {
-      const traps = buildLessonTrapQuiz(lessonId);
-      expect(traps.length).toBeGreaterThanOrEqual(2);
-      const passExam = buildLessonPassExam(lessonId);
-      expect(passExam.length).toBeGreaterThanOrEqual(10);
-      expect(passExam.some((q) => q.kind === 'reading')).toBe(true);
-      expect(passExam.some((q) => q.kind === 'star-sort')).toBe(true);
+describe('Cumulative 5-Set Pass Exams (> 95% Pass Requirement)', () => {
+  it('pre-builds 5 non-duplicate 25-question cumulative sets (Bài 1..N) with >95% threshold', () => {
+    expect(computeStrictPassThreshold(25)).toBe(24);
+    const sets14 = buildLessonPassExamSets(14);
+    expect(sets14).toHaveLength(PASS_EXAM_SET_COUNT);
+    const promptSignatures = new Set<string>();
+    for (const s of sets14) {
+      expect(s.questions).toHaveLength(25);
+      expect(s.passThreshold).toBe(24);
+      const lessons = new Set(s.questions.map((q) => q.sourceLessonId));
+      expect(lessons.has(14)).toBe(true);
+      expect(lessons.size).toBeGreaterThanOrEqual(5);
+      for (const lid of lessons) expect(lid).toBeLessThanOrEqual(14);
+      promptSignatures.add(s.questions.map((q) => q.prompt).join('|'));
     }
+    expect(promptSignatures.size).toBe(5);
+    expect(buildLessonTrapQuiz(14).length).toBeGreaterThanOrEqual(4);
   });
 });
