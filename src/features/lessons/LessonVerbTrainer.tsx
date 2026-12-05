@@ -12,18 +12,19 @@ import {
 } from '../../core/conjugation/lesson-verb-drill';
 import type { VerbConjugationItem } from '../../data/conjugation';
 import type { ActiveNoteTarget } from '../../types/navigation';
+import { GrammarExplanationBlock } from './GrammarExplanationBlock';
 import { LessonVerbDrillQuiz } from './LessonVerbDrillQuiz';
 
 function VerbGroupRuleCard({ lessonId, focus }: { lessonId: number; focus: LessonFormFocusMeta }) {
   return (
-    <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs space-y-1.5">
+    <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs space-y-2">
       <p className="flex items-center gap-1.5 font-extrabold text-amber-800 dark:text-amber-300">
         <Lightbulb className="h-3.5 w-3.5" /> Trọng tâm Bài {lessonId}: {focus.formLabel}
       </p>
-      <p className="font-semibold text-[var(--ux-ink)]">{focus.ruleTipVi}</p>
+      <GrammarExplanationBlock text={focus.ruleTipVi} />
       <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-[var(--ux-ink-2)]">
         <li>
-          Nhóm II ngoại lệ cột い:
+          Nhóm II ngoại lệ cột い (trước ます là cột い nhưng chia Nhóm II):
           起きます・見ます・います・借ります・できます・浴びます・降ります(xuống
           xe)・着ます(mặc)・足ります.
         </li>

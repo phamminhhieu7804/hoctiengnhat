@@ -6,7 +6,7 @@ export const GRAMMAR_L20: readonly GrammarPoint[] = [
     pattern: 'Thể Lịch sự (丁寧形) vs Thể Thông thường (普通形)',
     meaningVi: 'Bảng chuyển đổi đầy đủ Động từ, Tính từ và Danh từ',
     explanationVi:
-      'Động từ: Vます→Vる, Vません→Vない, Vました→Vた, Vませんでした→Vなかった. Tính từ い: bỏ です (Aい/Aくない/Aかった/Aくなかった). Tính từ な & Danh từ: bỏ です thay bằng だ ở hiện tại khẳng định (Aな・N だ / じゃない / だった / じゃなかった).',
+      '• Động từ (chia theo 4 thì từ lịch sự sang ngắn): Vます → Vる (行きます→行く); Vません → Vない (行きません→行かない); Vました → Vた (行きました→行った); Vませんでした → Vなかった (行きませんでした→行かなかった).\n• Tính từ đuôi い (chỉ cần bỏ です ở cuối): Aい (忙しい); Aくない (忙しくない); Aかった (忙しかった); Aくなかった (忙しくなかった).\n• Tính từ đuôi な & Danh từ (bỏ です và đổi theo 4 thì): Hiện tại (+) thay bằng だ (暇だ / 雨だ); Hiện tại (-) thay bằng じゃない (暇じゃない); Quá khứ (+) thay bằng だった (雨だった); Quá khứ (-) thay bằng じゃなかった (雨じゃなかった).',
     examples: [
       {
         ja: '行く / 行かない / 行った / 行かなかった',

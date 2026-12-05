@@ -43,7 +43,7 @@ export const GRAMMAR_L14: readonly GrammarPoint[] = [
     pattern: 'Quy tắc chia Thể て (Vて) của động từ',
     meaningVi: 'Cách biến đổi từ thể ます sang thể て',
     explanationVi:
-      'Nhóm I: い・ち・り → って; み・び・に → んで; き → いて (ngoại lệ 行きます → 行って); ぎ → いで; し → して. Nhóm II: bỏ ます + て (cả cột え lẫn ngoại lệ cột い như 起きて, 見て, 借りて). Nhóm III: します → して, きます → きて.',
+      '• Quy tắc chung: Bỏ đuôi ます rồi nhìn vào chữ Hiragana đứng ngay trước ます để biến đổi theo 3 nhóm.\n• Nhóm I (bỏ luôn chữ đứng trước ます rồi đổi sang đuôi tương ứng): い・ち・り → thay bằng って (VD: 買います→かって, 待ちます→まって, 取ります→とって); み・び・に → thay bằng んで (VD: 飲みます→のんで, 呼びます→よんで); き → thay bằng いて (VD: 書きます→かいて | NGOẠI LỆ DUY NHẤT: 行きます → いって); ぎ → thay bằng いで (VD: 急ぎます→いそいで); し → giữ し và gắn て thành して (VD: 話します→はなして, 消します→けして)\n• Nhóm II (cột え và 9 ngoại lệ cột い): Không cần đổi âm, chỉ bỏ ます rồi cộng trực tiếp với て (VD: 食べます → たべて; ngoại lệ cột い: 起きます → おきて, 見ます → みて, 借ります → かりて).\n• Nhóm III (Bất quy tắc & Danh từ + します): bỏ ます cộng て → します → して (VD: 勉強します→べんきょうして, コピーします→コピーして); きます(来ます) → きて.',
     examples: [
       {
         ja: '書きます → 書いて / 急ぎます → 急いで / 話します → 話して',

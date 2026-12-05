@@ -6,7 +6,7 @@ export const GRAMMAR_L19: readonly GrammarPoint[] = [
     pattern: 'Quy tắc chia Thể た (Vた) của động từ',
     meaningVi: 'Biến đổi giống hệt Thể て (đổi て→た, で→だ)',
     explanationVi:
-      'Áp dụng cùng quy tắc biến âm với thể て nhưng thay て thành た và で thành だ. Nhóm I: い・ち・り → った; み・び・に → んだ; き → いた (行きます → 行った); ぎ → いだ; し → した. Nhóm II: bỏ ます + た. Nhóm III: した, きた.',
+      '• Quy tắc vàng: Chia giống hệt Thể て (Bài 14), chỉ cần đổi chữ cuối て → た và で → だ.\n• Nhóm I (nhìn chữ trước ます để đổi): い・ち・り → った (待って→まった, 登って→のぼった); み・び・に → んだ (飲んで→のんだ, 遊んで→あそんだ); き → いた (書いて→かいた | NGOẠI LỆ: 行きます → いった); ぎ → いだ (急いで→いそいだ); し → した (話して→はなした).\n• Nhóm II: Bỏ ます rồi cộng た (VD: 食べます → たべた; ngoại lệ cột い: 見ます → みた, 起きます → おきた).\n• Nhóm III: します → した (VD: 練習します → れんしゅうした); きます(来ます) → きた.',
     examples: [
       {
         ja: '書きます → 書いた / 急ぎます → 急いだ / 話します → 話した',

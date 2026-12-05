@@ -6,7 +6,7 @@ export const GRAMMAR_L17: readonly GrammarPoint[] = [
     pattern: 'Cách chia Thể ない (Vない) của 3 nhóm động từ',
     meaningVi: 'Biến đổi từ thể ます sang thể phủ định ngắn Vない',
     explanationVi:
-      'Nhóm I: đổi âm trước ます từ cột い sang cột あ + ない (riêng い → わ + ない như 買います → 買わない, và あります → ない). Nhóm II: bỏ ます + ない. Nhóm III: します → しない, きます → こない.',
+      '• Nhóm I (đổi chữ đứng trước ます từ cột い sang cột あ cùng hàng rồi cộng ない): Ví dụ: かきます (cột き) → かかない (cột か); まちます (ち) → またない (た); のみます (み) → のまない (ま).\n• 2 Ngoại lệ Nhóm I bắt buộc nhớ: Đuôi い trước ます KHÔNG đổi thành あ mà phải đổi sang わ + ない (VD: 買います → かわない, 吸います → すわない); Động từ あります đổi ngắn thành ない (không phải あらない).\n• Nhóm II: Chỉ cần bỏ ます rồi gắn ない (VD: 食べます → たべない; ngoại lệ cột い: 起きます → おきない, 見ます → みない).\n• Nhóm III: します → しない (VD: 勉強します → べんきょうしない); きます(来ます) → こない (đọc là こない, không phải きない).',
     examples: [
       {
         ja: '書きます → 書かない / 買います → 買わない / 待ちます → 待たない',

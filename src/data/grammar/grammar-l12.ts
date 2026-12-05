@@ -37,7 +37,7 @@ export const GRAMMAR_L12: readonly GrammarPoint[] = [
     pattern: 'Thời quá khứ của Tính từ い',
     meaningVi: '〜かったです / 〜くなかったです',
     explanationVi:
-      'Quá khứ khẳng định: bỏ い + かったです. Quá khứ phủ định: bỏ い + くなかったです. Ngoại lệ いい đổi thành よかった (khẳng định) và よくなかった (phủ định).',
+      '• Quá khứ khẳng định: Bỏ い cuối ở tính từ rồi cộng かったです (VD: 忙しい → 忙しかったです).\n• Quá khứ phủ định: Bỏ い cuối rồi cộng くなかったです (VD: 難しい → 難しくなかったです).\n• Ngoại lệ いい (tốt): Đổi từ gốc よい thành よかった (quá khứ +) và よくなかった (quá khứ -).',
     examples: [
       {
         ja: '旅行は 楽しかったです。',

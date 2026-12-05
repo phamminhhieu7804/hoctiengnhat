@@ -6,7 +6,7 @@ export const GRAMMAR_L08: readonly GrammarPoint[] = [
     pattern: 'Khái niệm & Phân loại Tính từ (い và な)',
     meaningVi: 'Hai nhóm tính từ trong tiếng Nhật',
     explanationVi:
-      'Tính từ đuôi い kết thúc bằng い (tính chất tự nhiên). Tính từ đuôi な giữ nguyên gốc khi thêm です (bỏ な). Chú ý các ngoại lệ kết thúc bằng chữ い nhưng là tính từ な: きれい, ゆうめい, きらい.',
+      '• Tính từ đuôi い: Luôn kết thúc bằng い khi bổ nghĩa (VD: 高い, 忙しい).\n• Tính từ đuôi な: Giữ nguyên gốc bỏ な khi đi với です (VD: 親切な → 親切です).\n• Bẫy ngoại lệ: Các từ きれい (đẹp), ゆうめい (nổi tiếng), きらい (ghét) kết thúc bằng âm い nhưng thuộc nhóm TÍNH TỪ ĐUÔI な (phủ định phải là きれいじゃありません).',
     examples: [
       {
         ja: '桜は きれいです。（Tính từ な ngoại lệ）',

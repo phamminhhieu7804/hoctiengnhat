@@ -37,7 +37,7 @@ export const GRAMMAR_L16: readonly GrammarPoint[] = [
     pattern: 'Aい(くて) / Aな・N(で) + Vế sau',
     meaningVi: 'Nối các tính từ hoặc danh từ cùng mạch ý',
     explanationVi:
-      'Nối nhiều tính từ hoặc danh từ trong một câu: Tính từ い bỏ い + くて (いい → よくて); Tính từ な bỏ な + で; Danh từ + で. Nếu hai vế đối lập thì dùng が.',
+      '• Tính từ đuôi い: Bỏ い cuối rồi đổi thành くて (VD: 広い → 広くて; ngoại lệ いい → よくて).\n• Tính từ đuôi な: Bỏ な rồi gắn で (VD: 静かな → 静かで).\n• Danh từ: Gắn trực tiếp で sau danh từ (VD: 学生 → 学生で).\n• Lưu ý: Chỉ dùng cách nối này khi hai vế cùng chiều ý nghĩa (nếu hai vế đối lập dùng 〜が).',
     examples: [
       {
         ja: '奈良は 静かで、きれいな 町です。',

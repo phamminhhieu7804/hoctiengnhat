@@ -6,7 +6,7 @@ export const GRAMMAR_L18: readonly GrammarPoint[] = [
     pattern: 'Thể nguyên dạng / Thể từ điển (Vる)',
     meaningVi: 'Cách chuyển động từ sang thể nguyên mẫu tra từ điển',
     explanationVi:
-      'Nhóm I: đổi âm trước ます từ cột い sang cột う (かきます → かく). Nhóm II: bỏ ます + る (たべます → たべる). Nhóm III: します → する, きます → くる.',
+      '• Công dụng: Thể từ điển (Vる) là dạng gốc dùng để tra từ điển và lắp vào mẫu Vることができます (có thể), 趣味はVること (sở thích), Vる前に (trước khi).\n• Nhóm I (đổi chữ đứng trước ます từ cột い sang cột う cùng hàng): き → く (書きます→かく); ぎ → ぐ (泳ぎます→およぐ); し → す (話します→はなす); ち → つ (待ちます→まつ); み/び/に → む/ぶ/ぬ (飲みます→のむ); り → る (帰ります→かえる); い → う (買います→かう).\n• Nhóm II: Chỉ cần bỏ ます rồi gắn る (VD: 食べます → たべる; ngoại lệ cột い: 見ます → みる, 借ります → かりる, できます → できる).\n• Nhóm III: します → する (VD: 運転します → うんてんする); きます(来ます) → くる (đọc là くる).',
     examples: [
       {
         ja: '読みます → 読む / 買います → 買う / 待ちます → 待つ',

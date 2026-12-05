@@ -6,7 +6,7 @@ export const GRAMMAR_L25: readonly GrammarPoint[] = [
     pattern: 'Thể thông thường quá khứ + ら、〜 (Điều kiện たら: Nếu)',
     meaningVi: 'Nếu... thì... (Giả định một điều kiện)',
     explanationVi:
-      'Cách chia: Động từ Vた+ら, Vなかった+ら; Tính từ い Aかった+ら / Aくなかった+ら; Tính từ な・Danh từ + だった+ら / じゃなかった+ら. Khác với と, vế sau たら có thể dùng câu ý chí, nhờ vả, mời mọc thoải mái.',
+      '• Quy tắc dễ nhớ: Lấy THỂ THÔNG THƯỜNG QUÁ KHỨ rồi gắn trực tiếp thêm ら vào cuối.\n• Động từ: Vた + ら (着きます → 着いた + ら = 着いたら); Phủ định: Vなかった + ら (降らなかったら).\n• Tính từ đuôi い: Bỏ い cộng かったら (安い → 安かったら); Phủ định: Bỏ い cộng くなかったら.\n• Tính từ な & Danh từ: Bỏ な (nếu là Aな) rồi cộng だったら (暇だったら); Phủ định: cộng じゃなかったら.\n• Khác biệt quan trọng với と (Bài 23): Vế sau của たら có thể dùng thoải mái câu mong muốn (〜たい), nhờ vả (〜てください) hoặc rủ rê (〜ましょう).',
     examples: [
       {
         ja: 'お金が あったら、旅行します。',
@@ -68,7 +68,7 @@ export const GRAMMAR_L25: readonly GrammarPoint[] = [
     pattern: 'Vて / Vなくて / Aくて / Aな・Nで + も、〜',
     meaningVi: 'Cho dù... thì vẫn... (Nhượng bộ trái ngược)',
     explanationVi:
-      'Đặt も sau thể て để diễn tả sự việc xảy ra trái với kỳ vọng thông thường: Vて+も, Vなくて+も (từ Vない), Aい(くても), Aな・N(でも).',
+      '• Ý nghĩa: Đặt も vào sau thể て để diễn tả "Cho dù... nhưng vẫn..." (trái với dự đoán thông thường).\n• Động từ khẳng định: Thể て + も (雨が 降ります → 雨が 降っても).\n• Động từ phủ định: Lấy Vない bỏ い cộng くても (来ない → 来なくても: cho dù không đến).\n• Tính từ い: Bỏ い + くても (高い → 高くても: dù đắt); Tính từ な & Danh từ: bỏ な (nếu có) + でも (日曜日 → 日曜日でも).',
     examples: [
       {
         ja: '雨が 降っても、出かけます。',
