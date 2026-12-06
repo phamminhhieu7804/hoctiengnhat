@@ -17,6 +17,7 @@ import {
   withVerbLessonMastered,
   withVocabAnswer,
   withActiveStartLesson,
+  withPlacementLessonPassed,
   withPlacementUnlocked
 } from '../storage/state-updaters';
 import {
@@ -64,6 +65,8 @@ function buildCoreStudyActions(commit: StoreCommit) {
     markTrapDrillPassed: (drillId: string) => commit((p) => withTrapDrillPassed(p, drillId)),
     markLessonTestPassed: (lessonId: number) => commit((p) => withLessonTestPassed(p, lessonId)),
     setActiveStartLesson: (lessonId: number) => commit((p) => withActiveStartLesson(p, lessonId)),
+    passPlacementLesson: (sourceLessonId: number, goalTargetLesson?: number) =>
+      commit((p) => withPlacementLessonPassed(p, sourceLessonId, goalTargetLesson)),
     unlockLessonViaPlacement: (lessonId: number) =>
       commit((p) => withPlacementUnlocked(p, lessonId))
   };

@@ -4,6 +4,7 @@ import { KANJI_DICTIONARY } from '../../data/kanji';
 import { ALL_READINGS } from '../../data/reading';
 import { ALL_VOCAB } from '../../data/vocab';
 import type { ExamPaper, ExamQuestion } from '../../types/exam';
+import type { LessonProgress } from '../../types/progress';
 import { hasKanjiChar } from '../grader/format-term';
 import {
   buildKanjiRecognitionQuestion,
@@ -11,101 +12,170 @@ import {
   buildVocabReadingQuestion
 } from './jlpt-n5-generator';
 
-function collectUniqueScopedKanji(maxLesson: number): string[] {
+export interface PlacementLessonStatus {
+  readonly lessonId: number;
+  readonly passed: boolean;
+}
+
+export interface PlacementChecklistSummary {
+  readonly goalTargetLesson: number;
+  readonly items: readonly PlacementLessonStatus[];
+  readonly passedCount: number;
+  readonly totalRequired: number;
+  readonly nextLessonId: number | null;
+  readonly allPassed: boolean;
+}
+
+export function isLessonMasteredForPlacement(
+  lessonId: number,
+  passedLessonTestIds: readonly number[],
+  lessonProgress: Readonly<Record<number, LessonProgress>>
+): boolean {
+  return (
+    passedLessonTestIds.includes(lessonId) || Boolean(lessonProgress[lessonId]?.passedFullLesson)
+  );
+}
+
+/**
+ * Computes the highest lesson (1..25) unlocked sequentially by passing every preceding lesson.
+ */
+export function computeContiguousUnlockedLesson(
+  passedLessonTestIds: readonly number[],
+  lessonProgress: Readonly<Record<number, LessonProgress>>
+): number {
+  let unlocked = 1;
+  while (
+    unlocked < 25 &&
+    isLessonMasteredForPlacement(unlocked, passedLessonTestIds, lessonProgress)
+  ) {
+    unlocked++;
+  }
+  return unlocked;
+}
+
+/**
+ * Builds the 1..N-1 prerequisite checklist needed to unlock targetLessonId.
+ */
+export function getPlacementChecklist(
+  passedLessonTestIds: readonly number[],
+  lessonProgress: Readonly<Record<number, LessonProgress>>,
+  targetLessonId: number
+): PlacementChecklistSummary {
+  const goal = Math.max(2, Math.min(25, targetLessonId));
+  const items: PlacementLessonStatus[] = [];
+  for (let lid = 1; lid < goal; lid++) {
+    items.push({
+      lessonId: lid,
+      passed: isLessonMasteredForPlacement(lid, passedLessonTestIds, lessonProgress)
+    });
+  }
+  const passedCount = items.filter((i) => i.passed).length;
+  const next = items.find((i) => !i.passed)?.lessonId ?? null;
+  return {
+    goalTargetLesson: goal,
+    items,
+    passedCount,
+    totalRequired: items.length,
+    nextLessonId: next,
+    allPassed: next === null
+  };
+}
+
+function collectLessonUniqueKanji(lessonId: number): string[] {
   const seen = new Set<string>();
   const validSet = new Set(KANJI_DICTIONARY.map((k) => k.char));
+  const coreChars = getLessonGuide(lessonId)?.coreKanjiChars ?? [];
+  for (const ch of coreChars) if (validSet.has(ch)) seen.add(ch);
   for (const v of ALL_VOCAB) {
-    if (v.lessonId > maxLesson) continue;
+    if (v.lessonId !== lessonId) continue;
     const text = [v.kanji ?? '', ...(v.altJapanese ?? [])].join('');
-    for (const ch of text) {
-      if (validSet.has(ch) && !seen.has(ch)) seen.add(ch);
-    }
+    for (const ch of text) if (validSet.has(ch)) seen.add(ch);
   }
   return [...seen];
 }
 
-function buildGrammarAndReadingPart(maxLesson: number): ExamQuestion[] {
+function buildLessonGrammarAndTrapQuestions(lessonId: number): ExamQuestion[] {
   const out: ExamQuestion[] = [];
-  for (let lid = 1; lid <= maxLesson; lid++) {
-    const g = getLessonGuide(lid);
-    if (!g) continue;
-    for (const gp of g.grammarPoints) {
-      if (!gp.drill) continue;
-      out.push({
-        id: `pl-g-${gp.id}`,
-        sectionLabel: `Ngữ pháp • Bài ${lid}`,
-        format: 'choice',
-        prompt: `${gp.drill.promptJa} (${gp.drill.promptVi})`,
-        options: gp.drill.options,
-        acceptedAnswers: [gp.drill.options[gp.drill.correctIndex]],
-        canonicalDisplay: gp.drill.options[gp.drill.correctIndex],
-        explanationVi: `${gp.pattern}: ${gp.drill.hintVi}`
-      });
-    }
-  }
-  for (const st of ALL_TRAP_DRILLS.filter(
-    (s) => s.kind === 'star-sort' && s.lessonId <= maxLesson
-  )) {
-    const starText = st.options[st.correctIndex];
+  const guide = getLessonGuide(lessonId);
+  for (const gp of guide?.grammarPoints ?? []) {
+    if (!gp.drill) continue;
     out.push({
-      id: `pl-star-${st.id}`,
-      sectionLabel: `Sắp xếp ★ • Bài ${st.lessonId}`,
+      id: `pl-g-${gp.id}`,
+      sectionLabel: `Ngữ pháp • Bài ${lessonId}`,
+      format: 'choice',
+      prompt: `${gp.drill.promptJa} (${gp.drill.promptVi})`,
+      options: gp.drill.options,
+      acceptedAnswers: [gp.drill.options[gp.drill.correctIndex]],
+      canonicalDisplay: gp.drill.options[gp.drill.correctIndex],
+      explanationVi: `${gp.pattern}: ${gp.drill.hintVi}`
+    });
+  }
+  for (const st of ALL_TRAP_DRILLS.filter((d) => d.lessonId === lessonId)) {
+    const ans = st.options[st.correctIndex];
+    out.push({
+      id: `pl-trap-${st.id}`,
+      sectionLabel: `${st.kind === 'star-sort' ? 'Sắp xếp ★' : 'Bẫy JLPT'} • Bài ${lessonId}`,
       format: 'choice',
       prompt: `${st.promptVi} — ${st.promptJa}`,
       options: st.options,
-      acceptedAnswers: [starText],
-      canonicalDisplay: starText,
+      acceptedAnswers: [ans],
+      canonicalDisplay: ans,
       explanationVi: st.explanationVi
-    });
-  }
-  for (const p of ALL_READINGS.filter((r) => r.lessonId <= maxLesson)) {
-    const rq = p.questions[0];
-    if (!rq) continue;
-    out.push({
-      id: `pl-read-${p.id}`,
-      sectionLabel: `Đọc hiểu • Bài ${p.lessonId}`,
-      format: 'choice',
-      prompt: `【${p.titleVi}】 ${p.paragraphsJa.join('\n')}\n\nCâu hỏi: ${rq.promptJa}`,
-      options: rq.options,
-      acceptedAnswers: [rq.options[rq.correctIndex]],
-      canonicalDisplay: rq.options[rq.correctIndex],
-      explanationVi: rq.explanationVi
     });
   }
   return out;
 }
 
-/**
- * Generates the FULL Placement Unlock JLPT Exam (no Listening) covering 100% of unique vocabulary, 100% of Kanji, and all JLPT grammar/star/reading points from Lesson 1 through targetLessonId - 1.
- */
-export function buildFullPlacementExam(targetLessonId: number): ExamPaper {
-  const target = Math.max(2, Math.min(25, targetLessonId));
-  const upToLesson = target - 1;
-  const scopedVocab = ALL_VOCAB.filter((v) => v.lessonId <= upToLesson);
-  const kanjiChars = collectUniqueScopedKanji(upToLesson);
+function buildLessonReadingQuestions(lessonId: number): ExamQuestion[] {
+  const passage = ALL_READINGS.find((r) => r.lessonId === lessonId);
+  if (!passage) return [];
+  const body = passage.paragraphsJa.join('\n');
+  return passage.questions.map((rq, idx) => ({
+    id: `pl-read-${passage.id}-${idx}`,
+    sectionLabel: `Đọc hiểu • Bài ${lessonId}`,
+    format: 'choice' as const,
+    prompt: `【${passage.titleVi}】 ${body}\n\nCâu hỏi: ${rq.promptJa}`,
+    options: rq.options,
+    acceptedAnswers: [rq.options[rq.correctIndex]],
+    canonicalDisplay: rq.options[rq.correctIndex],
+    explanationVi: rq.explanationVi
+  }));
+}
 
-  const vocabQs = scopedVocab.map((v, i) =>
+/**
+ * Generates a focused, full-coverage JLPT exam (no Listening) for a single lesson:
+ * 100% of that lesson's vocabulary, 100% of its Kanji, and all of its grammar/★/reading drills.
+ */
+export function buildLessonPlacementExam(lessonId: number, goalTargetLesson?: number): ExamPaper {
+  const lid = Math.max(1, Math.min(25, lessonId));
+  const lessonVocab = ALL_VOCAB.filter((v) => v.lessonId === lid);
+  const distractPool = ALL_VOCAB.filter((v) => v.lessonId <= Math.max(2, lid));
+  const kanjiChars = collectLessonUniqueKanji(lid);
+
+  const vocabQs = lessonVocab.map((v, i) =>
     hasKanjiChar(v.kanji) && i % 2 === 1
-      ? buildVocabReadingQuestion(v, `pl-vr-${v.id}`, i)
-      : buildVocabMeaningQuestion(v, scopedVocab, `pl-vm-${v.id}`, i)
+      ? buildVocabReadingQuestion(v, `pl${lid}-vr-${v.id}`, i)
+      : buildVocabMeaningQuestion(v, distractPool, `pl${lid}-vm-${v.id}`, i)
   );
   const kanjiQs = kanjiChars
-    .map((ch, i) => buildKanjiRecognitionQuestion(ch, kanjiChars, `pl-kj-${ch}`, i))
+    .map((ch, i) => buildKanjiRecognitionQuestion(ch, kanjiChars, `pl${lid}-kj-${ch}`, i))
     .filter((x): x is ExamQuestion => x !== null);
-  const grammarReadingQs = buildGrammarAndReadingPart(upToLesson);
+  const grammarQs = buildLessonGrammarAndTrapQuestions(lid);
+  const readingQs = buildLessonReadingQuestions(lid);
 
-  const questions = [...vocabQs, ...kanjiQs, ...grammarReadingQs];
+  const questions = [...vocabQs, ...kanjiQs, ...grammarQs, ...readingQs];
   return {
-    id: `exam-placement-to-l${target}`,
-    lessonId: 102,
+    id: `exam-placement-lesson-${lid}`,
+    lessonId: lid,
     category: 'placement-jlpt',
-    title: `Kiểm Tra Vượt Cấp JLPT để chọn học Bài ${target}`,
-    subtitle: `Phủ FULL 100% Từ vựng (${vocabQs.length} từ) + Chữ Hán (${kanjiQs.length} chữ) + Ngữ pháp & Đọc hiểu Bài 1→${upToLesson} (Không Nghe • Đạt ≥ 85%)`,
+    title: `Test Đầy Đủ Bài ${lid} (Mở khóa lộ trình${goalTargetLesson ? ` → Bài ${goalTargetLesson}` : ''})`,
+    subtitle: `Phủ 100% Từ vựng (${vocabQs.length} từ) + Chữ Hán (${kanjiQs.length} chữ) + Ngữ pháp & Đọc hiểu Bài ${lid} (Đạt ≥ 85%)`,
     maxScore: questions.length,
     passScore: Math.ceil(questions.length * 0.85),
-    timeLimitMinutes: Math.max(25, Math.min(105, Math.round(questions.length * 0.35))),
+    timeLimitMinutes: Math.max(20, Math.round(questions.length * 0.6)),
     proctored: true,
-    targetUnlockLesson: target,
+    placementSourceLesson: lid,
+    placementGoalLesson: goalTargetLesson,
     questions
   };
 }

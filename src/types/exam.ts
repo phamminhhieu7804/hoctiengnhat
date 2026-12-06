@@ -28,6 +28,8 @@ export interface ExamPaper {
   readonly timeLimitMinutes: number;
   readonly proctored?: boolean;
   readonly targetUnlockLesson?: number;
+  readonly placementSourceLesson?: number;
+  readonly placementGoalLesson?: number;
   readonly questions: readonly ExamQuestion[];
 }
 

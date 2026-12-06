@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ChoiceOrVietnameseTyping } from '../src/components/ChoiceOrVietnameseTyping';
 import { gradeExamQuestion } from '../src/core/exam/exam-grader';
 import { buildVocabMeaningQuestion } from '../src/core/exam/jlpt-n5-generator';
-import { buildFullPlacementExam } from '../src/core/exam/jlpt-placement-builder';
+import { buildLessonPlacementExam } from '../src/core/exam/jlpt-placement-builder';
 import { formatJaWithKana } from '../src/core/grader/format-term';
 import { ALL_VOCAB } from '../src/data/vocab';
 import { ExamRunnerScreen } from '../src/features/practice/ExamRunnerScreen';
@@ -25,11 +25,13 @@ describe('Kanji + Hiragana Non-Duplicate Formatting', () => {
     expect(qKanji.prompt).toContain('【学生】 (がくせい)');
   });
 
-  it('guarantees zero duplicate 【X】 (X) prompts in full placement exams', () => {
-    const placement = buildFullPlacementExam(10);
-    for (const q of placement.questions) {
-      const m = q.prompt.match(/【([^】]+)】\s*\(([^)]+)\)/);
-      if (m) expect(m[1].trim()).not.toBe(m[2].trim());
+  it('guarantees zero duplicate 【X】 (X) prompts in per-lesson placement exams', () => {
+    for (const lid of [1, 14]) {
+      const placement = buildLessonPlacementExam(lid, 16);
+      for (const q of placement.questions) {
+        const m = q.prompt.match(/【([^】]+)】\s*\(([^)]+)\)/);
+        if (m) expect(m[1].trim()).not.toBe(m[2].trim());
+      }
     }
   });
 });

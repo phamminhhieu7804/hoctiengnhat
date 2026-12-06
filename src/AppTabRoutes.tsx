@@ -1,4 +1,4 @@
-import { buildFullPlacementExam } from './core/exam/jlpt-placement-builder';
+import { buildLessonPlacementExam } from './core/exam/jlpt-placement-builder';
 import { AnalyticsStreakScreen } from './features/ai-analytics/AnalyticsStreakScreen';
 import { JlptExamHubScreen } from './features/exams/JlptExamHubScreen';
 import { HomeScreen } from './features/lessons/HomeScreen';
@@ -106,11 +106,14 @@ export function TabContentView({ p }: { p: MainRouteProps }) {
         completedUnitIds={p.syncedCompletedUnitIds}
         activeStartLesson={state.activeStartLesson ?? 1}
         unlockedUpToLesson={state.unlockedUpToLesson ?? 1}
+        passedLessonTestIds={state.passedLessonTestIds ?? []}
         onOpenIntro={() => p.onSetIntro(true)}
         onSelectLesson={p.onSetLesson}
         onOpenExam={p.onSetExam}
         onSelectStartLesson={p.store.setActiveStartLesson}
-        onStartPlacementForLesson={(lid) => p.onStartExamPaper(buildFullPlacementExam(lid))}
+        onStartPlacementForLesson={(src, goal) =>
+          p.onStartExamPaper(buildLessonPlacementExam(src, goal))
+        }
         onOpenKaiwa={() => {
           p.onSetPracticeRoute({ subTab: 'kaiwa' });
           p.onSetTab('practice');

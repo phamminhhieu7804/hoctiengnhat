@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { gradeExamPaper, type SubmittedAnswerInput } from '../../core/exam/exam-grader';
-import type { ExamAttempt, ExamPaper, MistakeRecord, QuestionResult } from '../../types/exam';
+import type { ExamAttempt, ExamPaper, MistakeRecord } from '../../types/exam';
 import {
   ProctorAlertModal,
   ProctorBriefingCard,
@@ -9,96 +9,15 @@ import {
 } from '../exams/ExamSecurityShield';
 import { useExamProctor } from '../exams/useExamProctor';
 import { ExamActiveBody } from './ExamActiveBody';
+import { ExamSubmittedView } from './ExamResultView';
 
 interface ExamRunnerScreenProps {
   readonly paper: ExamPaper;
   readonly romajiEnabled: boolean;
+  readonly nextPlacementLessonId?: number | null;
+  readonly onStartNextPlacement?: () => void;
   readonly onBack: () => void;
   readonly onSubmitAttempt: (attempt: ExamAttempt, mistakes: readonly MistakeRecord[]) => void;
-}
-
-function ResultRow({
-  index,
-  prompt,
-  res
-}: {
-  index: number;
-  prompt?: string;
-  res: QuestionResult;
-}) {
-  return (
-    <div className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 text-xs space-y-1">
-      <div className="flex items-center justify-between font-bold">
-        <span>
-          Câu {index + 1}: {prompt}
-        </span>
-        {res.isCorrect ? (
-          <span className="inline-flex items-center gap-1 text-[var(--ux-mint)]">
-            <CheckCircle2 className="h-4 w-4" /> Đúng
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1 text-[var(--ux-danger)]">
-            <XCircle className="h-4 w-4" /> Sai
-          </span>
-        )}
-      </div>
-      {!res.isCorrect && (
-        <p>
-          Bạn chọn:{' '}
-          <span className="text-[var(--ux-danger)]">{res.userAnswer || '(Bỏ trống)'}</span> → Chuẩn:{' '}
-          <strong className="text-[var(--ux-mint)]">{res.canonicalDisplay}</strong>
-        </p>
-      )}
-      <p className="text-[var(--ux-ink-2)]">Giải thích: {res.explanationVi}</p>
-    </div>
-  );
-}
-
-function ResultBanner(p: {
-  paper: ExamPaper;
-  attempt: ExamAttempt;
-  onRetry: () => void;
-  onBack: () => void;
-}) {
-  const cls = p.attempt.passed
-    ? 'border-[var(--ux-mint)] bg-[var(--ux-mint)]/10'
-    : 'border-[var(--ux-warn)] bg-[var(--ux-warn)]/10';
-  return (
-    <div
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-5 ${cls}`}
-    >
-      <div>
-        <p className="text-xs font-bold uppercase">{p.paper.title}</p>
-        <h2 className="text-2xl font-extrabold">
-          {p.attempt.score}/{p.attempt.maxScore}{' '}
-          {p.attempt.passed
-            ? `• Đạt (≥${Math.round((p.paper.passScore / p.paper.maxScore) * 100)}%)`
-            : '• Chưa đạt'}
-        </h2>
-        {p.attempt.passed && p.paper.targetUnlockLesson && (
-          <p className="mt-1 text-xs font-bold text-[var(--ux-mint)]">
-            Đã mở khóa Bài {p.paper.targetUnlockLesson} và đồng bộ sang Hôm nay + Lịch tuần!
-          </p>
-        )}
-      </div>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={p.onRetry}
-          className="inline-flex items-center gap-1 rounded-xl bg-[var(--ux-surface)] px-3.5 py-2 text-xs font-bold"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> Làm lại
-        </button>
-        <button
-          type="button"
-          onClick={p.onBack}
-          className="rounded-xl bg-[var(--ux-accent)] px-3.5 py-2 text-xs font-bold text-[var(--ux-accent-ink)]"
-        >
-          Xong
-        </button>
-      </div>
-    </div>
-  );
 }
 
 function ExamRunnerHeader({
@@ -128,28 +47,14 @@ function ExamRunnerHeader({
   );
 }
 
-function ExamSubmittedView(p: {
-  paper: ExamPaper;
-  submitted: ExamAttempt;
-  onRetry: () => void;
-  onBack: () => void;
-}) {
-  return (
-    <div className="space-y-4">
-      <ResultBanner paper={p.paper} attempt={p.submitted} onRetry={p.onRetry} onBack={p.onBack} />
-      {p.submitted.results.slice(0, 60).map((r, i) => (
-        <ResultRow key={r.questionId} index={i} prompt={p.paper.questions[i]?.prompt} res={r} />
-      ))}
-    </div>
-  );
-}
-
 function ExamBodyArea(p: {
   paper: ExamPaper;
   submitted: ExamAttempt | null;
   proctor: ReturnType<typeof useExamProctor>;
   answers: Record<string, SubmittedAnswerInput>;
   romajiEnabled: boolean;
+  nextPlacementLessonId?: number | null;
+  onStartNextPlacement?: () => void;
   onAnswer: (id: string, next: SubmittedAnswerInput) => void;
   onRetry: () => void;
   onSubmit: () => void;
@@ -160,6 +65,8 @@ function ExamBodyArea(p: {
       <ExamSubmittedView
         paper={p.paper}
         submitted={p.submitted}
+        nextPlacementLessonId={p.nextPlacementLessonId}
+        onStartNextPlacement={p.onStartNextPlacement}
         onRetry={p.onRetry}
         onBack={p.onBack}
       />
@@ -185,6 +92,8 @@ function ExamRunnerMainView(p: {
   proctor: ReturnType<typeof useExamProctor>;
   answers: Record<string, SubmittedAnswerInput>;
   romajiEnabled: boolean;
+  nextPlacementLessonId?: number | null;
+  onStartNextPlacement?: () => void;
   onAnswer: (id: string, next: SubmittedAnswerInput) => void;
   onRetry: () => void;
   onSubmit: () => void;
@@ -211,12 +120,8 @@ function ExamRunnerMainView(p: {
   );
 }
 
-export function ExamRunnerScreen({
-  paper,
-  romajiEnabled,
-  onBack,
-  onSubmitAttempt
-}: ExamRunnerScreenProps) {
+export function ExamRunnerScreen(props: ExamRunnerScreenProps) {
+  const { paper, romajiEnabled, nextPlacementLessonId, onStartNextPlacement, onBack } = props;
   const [answers, setAnswers] = useState<Record<string, SubmittedAnswerInput>>({});
   const [startedAt] = useState(() => Date.now());
   const [submitted, setSubmitted] = useState<ExamAttempt | null>(null);
@@ -228,7 +133,7 @@ export function ExamRunnerScreen({
   const submit = () => {
     const secs = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
     const { attempt, mistakes } = gradeExamPaper(paper, answers, secs);
-    onSubmitAttempt(attempt, mistakes);
+    props.onSubmitAttempt(attempt, mistakes);
     setSubmitted(attempt);
   };
   if (paper.proctored && !proctor.started && !submitted) {
@@ -242,10 +147,6 @@ export function ExamRunnerScreen({
       />
     );
   }
-  const reset = () => {
-    setAnswers({});
-    setSubmitted(null);
-  };
   return (
     <ExamRunnerMainView
       paper={paper}
@@ -253,8 +154,13 @@ export function ExamRunnerScreen({
       proctor={proctor}
       answers={answers}
       romajiEnabled={romajiEnabled}
+      nextPlacementLessonId={nextPlacementLessonId}
+      onStartNextPlacement={onStartNextPlacement}
       onAnswer={(id, next) => setAnswers((prev) => ({ ...prev, [id]: next }))}
-      onRetry={reset}
+      onRetry={() => {
+        setAnswers({});
+        setSubmitted(null);
+      }}
       onSubmit={submit}
       onBack={onBack}
     />

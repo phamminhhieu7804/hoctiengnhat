@@ -1,3 +1,4 @@
+import { computeContiguousUnlockedLesson } from '../core/exam/jlpt-placement-builder';
 import { mergeSyncedCompletedUnits } from '../core/planner/progress-sync';
 import { updateKanjiSrs, updateVocabSrs } from '../core/srs/srs-scheduler';
 import type { AppSettings, LessonProgress, StudyDatabaseState } from '../types/progress';
@@ -170,14 +171,41 @@ export function withLessonTestPassed(
   lessonId: number
 ): StudyDatabaseState {
   const cur = prev.lessonProgress[lessonId] ?? createEmptyLessonProgress(lessonId);
+  const nextPassed = addUnique(prev.passedLessonTestIds ?? [], lessonId);
+  const nextProgress = {
+    ...prev.lessonProgress,
+    [lessonId]: { ...cur, passedFullLesson: true }
+  };
+  const contiguous = computeContiguousUnlockedLesson(nextPassed, nextProgress);
   return withSyncedUnits({
     ...prev,
-    passedLessonTestIds: addUnique(prev.passedLessonTestIds ?? [], lessonId),
-    unlockedUpToLesson: Math.max(prev.unlockedUpToLesson ?? 1, Math.min(25, lessonId + 1)),
-    lessonProgress: {
-      ...prev.lessonProgress,
-      [lessonId]: { ...cur, passedFullLesson: true }
-    }
+    passedLessonTestIds: nextPassed,
+    unlockedUpToLesson: Math.max(prev.unlockedUpToLesson ?? 1, contiguous),
+    lessonProgress: nextProgress
+  });
+}
+
+export function withPlacementLessonPassed(
+  prev: StudyDatabaseState,
+  sourceLessonId: number,
+  goalTargetLesson?: number
+): StudyDatabaseState {
+  const lid = Math.max(1, Math.min(25, sourceLessonId));
+  const cur = prev.lessonProgress[lid] ?? createEmptyLessonProgress(lid);
+  const nextPassed = addUnique(prev.passedLessonTestIds ?? [], lid);
+  const nextProgress = {
+    ...prev.lessonProgress,
+    [lid]: { ...cur, passedFullLesson: true, passedKanji: true }
+  };
+  const contiguous = computeContiguousUnlockedLesson(nextPassed, nextProgress);
+  const nextUnlocked = Math.max(prev.unlockedUpToLesson ?? 1, contiguous);
+  const goalReached = Boolean(goalTargetLesson && nextUnlocked >= goalTargetLesson);
+  return withSyncedUnits({
+    ...prev,
+    passedLessonTestIds: nextPassed,
+    lessonProgress: nextProgress,
+    unlockedUpToLesson: nextUnlocked,
+    activeStartLesson: goalReached ? goalTargetLesson : prev.activeStartLesson
   });
 }
 

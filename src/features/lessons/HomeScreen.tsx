@@ -11,11 +11,12 @@ interface HomeScreenProps {
   readonly completedUnitIds: readonly string[];
   readonly activeStartLesson?: number;
   readonly unlockedUpToLesson?: number;
+  readonly passedLessonTestIds?: readonly number[];
   readonly onOpenIntro: () => void;
   readonly onSelectLesson: (lessonId: number) => void;
   readonly onOpenExam: (examId: string) => void;
   readonly onSelectStartLesson?: (lessonId: number) => void;
-  readonly onStartPlacementForLesson?: (lessonId: number) => void;
+  readonly onStartPlacementForLesson?: (sourceLessonId: number, goalTargetLesson: number) => void;
   readonly onOpenKaiwa?: () => void;
 }
 
@@ -205,6 +206,8 @@ export function HomeScreen(props: HomeScreenProps) {
         <TargetLessonSelectorCard
           activeStartLesson={props.activeStartLesson ?? 1}
           unlockedUpToLesson={props.unlockedUpToLesson ?? 1}
+          passedLessonTestIds={props.passedLessonTestIds ?? []}
+          lessonProgress={lessonProgress}
           onSelectStartLesson={props.onSelectStartLesson}
           onStartPlacementForLesson={props.onStartPlacementForLesson}
         />

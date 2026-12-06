@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Award, FileCheck2, ShieldAlert, Sparkles } from 'lucide-react';
+import { PlacementChecklistPanel } from '../../components/PlacementChecklistPanel';
 import { buildJlptMockPapers } from '../../core/exam/jlpt-n5-generator';
-import { buildFullPlacementExam } from '../../core/exam/jlpt-placement-builder';
+import { buildLessonPlacementExam } from '../../core/exam/jlpt-placement-builder';
 import { JLPT_2024_07_REFERENCE_EXAM } from '../../data/exams/jlpt-2024-reference';
 import type { ExamPaper } from '../../types/exam';
-import type { StudyDatabaseState } from '../../types/progress';
+import type { LessonProgress, StudyDatabaseState } from '../../types/progress';
 
 interface JlptExamHubProps {
   readonly db: StudyDatabaseState;
@@ -43,44 +44,44 @@ function ReferenceExamHero({ bestScore, onStart }: { bestScore?: number; onStart
 
 function PlacementJumpPanel({
   unlockedUpTo,
-  onLaunchPlacement
+  passedLessonTestIds,
+  lessonProgress,
+  onLaunchLessonTest
 }: {
   unlockedUpTo: number;
-  onLaunchPlacement: (targetLesson: number) => void;
+  passedLessonTestIds: readonly number[];
+  lessonProgress: Readonly<Record<number, LessonProgress>>;
+  onLaunchLessonTest: (sourceLessonId: number, goalTargetLesson: number) => void;
 }) {
   const [target, setTarget] = useState(Math.min(25, Math.max(2, unlockedUpTo + 1)));
   return (
     <section className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-2.5">
       <h3 className="flex items-center gap-1.5 text-sm font-extrabold">
-        <Sparkles className="h-4 w-4 text-[var(--ux-accent)]" /> Kiểm Tra Vượt Cấp để chọn bài muốn
-        học
+        <Sparkles className="h-4 w-4 text-[var(--ux-accent)]" /> Kiểm Tra Vượt Cấp Từng Bài để mở
+        khóa nhanh
       </h3>
       <p className="text-xs text-[var(--ux-ink-2)]">
-        Thi FULL 100% Từ vựng + Chữ Hán + Ngữ pháp/Đọc hiểu dạng JLPT (Không Nghe) từ Bài 1 đến Bài{' '}
-        {target - 1}. Đạt ≥ 85% để mở khóa học thẳng từ Bài {target} và cập nhật Hôm nay + Lịch
-        tuần.
+        Chọn bài muốn học — hệ thống chia nhỏ thành từng bài test (Bài 1 → Bài {target - 1}), mỗi
+        bài phủ 100% Từ vựng + Chữ Hán + Ngữ pháp & Đọc hiểu bài đó (đạt ≥ 85%).
       </p>
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label="Chọn bài muốn nhảy tới"
-          value={target}
-          onChange={(e) => setTarget(Number(e.target.value))}
-          className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-2 text-xs font-bold"
-        >
-          {Array.from({ length: 24 }, (_, idx) => idx + 2).map((lid) => (
-            <option key={lid} value={lid}>
-              Muốn học từ Bài {lid} (Test Bài 1 → Bài {lid - 1})
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => onLaunchPlacement(target)}
-          className="rounded-xl bg-[var(--ux-accent)] px-4 py-2 text-xs font-extrabold text-[var(--ux-accent-ink)]"
-        >
-          Bắt đầu Test Mở Khóa Bài {target}
-        </button>
-      </div>
+      <select
+        aria-label="Chọn bài muốn nhảy tới"
+        value={target}
+        onChange={(e) => setTarget(Number(e.target.value))}
+        className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-2 text-xs font-bold"
+      >
+        {Array.from({ length: 24 }, (_, idx) => idx + 2).map((lid) => (
+          <option key={lid} value={lid}>
+            Muốn học từ Bài {lid} (Test Bài 1 → Bài {lid - 1})
+          </option>
+        ))}
+      </select>
+      <PlacementChecklistPanel
+        targetLesson={target}
+        passedLessonTestIds={passedLessonTestIds}
+        lessonProgress={lessonProgress}
+        onLaunchLessonTest={onLaunchLessonTest}
+      />
     </section>
   );
 }
@@ -221,7 +222,9 @@ export function JlptExamHubScreen({ db, onStartPaper }: JlptExamHubProps) {
       />
       <PlacementJumpPanel
         unlockedUpTo={db.unlockedUpToLesson ?? 1}
-        onLaunchPlacement={(target) => onStartPaper(buildFullPlacementExam(target))}
+        passedLessonTestIds={db.passedLessonTestIds ?? []}
+        lessonProgress={db.lessonProgress}
+        onLaunchLessonTest={(src, goal) => onStartPaper(buildLessonPlacementExam(src, goal))}
       />
     </div>
   );

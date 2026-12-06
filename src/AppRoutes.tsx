@@ -1,3 +1,7 @@
+import {
+  buildLessonPlacementExam,
+  getPlacementChecklist
+} from './core/exam/jlpt-placement-builder';
 import type { VocabChunk } from './core/session/chunk-builder';
 import type { CreateSessionOptions } from './core/session/session-machine';
 import { EXAM_MAP } from './data/exams';
@@ -161,17 +165,34 @@ function ExamOverlayRoute({
   exam: ExamPaper;
   dayTarget: number;
 }) {
+  const { state } = p.store;
+  const nextId =
+    exam.placementGoalLesson !== undefined
+      ? getPlacementChecklist(
+          state.passedLessonTestIds ?? [],
+          state.lessonProgress,
+          exam.placementGoalLesson
+        ).nextLessonId
+      : null;
+  const goNext = () => {
+    if (nextId) p.onStartExamPaper(buildLessonPlacementExam(nextId, exam.placementGoalLesson));
+  };
   return (
     <ExamRunnerScreen
+      key={exam.id}
       paper={exam}
-      romajiEnabled={p.store.state.settings.romajiImeEnabled}
+      romajiEnabled={state.settings.romajiImeEnabled}
+      nextPlacementLessonId={nextId}
+      onStartNextPlacement={goNext}
       onBack={() => {
         p.onSetExam(null);
         p.onStartExamPaper(null);
       }}
       onSubmitAttempt={(a, m) => {
         p.store.recordExamAttempt(a, m);
-        if (a.passed && exam.targetUnlockLesson) {
+        if (a.passed && exam.placementSourceLesson) {
+          p.store.passPlacementLesson(exam.placementSourceLesson, exam.placementGoalLesson);
+        } else if (a.passed && exam.targetUnlockLesson) {
           p.store.unlockLessonViaPlacement(exam.targetUnlockLesson);
         }
         p.store.logStudyMinutes(

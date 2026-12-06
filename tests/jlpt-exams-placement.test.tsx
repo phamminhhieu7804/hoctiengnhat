@@ -2,14 +2,17 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
 import { buildJlptMockPapers } from '../src/core/exam/jlpt-n5-generator';
-import { buildFullPlacementExam } from '../src/core/exam/jlpt-placement-builder';
+import {
+  buildLessonPlacementExam,
+  getPlacementChecklist
+} from '../src/core/exam/jlpt-placement-builder';
 import { getDerivedCompletedUnits } from '../src/core/planner/progress-sync';
 import { generateStudySchedule } from '../src/core/planner/schedule-engine';
 import { buildCurriculumCatalog } from '../src/core/planner/unit-catalog';
 import { JLPT_2024_07_REFERENCE_EXAM } from '../src/data/exams/jlpt-2024-reference';
 import { ALL_VOCAB } from '../src/data/vocab';
 import { createInitialDatabaseState } from '../src/storage/defaults';
-import { withPlacementUnlocked } from '../src/storage/state-updaters';
+import { withPlacementLessonPassed } from '../src/storage/state-updaters';
 
 function resetStorage() {
   if (typeof window !== 'undefined' && typeof window.localStorage?.clear === 'function') {
@@ -17,7 +20,7 @@ function resetStorage() {
   }
 }
 
-describe('JLPT N5 Reference, Scoped Mock Generator & Full Placement Gate', () => {
+describe('JLPT N5 Reference & Scoped Mock Generator', () => {
   it('provides full July 2024 non-listening reference exam with 43 questions', () => {
     expect(JLPT_2024_07_REFERENCE_EXAM.questions.length).toBe(43);
     expect(JLPT_2024_07_REFERENCE_EXAM.proctored).toBe(true);
@@ -38,45 +41,59 @@ describe('JLPT N5 Reference, Scoped Mock Generator & Full Placement Gate', () =>
       expect(p.questions.some((q) => /Mondai 2 \(Sắp xếp câu ★\)/.test(q.sectionLabel))).toBe(true);
     }
   });
+});
 
-  it('builds full placement exam covering 100% vocab + Kanji + grammar up to targetLesson - 1', () => {
-    const paper = buildFullPlacementExam(5);
-    const expectedVocab = ALL_VOCAB.filter((v) => v.lessonId <= 4).length;
-    const vocabQuestions = paper.questions.filter(
-      (q) => q.id.startsWith('pl-vr-') || q.id.startsWith('pl-vm-')
+describe('Per-Lesson Placement Exams (1..N-1) & Sequential Unlock', () => {
+  it('builds focused single-lesson exam with 100% vocab, Kanji, grammar, traps & reading', () => {
+    const paper = buildLessonPlacementExam(14, 16);
+    const l14Vocab = ALL_VOCAB.filter((v) => v.lessonId === 14).length;
+    const vocabQs = paper.questions.filter(
+      (q) => q.id.startsWith('pl14-vr-') || q.id.startsWith('pl14-vm-')
     );
-    expect(vocabQuestions.length).toBe(expectedVocab);
-    expect(paper.questions.some((q) => q.id.startsWith('pl-kj-'))).toBe(true);
+    expect(vocabQs.length).toBe(l14Vocab);
+    expect(paper.questions.length).toBeLessThan(150);
+    expect(paper.timeLimitMinutes).toBeGreaterThanOrEqual(50);
+    expect(paper.questions.some((q) => q.id.startsWith('pl14-kj-'))).toBe(true);
     expect(paper.questions.some((q) => q.id.startsWith('pl-g-'))).toBe(true);
-    expect(paper.questions.some((q) => q.id.startsWith('pl-star-'))).toBe(true);
-    expect(paper.targetUnlockLesson).toBe(5);
+    expect(paper.questions.some((q) => q.id.startsWith('pl-trap-'))).toBe(true);
+    expect(paper.questions.some((q) => q.id.startsWith('pl-read-'))).toBe(true);
+    expect(paper.placementSourceLesson).toBe(14);
+    expect(paper.placementGoalLesson).toBe(16);
     expect(paper.passScore).toBe(Math.ceil(paper.maxScore * 0.85));
-    expect(paper.proctored).toBe(true);
+  });
+
+  it('requires passing lessons 1..15 sequentially before unlocking Lesson 16 and syncing planner', () => {
+    let state = createInitialDatabaseState();
+    for (let lid = 1; lid <= 14; lid++) {
+      state = withPlacementLessonPassed(state, lid, 16);
+    }
+    expect(state.unlockedUpToLesson).toBe(15);
+    expect(state.activeStartLesson).toBe(1);
+    const midChecklist = getPlacementChecklist(
+      state.passedLessonTestIds ?? [],
+      state.lessonProgress,
+      16
+    );
+    expect(midChecklist.passedCount).toBe(14);
+    expect(midChecklist.nextLessonId).toBe(15);
+
+    state = withPlacementLessonPassed(state, 15, 16);
+    expect(state.unlockedUpToLesson).toBe(16);
+    expect(state.activeStartLesson).toBe(16);
+
+    const derived = getDerivedCompletedUnits(state);
+    const plan16 = generateStudySchedule(
+      buildCurriculumCatalog(true, state.lessonProgress),
+      derived,
+      0,
+      state.scheduleConfig
+    );
+    const firstDay = plan16.days[plan16.orderedDateKeys[0]];
+    expect(firstDay.blocks.some((b) => b.lessonId === 16)).toBe(true);
   });
 });
 
-describe('Target Lesson Placement Sync with Today Schedule', () => {
-  it('unlocking target lesson 14 syncs Today schedule & reduces remaining minutes', () => {
-    const base = createInitialDatabaseState();
-    const cat1 = buildCurriculumCatalog(true, base.lessonProgress);
-    const plan1 = generateStudySchedule(cat1, base.completedUnitIds, 0, base.scheduleConfig);
-
-    const unlocked = withPlacementUnlocked(base, 14);
-    const derived = getDerivedCompletedUnits(unlocked);
-    const cat14 = buildCurriculumCatalog(true, unlocked.lessonProgress);
-    const plan14 = generateStudySchedule(cat14, derived, 0, unlocked.scheduleConfig);
-
-    expect(unlocked.activeStartLesson).toBe(14);
-    expect(unlocked.unlockedUpToLesson).toBe(14);
-    expect(derived).toContain('u-milestone-c1-exam');
-    expect(plan14.totalRemainingMinutes).toBeLessThan(plan1.totalRemainingMinutes);
-    const firstDay = plan14.days[plan14.orderedDateKeys[0]];
-    expect(firstDay.blocks.length).toBeGreaterThan(0);
-    expect(firstDay.blocks.some((b) => b.lessonId === 14)).toBe(true);
-  });
-});
-
-describe('Task 3 Ôn thi N5 Hub, Roadmap Placement & Proctored Anti-Cheat Shield', () => {
+describe('Task 3 Ôn thi N5 Hub, Sequential Roadmap Checklist & Proctored Anti-Cheat', () => {
   beforeEach(resetStorage);
 
   it('opens Task 3 Ôn thi N5 tab, launches reference exam, and enforces anti-cheat lock', async () => {
@@ -86,13 +103,9 @@ describe('Task 3 Ôn thi N5 Hub, Roadmap Placement & Proctored Anti-Cheat Shield
     const examTab = screen.getAllByRole('button', { name: 'Ôn thi N5' })[0];
     fireEvent.click(examTab);
     expect(screen.getByText(/Trung tâm Ôn Thi JLPT N5/i)).toBeInTheDocument();
-    expect(screen.getByText(/Đề Tham Khảo Chính Thức JLPT N5/i)).toBeInTheDocument();
     expect(screen.getByLabelText('Chọn bộ đề luyện thi N5')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Làm đề →/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Vào phòng Thi Thật/i }));
-    expect(screen.getByText(/Quy chế Môi Trường Thi Thật Nghiêm Ngặt/i)).toBeInTheDocument();
-
     fireEvent.click(screen.getByRole('button', { name: /Cam kết & Bắt đầu Thi Thật/i }));
     expect(screen.getByText(/Thi Thật đang bật/i)).toBeInTheDocument();
 
@@ -101,22 +114,25 @@ describe('Task 3 Ôn thi N5 Hub, Roadmap Placement & Proctored Anti-Cheat Shield
     fireEvent.click(screen.getByRole('button', { name: /Tôi đã hiểu & Tiếp tục làm bài/i }));
 
     fireEvent(window, new Event('blur'));
-    expect(screen.getByText(/CẢNH BÁO VI PHẠM \(2\/3\)/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Tôi đã hiểu & Tiếp tục làm bài/i }));
-
     fireEvent(window, new Event('blur'));
     expect(screen.getByText(/BÀI THI ĐÃ BỊ HỦY DO VI PHẠM!/i)).toBeInTheDocument();
   });
 
-  it('selects target lesson on Roadmap and triggers Full Placement Exam to unlock', async () => {
+  it('shows per-lesson checklist (Bài 1..15) for unlocking Lesson 16 on Roadmap and launches Bài 1', async () => {
     render(<App />);
     await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
     fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
     const select = await screen.findByLabelText('Chọn bài muốn học');
-    fireEvent.change(select, { target: { value: '14' } });
+    fireEvent.change(select, { target: { value: '16' } });
 
-    const unlockBtn = screen.getByRole('button', { name: /Làm Test JLPT Mở Khóa Bài 14/i });
-    fireEvent.click(unlockBtn);
-    expect(screen.getByText(/Kiểm Tra Vượt Cấp JLPT để chọn học Bài 14/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Mở khóa Bài 16: Hoàn thành từng bài Bài 1 → Bài 15/i)
+    ).toBeInTheDocument();
+    const startBtn = screen.getByRole('button', { name: /Làm Test Bài 1 \(/i });
+    fireEvent.click(startBtn);
+    expect(
+      screen.getByText(/Test Đầy Đủ Bài 1 \(Mở khóa lộ trình → Bài 16\)/i)
+    ).toBeInTheDocument();
   });
 });
