@@ -113,19 +113,27 @@ describe('App E2E Flow: 2-Step Verb Rule Drill', () => {
   });
 });
 
-describe('App E2E Flow: Standalone Kaiwa & AI Hub', () => {
+describe('App E2E Flow: Standalone Kaiwa & Culture Hub', () => {
   beforeEach(resetStorage);
 
-  it('opens standalone Kaiwa & AI hub separately outside the lesson pass flow', async () => {
+  it('opens standalone Kaiwa hub without AI chat or JSON backup panels', async () => {
     render(<App />);
     await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
     fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
     await waitFor(() =>
-      expect(screen.getByText('Hội thoại Kaiwa & Gia sư AI')).toBeInTheDocument()
+      expect(screen.getByText('Hội thoại Kaiwa & Văn hóa Nhật')).toBeInTheDocument()
     );
-    fireEvent.click(screen.getByText('Hội thoại Kaiwa & Gia sư AI'));
+    fireEvent.click(screen.getByText('Hội thoại Kaiwa & Văn hóa Nhật'));
     await waitFor(() =>
       expect(screen.getByText(/Mục riêng • Kaiwa & Giao tiếp N5/i)).toBeInTheDocument()
     );
+    expect(
+      screen.queryByPlaceholderText(/Hỏi ngữ pháp hoặc luyện phản xạ/i)
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Tiến độ' })[0]);
+    expect(screen.getByText(/Tự động lưu trên máy/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Xuất JSON/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Nhập JSON/i)).not.toBeInTheDocument();
   });
 });

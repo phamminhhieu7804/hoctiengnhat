@@ -28,7 +28,6 @@ interface PracticeHubScreenProps {
   readonly onLessonKanjiPassed: (lessonId: number) => void;
   readonly onPassedSentence: (lessonId: number, sentenceId: string) => void;
   readonly onOpenExam: (examId: string) => void;
-  readonly onUpdateAiConfig: (patch: Partial<StudyDatabaseState['aiConfig']>) => void;
 }
 
 const PRACTICE_TABS = [
@@ -172,13 +171,7 @@ export function PracticeHubScreen(props: PracticeHubScreenProps) {
           onPassedSentence={props.onPassedSentence}
         />
       )}
-      {tab === 'kaiwa' && (
-        <KaiwaHubScreen
-          state={props.state}
-          initialLesson={props.initialLesson}
-          onUpdateAiConfig={props.onUpdateAiConfig}
-        />
-      )}
+      {tab === 'kaiwa' && <KaiwaHubScreen initialLesson={props.initialLesson} />}
       {tab === 'exams' && (
         <ExamBankList attempts={props.state.examAttempts} onOpenExam={props.onOpenExam} />
       )}

@@ -4,8 +4,6 @@ import { AudioButton } from '../../components/AudioButton';
 import { getLessonGuide } from '../../data/guides';
 import { LESSONS } from '../../data/lessons';
 import type { LessonGuideData } from '../../types/curriculum';
-import type { StudyDatabaseState } from '../../types/progress';
-import { AiCompanionPanel } from '../ai-analytics/AiCompanionPanel';
 
 function KaiwaDialogueBox({ guide }: { guide: LessonGuideData }) {
   return (
@@ -49,15 +47,13 @@ function KaiwaCultureSection({ guide }: { guide: LessonGuideData }) {
 }
 
 interface KaiwaHubScreenProps {
-  readonly state: StudyDatabaseState;
   readonly initialLesson?: number;
-  readonly onUpdateAiConfig: (patch: Partial<StudyDatabaseState['aiConfig']>) => void;
 }
 
 /**
- * Standalone Kaiwa, Cultural Notes, and AI Tutor hub separated from the lesson pass workflow.
+ * Standalone Kaiwa and Cultural Notes hub separated from the lesson pass workflow.
  */
-export function KaiwaHubScreen({ state, initialLesson, onUpdateAiConfig }: KaiwaHubScreenProps) {
+export function KaiwaHubScreen({ initialLesson }: KaiwaHubScreenProps) {
   const [lessonId, setLessonId] = useState<number>(initialLesson ?? 1);
   const guide = getLessonGuide(lessonId);
 
@@ -70,7 +66,7 @@ export function KaiwaHubScreen({ state, initialLesson, onUpdateAiConfig }: Kaiwa
               <MessageSquare className="h-3 w-3" /> Mục riêng • Kaiwa & Giao tiếp N5
             </span>
             <h2 className="mt-1 text-base font-extrabold">
-              Hội thoại thực tế, Văn hóa Nhật & Gia sư AI (Bài 1–25)
+              Hội thoại thực tế & Văn hóa Nhật (Bài 1–25)
             </h2>
           </div>
           <select
@@ -89,12 +85,6 @@ export function KaiwaHubScreen({ state, initialLesson, onUpdateAiConfig }: Kaiwa
         {guide && <KaiwaDialogueBox guide={guide} />}
       </section>
       {guide && <KaiwaCultureSection guide={guide} />}
-      <AiCompanionPanel
-        config={state.aiConfig}
-        defaultLessonId={lessonId}
-        mistakes={state.mistakeLogs}
-        onUpdateConfig={onUpdateAiConfig}
-      />
     </div>
   );
 }

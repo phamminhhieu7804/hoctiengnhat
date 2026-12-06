@@ -1,20 +1,15 @@
-import { Flame, Shield, Trophy } from 'lucide-react';
-import type { AiConfig } from '../../types/ai';
+import { Flame, HardDrive, Shield, Trophy } from 'lucide-react';
 import type { StudyDatabaseState } from '../../types/progress';
 import type { DayStreakStatus, StreakSummary } from '../../types/streak';
-import { BackupPanel } from '../settings/BackupPanel';
 import { PwaInstallCard } from '../settings/PwaInstallCard';
-import { AiCompanionPanel } from './AiCompanionPanel';
 
 interface AnalyticsStreakScreenProps {
   readonly db: StudyDatabaseState;
   readonly streak: StreakSummary;
   readonly totalEstimatedMinutes: number;
   readonly totalRemainingMinutes: number;
-  readonly onUpdateAiConfig: (patch: Partial<AiConfig>) => void;
   readonly onToggleShowFurigana: () => void;
   readonly onToggleRomaji: () => void;
-  readonly onImportBackup: (next: StudyDatabaseState) => void;
 }
 
 const HEAT_CELL_CLASS: Readonly<Record<DayStreakStatus, string>> = {
@@ -111,11 +106,6 @@ export function AnalyticsStreakScreen(props: AnalyticsStreakScreenProps) {
         totalRemainingMinutes={props.totalRemainingMinutes}
       />
       <HeatmapPanel streak={props.streak} />
-      <AiCompanionPanel
-        config={props.db.aiConfig}
-        mistakes={props.db.mistakeLogs}
-        onUpdateConfig={props.onUpdateAiConfig}
-      />
       <div className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-3">
         <h3 className="text-sm font-extrabold">Tùy chọn hiển thị & Nhập liệu</h3>
         <div className="flex flex-wrap gap-4 text-xs font-semibold">
@@ -140,7 +130,15 @@ export function AnalyticsStreakScreen(props: AnalyticsStreakScreenProps) {
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        <BackupPanel db={props.db} onImport={props.onImportBackup} />
+        <section className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-1.5">
+          <h3 className="flex items-center gap-1.5 text-sm font-extrabold">
+            <HardDrive className="h-4 w-4 text-[var(--ux-mint)]" /> Tự động lưu trên máy
+          </h3>
+          <p className="text-xs text-[var(--ux-ink-2)]">
+            Mọi tiến độ học, bài đã mở khóa, lịch tuần và điểm thi được tự động lưu trực tiếp vào bộ
+            nhớ localStorage trên trình duyệt của bạn.
+          </p>
+        </section>
         <PwaInstallCard />
       </div>
     </div>

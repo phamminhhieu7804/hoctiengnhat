@@ -34,7 +34,6 @@ function PracticeRouteView({ p }: { p: MainRouteProps }) {
       onLessonKanjiPassed={p.store.markLessonKanjiPassed}
       onPassedSentence={p.store.markSentencePassed}
       onOpenExam={p.onSetExam}
-      onUpdateAiConfig={p.store.updateAiConfig}
     />
   );
 }
@@ -65,10 +64,8 @@ function SecondaryTabView({ p }: { p: MainRouteProps }) {
       streak={p.streak}
       totalEstimatedMinutes={p.plan.totalEstimatedMinutes}
       totalRemainingMinutes={p.plan.totalRemainingMinutes}
-      onUpdateAiConfig={p.store.updateAiConfig}
       onToggleShowFurigana={() => toggleSetting('defaultShowFurigana')}
       onToggleRomaji={() => toggleSetting('romajiImeEnabled')}
-      onImportBackup={p.store.replaceDatabase}
     />
   );
 }

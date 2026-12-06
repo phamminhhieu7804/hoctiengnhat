@@ -121,9 +121,9 @@ function QuickKaiwaCard({ onOpenKaiwa }: { onOpenKaiwa: () => void }) {
         <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-[var(--ux-accent)]">
           <MessageSquare className="h-3.5 w-3.5" /> Mục riêng • Tách khỏi Pass Bài
         </span>
-        <h3 className="mt-0.5 text-sm font-extrabold">Hội thoại Kaiwa & Gia sư AI</h3>
+        <h3 className="mt-0.5 text-sm font-extrabold">Hội thoại Kaiwa & Văn hóa Nhật</h3>
         <p className="text-xs text-[var(--ux-ink-2)]">
-          Nghe hội thoại 25 bài, văn hóa Nhật & chat thực hành AI.
+          Nghe hội thoại thực tế 25 bài & ghi chú văn hóa Nhật.
         </p>
       </div>
       <span className="shrink-0 rounded-xl bg-[var(--ux-accent)] px-3 py-1.5 text-xs font-bold text-[var(--ux-accent-ink)]">

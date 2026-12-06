@@ -4,14 +4,12 @@ import { KANJI_DICTIONARY } from '../../data/kanji';
 import { ALL_SENTENCES } from '../../data/sentences';
 import { ALL_VOCAB } from '../../data/vocab';
 import type { AppSettings, StudyDatabaseState } from '../../types/progress';
-import { BackupPanel } from './BackupPanel';
 import { MistakeNotebook } from './MistakeNotebook';
 import { PwaInstallCard } from './PwaInstallCard';
 
 interface StatsSettingsScreenProps {
   readonly db: StudyDatabaseState;
   readonly onUpdateSettings: (patch: Partial<AppSettings>) => void;
-  readonly onImportDb: (next: StudyDatabaseState) => void;
   readonly onReviewMistakes: () => void;
 }
 
@@ -151,7 +149,6 @@ function StudySettingsCard({
 export function StatsSettingsScreen({
   db,
   onUpdateSettings,
-  onImportDb,
   onReviewMistakes
 }: StatsSettingsScreenProps) {
   return (
@@ -168,7 +165,6 @@ export function StatsSettingsScreen({
       <MistakeNotebook vocabProgress={db.vocabProgress} onReviewMistakes={onReviewMistakes} />
       <StudySettingsCard settings={db.settings} onUpdate={onUpdateSettings} />
       <PwaInstallCard />
-      <BackupPanel db={db} onImport={onImportDb} />
     </div>
   );
 }

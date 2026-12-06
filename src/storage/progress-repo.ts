@@ -70,9 +70,16 @@ export function mergeStudyStateWithDefaults(
 }
 
 /**
- * Loads the persisted study database from IndexedDB (falling back to localStorage).
+ * Loads the persisted study database primarily from device localStorage (falling back to IndexedDB).
  */
 export async function loadStudyDatabase(): Promise<StudyDatabaseState> {
+  try {
+    const raw = localStorage.getItem(FALLBACK_KEY);
+    if (raw) return mergeStudyStateWithDefaults(JSON.parse(raw) as Partial<StudyDatabaseState>);
+  } catch {
+    // Ignore storage read errors in restricted environments.
+  }
+
   try {
     if (typeof indexedDB !== 'undefined') {
       const db = await getDb();
@@ -81,14 +88,7 @@ export async function loadStudyDatabase(): Promise<StudyDatabaseState> {
       if (stored) return mergeStudyStateWithDefaults(stored);
     }
   } catch {
-    // Fall back to localStorage when IndexedDB is unavailable.
-  }
-
-  try {
-    const raw = localStorage.getItem(FALLBACK_KEY);
-    if (raw) return mergeStudyStateWithDefaults(JSON.parse(raw) as Partial<StudyDatabaseState>);
-  } catch {
-    // Ignore storage read errors in restricted environments.
+    // IndexedDB unavailable.
   }
   return createInitialDatabaseState();
 }
