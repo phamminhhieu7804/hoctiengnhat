@@ -172,7 +172,7 @@ export function buildLessonPlacementExam(lessonId: number, goalTargetLesson?: nu
     subtitle: `Phủ 100% Từ vựng (${vocabQs.length} từ) + Chữ Hán (${kanjiQs.length} chữ) + Ngữ pháp & Đọc hiểu Bài ${lid} (Đạt ≥ 85%)`,
     maxScore: questions.length,
     passScore: Math.ceil(questions.length * 0.85),
-    timeLimitMinutes: Math.max(20, Math.round(questions.length * 0.6)),
+    timeLimitMinutes: 90,
     proctored: true,
     placementSourceLesson: lid,
     placementGoalLesson: goalTargetLesson,

@@ -72,7 +72,8 @@ describe('Per-Lesson Placement Exams (1..N-1) & Sequential Unlock', () => {
     );
     expect(vocabQs.length).toBe(l14Vocab);
     expect(paper.questions.length).toBeLessThan(150);
-    expect(paper.timeLimitMinutes).toBeGreaterThanOrEqual(50);
+    for (const lid of [1, 14, 25])
+      expect(buildLessonPlacementExam(lid, 25).timeLimitMinutes).toBe(90);
     expect(paper.questions.some((q) => q.id.startsWith('pl14-kj-'))).toBe(true);
     expect(paper.questions.some((q) => q.id.startsWith('pl-g-'))).toBe(true);
     expect(paper.questions.some((q) => q.id.startsWith('pl-trap-'))).toBe(true);
