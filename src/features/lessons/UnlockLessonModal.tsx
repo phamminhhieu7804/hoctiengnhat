@@ -7,7 +7,11 @@ interface UnlockLessonModalProps {
   readonly passedLessonTestIds: readonly number[];
   readonly lessonProgress: Readonly<Record<number, LessonProgress>>;
   readonly onClose: () => void;
-  readonly onLaunchTest: (sourceLessonId: number, goalTargetLesson: number) => void;
+  readonly onLaunchTest: (
+    sourceLessonId: number,
+    goalTargetLesson: number,
+    variant?: number
+  ) => void;
 }
 
 export function UnlockLessonModal({

@@ -18,7 +18,11 @@ interface HomeScreenProps {
   readonly onSelectLesson: (lessonId: number) => void;
   readonly onOpenExam: (examId: string) => void;
   readonly onSelectStartLesson?: (lessonId: number) => void;
-  readonly onStartPlacementForLesson?: (sourceLessonId: number, goalTargetLesson: number) => void;
+  readonly onStartPlacementForLesson?: (
+    sourceLessonId: number,
+    goalTargetLesson: number,
+    variant?: number
+  ) => void;
   readonly onOpenKaiwa?: () => void;
 }
 

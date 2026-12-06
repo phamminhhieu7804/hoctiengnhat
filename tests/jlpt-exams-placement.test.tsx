@@ -1,7 +1,11 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
-import { buildJlptMockPapers } from '../src/core/exam/jlpt-n5-generator';
+import {
+  buildJlptMockPapers,
+  buildVocabReadingQuestion,
+  MOCK_EXAM_SET_COUNT
+} from '../src/core/exam/jlpt-n5-generator';
 import {
   buildLessonPlacementExam,
   getPlacementChecklist
@@ -31,9 +35,14 @@ describe('JLPT N5 Reference & Scoped Mock Generator', () => {
     expect(hasListening).toBe(false);
   });
 
-  it('generates 6 proctored mock N5 papers strictly scoped to learned lessons', () => {
+  it('generates 15 shuffled proctored mock N5 papers strictly scoped to learned lessons', () => {
     const papers = buildJlptMockPapers(14);
-    expect(papers).toHaveLength(6);
+    expect(papers).toHaveLength(MOCK_EXAM_SET_COUNT);
+    expect(MOCK_EXAM_SET_COUNT).toBe(15);
+    const remixed = buildJlptMockPapers(14, 1);
+    expect(remixed[0].questions.map((q) => q.prompt)).not.toEqual(
+      papers[0].questions.map((q) => q.prompt)
+    );
     for (const p of papers) {
       expect(p.proctored).toBe(true);
       expect(p.questions.length).toBeGreaterThanOrEqual(25);
@@ -42,6 +51,19 @@ describe('JLPT N5 Reference & Scoped Mock Generator', () => {
       expect(p.questions.some((q) => /Mondai 2 \(Chọn Kanji\)/.test(q.sectionLabel))).toBe(true);
       expect(p.questions.some((q) => /Mondai 2 \(Sắp xếp câu ★\)/.test(q.sectionLabel))).toBe(true);
     }
+  });
+});
+
+describe('Vocab Disambiguation & Authentic Mondai 1 Phonetics', () => {
+  it('separates kaishain vs shain and generates realistic Mondai 1 distractors', () => {
+    const kaishain = ALL_VOCAB.find((v) => v.kana === 'かいしゃいん')!;
+    const shain = ALL_VOCAB.find((v) => v.kana === 'しゃいん')!;
+    expect(kaishain.meaningVi).toBe('nhân viên công ty');
+    expect(shain.acceptedMeaningsVi).not.toContain('nhân viên công ty');
+
+    const q = buildVocabReadingQuestion(shain, 'test-shain', 0);
+    expect(q.options).toHaveLength(4);
+    expect(q.options?.some((o) => /(こと|さん|もの)$/.test(o))).toBe(false);
   });
 });
 
@@ -64,13 +86,18 @@ describe('JLPT N5 Mondai 2 (Hiragana -> Choose Kanji)', () => {
 });
 
 describe('Per-Lesson Placement Exams (1..N-1) & Sequential Unlock', () => {
-  it('builds focused single-lesson exam with 100% vocab, Kanji, grammar, traps & reading', () => {
-    const paper = buildLessonPlacementExam(14, 16);
-    const l14Vocab = ALL_VOCAB.filter((v) => v.lessonId === 14).length;
-    const vocabQs = paper.questions.filter(
-      (q) => q.id.startsWith('pl14-vr-') || q.id.startsWith('pl14-vm-')
+  it('builds focused single-lesson exam with 100% vocab meaning/reading, Kanji, grammar & shuffle variants', () => {
+    const paper = buildLessonPlacementExam(14, 16, 0);
+    const altPaper = buildLessonPlacementExam(14, 16, 1);
+    const l14Vocab = ALL_VOCAB.filter((v) => v.lessonId === 14);
+    const l14KanjiVocab = l14Vocab.filter((v) => v.kanji && /[\u4e00-\u9faf]/.test(v.kanji));
+    expect(paper.questions.filter((q) => q.id.startsWith('pl14-vm-'))).toHaveLength(
+      l14Vocab.length
     );
-    expect(vocabQs.length).toBe(l14Vocab);
+    expect(paper.questions.filter((q) => q.id.startsWith('pl14-vr-'))).toHaveLength(
+      l14KanjiVocab.length
+    );
+    expect(altPaper.questions.map((q) => q.id)).not.toEqual(paper.questions.map((q) => q.id));
     expect(paper.questions.length).toBeLessThan(150);
     for (const lid of [1, 14, 25])
       expect(buildLessonPlacementExam(lid, 25).timeLimitMinutes).toBe(90);
@@ -82,7 +109,9 @@ describe('Per-Lesson Placement Exams (1..N-1) & Sequential Unlock', () => {
     expect(paper.placementGoalLesson).toBe(16);
     expect(paper.passScore).toBe(Math.ceil(paper.maxScore * 0.85));
   });
+});
 
+describe('Sequential Roadmap Unlock & Planner Sync', () => {
   it('requires passing lessons 1..15 sequentially before unlocking Lesson 16 and syncing planner', () => {
     let state = createInitialDatabaseState();
     for (let lid = 1; lid <= 14; lid++) {

@@ -16,6 +16,7 @@ interface ExamRunnerScreenProps {
   readonly romajiEnabled: boolean;
   readonly nextPlacementLessonId?: number | null;
   readonly onStartNextPlacement?: () => void;
+  readonly onRetryFresh?: () => void;
   readonly onBack: () => void;
   readonly onSubmitAttempt: (attempt: ExamAttempt, mistakes: readonly MistakeRecord[]) => void;
 }
@@ -158,6 +159,10 @@ export function ExamRunnerScreen(props: ExamRunnerScreenProps) {
       onStartNextPlacement={onStartNextPlacement}
       onAnswer={(id, next) => setAnswers((prev) => ({ ...prev, [id]: next }))}
       onRetry={() => {
+        if (props.onRetryFresh) {
+          props.onRetryFresh();
+          return;
+        }
         setAnswers({});
         setSubmitted(null);
       }}

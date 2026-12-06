@@ -16,7 +16,7 @@ export const LESSON_22_VOCAB = buildLessonVocab(22, [
     o: 5,
     kana: 'します [ネクタイを〜]',
     kanji: null,
-    vi: 'đeo [cà vạt]',
+    vi: 'thắt, đeo [cà vạt]',
     altJa: ['ネクタイをします'],
     note: 'Nhóm III'
   },

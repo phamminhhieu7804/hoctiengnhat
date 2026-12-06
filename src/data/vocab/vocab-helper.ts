@@ -11,12 +11,25 @@ export interface VocabSeed {
   readonly note?: string;
 }
 
+function expandSegment(seg: string): string[] {
+  const clean = seg.replace(/\[|\]/g, '').trim();
+  if (!clean) return [];
+  if (!clean.includes('/')) return [clean];
+  if (clean.includes(' / ') || !/\s/.test(clean)) {
+    return clean
+      .split('/')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [clean];
+}
+
 function deriveMeanings(vi: string, extraVi?: readonly string[]): string[] {
   const withoutParens = vi.replace(/\([^)]*\)/g, '');
   const withoutBrackets = withoutParens.replace(/\[[^\]]*\]/g, '');
   const splitParts = [
-    ...withoutParens.replace(/\[|\]/g, '').split(/[,/;]/),
-    ...withoutBrackets.split(/[,/;]/)
+    ...withoutParens.split(/[,;]/).flatMap(expandSegment),
+    ...withoutBrackets.split(/[,;]/).flatMap(expandSegment)
   ];
 
   const merged = [...splitParts, ...(extraVi ?? [])]

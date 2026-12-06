@@ -7,6 +7,7 @@ export const LESSON_20_VOCAB = buildLessonVocab(20, [
     kanji: '要ります [ビザが〜]',
     vi: 'cần [thị thực/visa]',
     altJa: ['いります', '要ります'],
+    extraVi: ['cần visa', 'cần thị thực', 'cần'],
     note: 'Nhóm I — đi với trợ từ が'
   },
   {

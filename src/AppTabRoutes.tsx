@@ -111,8 +111,8 @@ export function TabContentView({ p }: { p: MainRouteProps }) {
         onSelectLesson={p.onSetLesson}
         onOpenExam={p.onSetExam}
         onSelectStartLesson={p.store.setActiveStartLesson}
-        onStartPlacementForLesson={(src, goal) =>
-          p.onStartExamPaper(buildLessonPlacementExam(src, goal))
+        onStartPlacementForLesson={(src, goal, variant) =>
+          p.onStartExamPaper(buildLessonPlacementExam(src, goal, variant))
         }
         onOpenKaiwa={() => {
           p.onSetPracticeRoute({ subTab: 'kaiwa' });

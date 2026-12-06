@@ -1,3 +1,4 @@
+import { buildJlptMockPapers } from './core/exam/jlpt-n5-generator';
 import {
   buildLessonPlacementExam,
   getPlacementChecklist
@@ -156,6 +157,23 @@ function IntroRoute({ p, dayTarget }: { p: MainRouteProps; dayTarget: number }) 
   );
 }
 
+function buildReshuffledRetryPaper(exam: ExamPaper): ExamPaper | null {
+  if (exam.placementSourceLesson) {
+    return buildLessonPlacementExam(
+      exam.placementSourceLesson,
+      exam.placementGoalLesson,
+      (exam.placementVariant ?? 0) + 1
+    );
+  }
+  const m = exam.id.match(/^exam-jlpt-gen-(\d+)-set-(\d+)/);
+  if (exam.category === 'mock-jlpt-n5' && m) {
+    const scope = Number(m[1]);
+    const setIdx = Number(m[2]);
+    return buildJlptMockPapers(scope, (exam.mockMixSeed ?? 0) + 1)[setIdx - 1] ?? null;
+  }
+  return null;
+}
+
 function ExamOverlayRoute({
   p,
   exam,
@@ -174,16 +192,17 @@ function ExamOverlayRoute({
           exam.placementGoalLesson
         ).nextLessonId
       : null;
-  const goNext = () => {
-    if (nextId) p.onStartExamPaper(buildLessonPlacementExam(nextId, exam.placementGoalLesson));
-  };
+  const retryFresh = buildReshuffledRetryPaper(exam);
   return (
     <ExamRunnerScreen
       key={exam.id}
       paper={exam}
       romajiEnabled={state.settings.romajiImeEnabled}
       nextPlacementLessonId={nextId}
-      onStartNextPlacement={goNext}
+      onStartNextPlacement={() => {
+        if (nextId) p.onStartExamPaper(buildLessonPlacementExam(nextId, exam.placementGoalLesson));
+      }}
+      onRetryFresh={retryFresh ? () => p.onStartExamPaper(retryFresh) : undefined}
       onBack={() => {
         p.onSetExam(null);
         p.onStartExamPaper(null);

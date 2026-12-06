@@ -154,7 +154,8 @@ export function buildMondai2ForKanjiChar(
   poolChars: readonly string[],
   id: string,
   idx: number,
-  usedKanjiWords?: Set<string>
+  usedKanjiWords?: Set<string>,
+  variantOffset: number = 0
 ): ExamQuestion | null {
   const entry = KANJI_DICTIONARY.find((k) => k.char === char);
   if (!entry) return null;
@@ -166,11 +167,16 @@ export function buildMondai2ForKanjiChar(
     const pair = getCleanVocabPair(v);
     return pair && pair.kanji.includes(char) && !usedKanjiWords?.has(pair.kanji);
   });
-  const withSentence = candidates.find((v) => {
+  const withSentence = candidates.filter((v) => {
     const pair = getCleanVocabPair(v)!;
     return findMaskedSentenceForKanji(pair.kanji, pair.kana, lessonId) !== null;
   });
-  const chosen = withSentence ?? candidates[0];
+  const chosen =
+    withSentence.length > 0
+      ? withSentence[variantOffset % withSentence.length]
+      : candidates.length > 0
+        ? candidates[variantOffset % candidates.length]
+        : undefined;
   if (chosen) {
     const pair = getCleanVocabPair(chosen)!;
     usedKanjiWords?.add(pair.kanji);

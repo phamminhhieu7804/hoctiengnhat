@@ -30,6 +30,8 @@ export interface ExamPaper {
   readonly targetUnlockLesson?: number;
   readonly placementSourceLesson?: number;
   readonly placementGoalLesson?: number;
+  readonly placementVariant?: number;
+  readonly mockMixSeed?: number;
   readonly questions: readonly ExamQuestion[];
 }
 

@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { CheckCircle2, Play } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { CheckCircle2, Play, Shuffle } from 'lucide-react';
 import {
   buildLessonPlacementExam,
   getPlacementChecklist,
@@ -11,7 +11,11 @@ interface PlacementChecklistPanelProps {
   readonly targetLesson: number;
   readonly passedLessonTestIds: readonly number[];
   readonly lessonProgress: Readonly<Record<number, LessonProgress>>;
-  readonly onLaunchLessonTest: (sourceLessonId: number, goalTargetLesson: number) => void;
+  readonly onLaunchLessonTest: (
+    sourceLessonId: number,
+    goalTargetLesson: number,
+    variant?: number
+  ) => void;
 }
 
 function ChecklistPills({
@@ -44,20 +48,65 @@ function ChecklistPills({
   );
 }
 
-export function PlacementChecklistPanel({
+function ChecklistActionControls({
+  nextPaper,
   targetLesson,
-  passedLessonTestIds,
-  lessonProgress,
-  onLaunchLessonTest
-}: PlacementChecklistPanelProps) {
+  variant,
+  onChangeVariant,
+  onLaunch
+}: {
+  nextPaper: { lessonId: number; questions: readonly unknown[] };
+  targetLesson: number;
+  variant: number;
+  onChangeVariant: (next: number) => void;
+  onLaunch: (lid: number, goal: number, v: number) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <select
+        aria-label="Chọn mã đề kiểm tra bài"
+        value={variant % 5}
+        onChange={(e) => onChangeVariant(Number(e.target.value))}
+        className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-2.5 py-2 text-xs font-bold"
+      >
+        {[0, 1, 2, 3, 4].map((v) => (
+          <option key={v} value={v}>
+            Mã đề #{v + 1}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        onClick={() => onChangeVariant(variant + 1)}
+        className="inline-flex items-center gap-1 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-3 py-2 text-xs font-bold hover:border-[var(--ux-accent)]"
+      >
+        <Shuffle className="h-3.5 w-3.5" /> Xáo đề
+      </button>
+      <button
+        type="button"
+        onClick={() => onLaunch(nextPaper.lessonId, targetLesson, variant)}
+        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ux-amber)] px-4 py-2 text-xs font-extrabold text-slate-950"
+      >
+        <Play className="h-3.5 w-3.5" />
+        Làm Test Bài {nextPaper.lessonId} ({nextPaper.questions.length} câu)
+      </button>
+    </div>
+  );
+}
+
+export function PlacementChecklistPanel(props: PlacementChecklistPanelProps) {
+  const { targetLesson, passedLessonTestIds, lessonProgress, onLaunchLessonTest } = props;
+  const [variant, setVariant] = useState(0);
   const summary = useMemo(
     () => getPlacementChecklist(passedLessonTestIds, lessonProgress, targetLesson),
     [passedLessonTestIds, lessonProgress, targetLesson]
   );
   const nextPaper = useMemo(
     () =>
-      summary.nextLessonId ? buildLessonPlacementExam(summary.nextLessonId, targetLesson) : null,
-    [summary.nextLessonId, targetLesson]
+      summary.nextLessonId
+        ? buildLessonPlacementExam(summary.nextLessonId, targetLesson, variant)
+        : null,
+    [summary.nextLessonId, targetLesson, variant]
   );
 
   if (summary.allPassed || !nextPaper) return null;
@@ -72,20 +121,22 @@ export function PlacementChecklistPanel({
           Đã đạt {summary.passedCount}/{summary.totalRequired} bài
         </span>
       </div>
-      <ChecklistPills summary={summary} onLaunch={(lid) => onLaunchLessonTest(lid, targetLesson)} />
+      <ChecklistPills
+        summary={summary}
+        onLaunch={(lid) => onLaunchLessonTest(lid, targetLesson, variant)}
+      />
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <p className="text-[11px] text-[var(--ux-ink-2)]">
-          Bài tiếp theo: <b>Bài {nextPaper.lessonId}</b> ({nextPaper.questions.length} câu: 100% Từ
-          vựng + Kanji + Ngữ pháp • {nextPaper.timeLimitMinutes} phút)
+          Bài tiếp theo: <b>Bài {nextPaper.lessonId}</b> ({nextPaper.questions.length} câu: Full Từ
+          vựng + Kanji Mondai 1–2 + Ngữ pháp • {nextPaper.timeLimitMinutes} phút)
         </p>
-        <button
-          type="button"
-          onClick={() => onLaunchLessonTest(nextPaper.lessonId, targetLesson)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ux-amber)] px-4 py-2 text-xs font-extrabold text-slate-950"
-        >
-          <Play className="h-3.5 w-3.5" />
-          Làm Test Bài {nextPaper.lessonId} ({nextPaper.questions.length} câu)
-        </button>
+        <ChecklistActionControls
+          nextPaper={nextPaper}
+          targetLesson={targetLesson}
+          variant={variant}
+          onChangeVariant={setVariant}
+          onLaunch={onLaunchLessonTest}
+        />
       </div>
     </div>
   );

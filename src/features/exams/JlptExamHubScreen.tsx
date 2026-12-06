@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Award, FileCheck2, ShieldAlert, Sparkles } from 'lucide-react';
+import { Award, FileCheck2, ShieldAlert, Shuffle, Sparkles } from 'lucide-react';
 import { PlacementChecklistPanel } from '../../components/PlacementChecklistPanel';
-import { buildJlptMockPapers } from '../../core/exam/jlpt-n5-generator';
+import { buildJlptMockPapers, MOCK_EXAM_SET_COUNT } from '../../core/exam/jlpt-n5-generator';
 import { buildLessonPlacementExam } from '../../core/exam/jlpt-placement-builder';
 import { JLPT_2024_07_REFERENCE_EXAM } from '../../data/exams/jlpt-2024-reference';
 import type { ExamPaper } from '../../types/exam';
@@ -51,7 +51,7 @@ function PlacementJumpPanel({
   unlockedUpTo: number;
   passedLessonTestIds: readonly number[];
   lessonProgress: Readonly<Record<number, LessonProgress>>;
-  onLaunchLessonTest: (sourceLessonId: number, goalTargetLesson: number) => void;
+  onLaunchLessonTest: (sourceLessonId: number, goalTargetLesson: number, variant?: number) => void;
 }) {
   const [target, setTarget] = useState(Math.min(25, Math.max(2, unlockedUpTo + 1)));
   return (
@@ -140,17 +140,52 @@ function MockExamSetSelect({
   );
 }
 
+function MockExamActions({
+  currentPaper,
+  best,
+  onReshuffle,
+  onStartPaper
+}: {
+  currentPaper?: ExamPaper;
+  best?: number;
+  onReshuffle: () => void;
+  onStartPaper: (paper: ExamPaper) => void;
+}) {
+  return (
+    <>
+      <button
+        type="button"
+        onClick={onReshuffle}
+        className="inline-flex items-center gap-1 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-2 text-xs font-bold hover:border-[var(--ux-accent)]"
+      >
+        <Shuffle className="h-3.5 w-3.5" /> Xáo đề mới
+      </button>
+      {currentPaper && (
+        <button
+          type="button"
+          onClick={() => onStartPaper(currentPaper)}
+          className="rounded-xl bg-[var(--ux-accent)] px-4 py-2 text-xs font-extrabold text-[var(--ux-accent-ink)]"
+        >
+          {best !== undefined ? `Làm lại (${best}/${currentPaper.maxScore})` : 'Làm đề →'}
+        </button>
+      )}
+    </>
+  );
+}
+
 function MockExamGrid({
   papers,
   scopeLesson,
   bestMap,
   onChangeScope,
+  onReshuffle,
   onStartPaper
 }: {
   papers: readonly ExamPaper[];
   scopeLesson: number;
   bestMap: ReadonlyMap<string, number>;
   onChangeScope: (next: number) => void;
+  onReshuffle: () => void;
   onStartPaper: (paper: ExamPaper) => void;
 }) {
   const [selectedSet, setSelectedSet] = useState(0);
@@ -161,11 +196,11 @@ function MockExamGrid({
     <section className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-3">
       <div>
         <h2 className="text-sm font-extrabold">
-          6 Bộ Đề Thi N5 Xoay Quanh Kiến Thức Đã Học (Bài 1 → Bài {scopeLesson})
+          {MOCK_EXAM_SET_COUNT} Bộ Đề Thi N5 Xoay Quanh Kiến Thức Đã Học (Bài 1 → Bài {scopeLesson})
         </h2>
         <p className="text-xs text-[var(--ux-ink-2)]">
-          Đủ 6 Mondai chuẩn T7-2024: Đọc Kanji, Viết Kanji, Từ vựng, Đồng nghĩa, Ngữ pháp ★ & Đọc
-          hiểu.
+          Đủ 6 Mondai chuẩn T7-2024: Đọc Kanji, Chọn Kanji, Từ vựng, Đồng nghĩa, Ngữ pháp ★ & Đọc
+          hiểu (tự động xáo câu & đáp án).
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -176,15 +211,12 @@ function MockExamGrid({
           bestMap={bestMap}
           onSelect={setSelectedSet}
         />
-        {currentPaper && (
-          <button
-            type="button"
-            onClick={() => onStartPaper(currentPaper)}
-            className="rounded-xl bg-[var(--ux-accent)] px-4 py-2 text-xs font-extrabold text-[var(--ux-accent-ink)]"
-          >
-            {best !== undefined ? `Làm lại (${best}/${currentPaper.maxScore})` : 'Làm đề →'}
-          </button>
-        )}
+        <MockExamActions
+          currentPaper={currentPaper}
+          best={best}
+          onReshuffle={onReshuffle}
+          onStartPaper={onStartPaper}
+        />
       </div>
     </section>
   );
@@ -193,7 +225,11 @@ function MockExamGrid({
 export function JlptExamHubScreen({ db, onStartPaper }: JlptExamHubProps) {
   const defaultScope = Math.max(db.activeStartLesson ?? 1, db.unlockedUpToLesson ?? 1, 14);
   const [scopeLesson, setScopeLesson] = useState(Math.min(25, defaultScope));
-  const mockPapers = useMemo(() => buildJlptMockPapers(scopeLesson), [scopeLesson]);
+  const [mixSeed, setMixSeed] = useState(0);
+  const mockPapers = useMemo(
+    () => buildJlptMockPapers(scopeLesson, mixSeed),
+    [scopeLesson, mixSeed]
+  );
   const bestMap = new Map<string, number>();
   for (const a of db.examAttempts)
     bestMap.set(a.examId, Math.max(bestMap.get(a.examId) ?? 0, a.score));
@@ -218,13 +254,16 @@ export function JlptExamHubScreen({ db, onStartPaper }: JlptExamHubProps) {
         scopeLesson={scopeLesson}
         bestMap={bestMap}
         onChangeScope={setScopeLesson}
+        onReshuffle={() => setMixSeed((s) => s + 1)}
         onStartPaper={onStartPaper}
       />
       <PlacementJumpPanel
         unlockedUpTo={db.unlockedUpToLesson ?? 1}
         passedLessonTestIds={db.passedLessonTestIds ?? []}
         lessonProgress={db.lessonProgress}
-        onLaunchLessonTest={(src, goal) => onStartPaper(buildLessonPlacementExam(src, goal))}
+        onLaunchLessonTest={(src, goal, variant) =>
+          onStartPaper(buildLessonPlacementExam(src, goal, variant))
+        }
       />
     </div>
   );

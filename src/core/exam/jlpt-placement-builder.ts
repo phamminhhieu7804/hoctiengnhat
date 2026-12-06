@@ -1,13 +1,17 @@
+import { LESSON_EXAMS } from '../../data/exams';
 import { ALL_TRAP_DRILLS } from '../../data/grammar/trap-drills';
 import { getLessonGuide } from '../../data/guides';
 import { KANJI_DICTIONARY } from '../../data/kanji';
 import { ALL_READINGS } from '../../data/reading';
+import { ALL_SENTENCES } from '../../data/sentences';
 import { ALL_VOCAB } from '../../data/vocab';
 import type { ExamPaper, ExamQuestion } from '../../types/exam';
 import type { LessonProgress } from '../../types/progress';
 import { hasKanjiChar } from '../grader/format-term';
-import { buildVocabMeaningQuestion, buildVocabReadingQuestion } from './jlpt-n5-generator';
+import { createSeededRng, shuffleArray } from '../session/shuffle';
+import { shuffleSectionedQuestions } from './exam-shuffler';
 import { buildMondai2ForKanjiChar } from './jlpt-mondai2-kanji';
+import { buildVocabMeaningQuestion, buildVocabReadingQuestion } from './jlpt-n5-generator';
 
 export interface PlacementLessonStatus {
   readonly lessonId: number;
@@ -91,7 +95,38 @@ function collectLessonUniqueKanji(lessonId: number): string[] {
   return [...seen];
 }
 
-function buildLessonGrammarAndTrapQuestions(lessonId: number): ExamQuestion[] {
+function buildCuratedGrammarQuestions(lessonId: number, rng: () => number): ExamQuestion[] {
+  const bankQs = LESSON_EXAMS.filter((e) => e.lessonId === lessonId)
+    .flatMap((e) => e.questions)
+    .filter((q) => q.format !== 'kanji-reading');
+  const pickedBank = shuffleArray(bankQs, rng)
+    .slice(0, 6)
+    .map((q) => ({ ...q, id: `pl-bank-${q.id}` }));
+  const lessonSents = shuffleArray(
+    ALL_SENTENCES.filter((s) => s.lessonId === lessonId),
+    rng
+  );
+  const equivQs: ExamQuestion[] = lessonSents.slice(0, 4).map((s, i) => {
+    const opts = [s.canonicalJa];
+    for (let j = 1; j < lessonSents.length && opts.length < 4; j++) {
+      const alt = lessonSents[(i + j) % lessonSents.length].canonicalJa;
+      if (!opts.includes(alt)) opts.push(alt);
+    }
+    return {
+      id: `pl${lessonId}-m4-${s.id}`,
+      sectionLabel: `Mondai 4 (Câu tương đương) • Bài ${lessonId}`,
+      format: 'choice',
+      prompt: `Chọn câu tiếng Nhật diễn đạt đúng nghĩa: "${s.promptVi}"`,
+      options: shuffleArray(opts, rng),
+      acceptedAnswers: [s.canonicalJa],
+      canonicalDisplay: s.canonicalJa,
+      explanationVi: `${s.canonicalJa} (${s.canonicalKana}) = ${s.promptVi}.`
+    };
+  });
+  return [...pickedBank, ...equivQs];
+}
+
+function buildLessonGrammarAndTrapQuestions(lessonId: number, rng: () => number): ExamQuestion[] {
   const out: ExamQuestion[] = [];
   const guide = getLessonGuide(lessonId);
   for (const gp of guide?.grammarPoints ?? []) {
@@ -120,7 +155,7 @@ function buildLessonGrammarAndTrapQuestions(lessonId: number): ExamQuestion[] {
       explanationVi: st.explanationVi
     });
   }
-  return out;
+  return [...out, ...buildCuratedGrammarQuestions(lessonId, rng)];
 }
 
 function buildLessonReadingQuestions(lessonId: number): ExamQuestion[] {
@@ -139,43 +174,65 @@ function buildLessonReadingQuestions(lessonId: number): ExamQuestion[] {
   }));
 }
 
-/**
- * Generates a focused, full-coverage JLPT exam (no Listening) for a single lesson:
- * 100% of that lesson's vocabulary, 100% of its Kanji, and all of its grammar/★/reading drills.
- */
-export function buildLessonPlacementExam(lessonId: number, goalTargetLesson?: number): ExamPaper {
-  const lid = Math.max(1, Math.min(25, lessonId));
+function buildLessonVocabAndKanji(lid: number, variant: number) {
   const lessonVocab = ALL_VOCAB.filter((v) => v.lessonId === lid);
   const distractPool = ALL_VOCAB.filter((v) => v.lessonId <= Math.max(2, lid));
   const kanjiChars = collectLessonUniqueKanji(lid);
-
-  const vocabQs = lessonVocab.map((v, i) =>
-    hasKanjiChar(v.kanji) && i % 2 === 1
-      ? buildVocabReadingQuestion(v, `pl${lid}-vr-${v.id}`, i)
-      : buildVocabMeaningQuestion(v, distractPool, `pl${lid}-vm-${v.id}`, i)
+  const vocabReadQs = lessonVocab
+    .filter((v) => hasKanjiChar(v.kanji))
+    .map((v, i) => buildVocabReadingQuestion(v, `pl${lid}-vr-${v.id}`, i + variant * 3));
+  const vocabMeaningQs = lessonVocab.map((v, i) =>
+    buildVocabMeaningQuestion(v, distractPool, `pl${lid}-vm-${v.id}`, i + variant * 5)
   );
   const usedKanjiWords = new Set<string>();
   const kanjiQs = kanjiChars
     .map((ch, i) =>
-      buildMondai2ForKanjiChar(ch, lid, kanjiChars, `pl${lid}-kj-${ch}`, i, usedKanjiWords)
+      buildMondai2ForKanjiChar(
+        ch,
+        lid,
+        kanjiChars,
+        `pl${lid}-kj-${ch}`,
+        i + variant,
+        usedKanjiWords,
+        variant
+      )
     )
     .filter((x): x is ExamQuestion => x !== null);
-  const grammarQs = buildLessonGrammarAndTrapQuestions(lid);
-  const readingQs = buildLessonReadingQuestions(lid);
+  return { vocabReadQs, vocabMeaningQs, kanjiQs };
+}
 
-  const questions = [...vocabQs, ...kanjiQs, ...grammarQs, ...readingQs];
+/**
+ * Generates a full-coverage, shuffled JLPT-format exam (90 minutes, no Listening) for a single lesson:
+ * 100% vocabulary meanings, 100% Kanji readings (Mondai 1), 100% Kanji Mondai 2, full grammar/bank/traps/★ & reading.
+ */
+export function buildLessonPlacementExam(
+  lessonId: number,
+  goalTargetLesson?: number,
+  variant: number = 0
+): ExamPaper {
+  const lid = Math.max(1, Math.min(25, lessonId));
+  const rng = createSeededRng(lid * 1301 + (variant + 1) * 7919);
+  const { vocabReadQs, vocabMeaningQs, kanjiQs } = buildLessonVocabAndKanji(lid, variant);
+  const grammarQs = buildLessonGrammarAndTrapQuestions(lid, rng);
+  const readingQs = buildLessonReadingQuestions(lid);
+  const questions = shuffleSectionedQuestions(
+    [vocabReadQs, kanjiQs, vocabMeaningQs, grammarQs, readingQs],
+    rng
+  );
+  const goalTxt = goalTargetLesson ? ` → Bài ${goalTargetLesson}` : '';
   return {
-    id: `exam-placement-lesson-${lid}`,
+    id: variant === 0 ? `exam-placement-lesson-${lid}` : `exam-placement-lesson-${lid}-v${variant}`,
     lessonId: lid,
     category: 'placement-jlpt',
-    title: `Test Đầy Đủ Bài ${lid} (Mở khóa lộ trình${goalTargetLesson ? ` → Bài ${goalTargetLesson}` : ''})`,
-    subtitle: `Phủ 100% Từ vựng (${vocabQs.length} từ) + Chữ Hán (${kanjiQs.length} chữ) + Ngữ pháp & Đọc hiểu Bài ${lid} (Đạt ≥ 85%)`,
+    title: `Test Đầy Đủ Bài ${lid} (Mở khóa lộ trình${goalTxt}) • Mã đề #${variant + 1}`,
+    subtitle: `Phủ 100% Từ vựng (${vocabMeaningQs.length} nghĩa + ${vocabReadQs.length} đọc) + Chữ Hán (${kanjiQs.length} Mondai 2) + Ngữ pháp & Đọc hiểu Bài ${lid} • Đã xáo`,
     maxScore: questions.length,
     passScore: Math.ceil(questions.length * 0.85),
     timeLimitMinutes: 90,
     proctored: true,
     placementSourceLesson: lid,
     placementGoalLesson: goalTargetLesson,
+    placementVariant: variant,
     questions
   };
 }

@@ -10,7 +10,11 @@ interface TargetLessonSelectorCardProps {
   readonly passedLessonTestIds: readonly number[];
   readonly lessonProgress: Readonly<Record<number, LessonProgress>>;
   readonly onSelectStartLesson: (lessonId: number) => void;
-  readonly onStartPlacementForLesson: (sourceLessonId: number, goalTargetLesson: number) => void;
+  readonly onStartPlacementForLesson: (
+    sourceLessonId: number,
+    goalTargetLesson: number,
+    variant?: number
+  ) => void;
 }
 
 function TargetSelectRow({

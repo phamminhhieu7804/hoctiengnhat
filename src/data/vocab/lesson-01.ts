@@ -23,9 +23,9 @@ export const LESSON_01_VOCAB = buildLessonVocab(1, [
     o: 5,
     kana: '〜さん',
     kanji: null,
-    vi: 'anh, chị, ông, bà',
+    vi: 'hậu tố lịch sự sau tên (anh, chị, ông, bà ~)',
     note: 'hậu tố thêm sau tên người khác thể hiện lịch sự',
-    extraVi: ['san']
+    extraVi: ['san', 'hậu tố lịch sự']
   },
   {
     o: 6,
@@ -46,10 +46,10 @@ export const LESSON_01_VOCAB = buildLessonVocab(1, [
     o: 8,
     kana: 'せんせい',
     kanji: '先生',
-    vi: 'thầy/cô (không dùng khi giới thiệu về nghề giáo viên của chính mình)',
-    extraVi: ['thầy', 'cô', 'thầy cô', 'giáo viên']
+    vi: 'thầy/cô giáo (dùng gọi người khác, không tự xưng nghề của mình)',
+    extraVi: ['thầy', 'cô', 'thầy cô', 'thầy cô giáo']
   },
-  { o: 9, kana: 'きょうし', kanji: '教師', vi: 'giáo viên' },
+  { o: 9, kana: 'きょうし', kanji: '教師', vi: 'giáo viên (chỉ nghề nghiệp của mình)' },
   {
     o: 10,
     kana: 'がくせい',
@@ -62,9 +62,9 @@ export const LESSON_01_VOCAB = buildLessonVocab(1, [
     o: 12,
     kana: 'しゃいん',
     kanji: '社員',
-    vi: 'nhân viên Công ty ~',
-    note: 'dùng kèm tên công ty; ví dụ IMCの しゃいん',
-    extraVi: ['nhân viên công ty', 'nhân viên']
+    vi: 'nhân viên của công ty/hãng [tên] (VD: IMC の社員)',
+    note: 'Khác với かいしゃいん (nhân viên công ty nói chung): しゃいん luôn đi kèm tên công ty như IMCの しゃいん',
+    extraVi: ['nhân viên của công ty', 'nhân viên hãng']
   },
   { o: 13, kana: 'ぎんこういん', kanji: '銀行員', vi: 'nhân viên ngân hàng' },
   { o: 14, kana: 'いしゃ', kanji: '医者', vi: 'bác sĩ' },
