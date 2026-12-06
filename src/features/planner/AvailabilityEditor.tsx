@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { CalendarClock, RotateCcw } from 'lucide-react';
-import { formatDateKeyVi } from '../../core/planner/date-utils';
+import { CalendarClock } from 'lucide-react';
 import type { DateOverride, StudyScheduleConfig, WeekdayIndex } from '../../types/planner';
+import { DateOverrideBox, UnitSelect, type TimeUnit } from './DateOverrideBox';
 
 interface AvailabilityEditorProps {
   readonly config: StudyScheduleConfig;
@@ -26,40 +26,66 @@ const WEEKDAY_LIST: ReadonlyArray<{ readonly day: WeekdayIndex; readonly label: 
   { day: 0, label: 'Chủ Nhật' }
 ];
 
-function WeekdayTimeInputs({
+function formatDurationHint(targetMinutes: number, unit: TimeUnit, enabled: boolean): string {
+  if (!enabled) return '';
+  if (unit === 'hours') return `(${targetMinutes}p)`;
+  const hrs = Math.floor(targetMinutes / 60);
+  const mins = targetMinutes % 60;
+  return hrs > 0 ? `(${hrs}g${mins > 0 ? `${mins}p` : ''})` : '';
+}
+
+function parseInputToMinutes(raw: string, unit: TimeUnit): number {
+  const num = Number(raw);
+  const next = raw.trim() === '' || Number.isNaN(num) ? 0 : unit === 'hours' ? num * 60 : num;
+  return Math.max(0, Math.min(720, Math.round(next)));
+}
+
+function DurationWithUnitInput({
   label,
-  rule,
-  onChange
+  targetMinutes,
+  disabled,
+  onChangeMinutes
 }: {
   label: string;
-  rule: StudyScheduleConfig['weeklyRules'][WeekdayIndex];
-  onChange: (enabled: boolean, minutes: number, start?: string) => void;
+  targetMinutes: number;
+  disabled: boolean;
+  onChangeMinutes: (mins: number) => void;
 }) {
-  const hrs = Math.floor(rule.targetMinutes / 60);
-  const mins = rule.targetMinutes % 60;
-  const hint = rule.enabled && hrs > 0 ? `(${hrs}g${mins > 0 ? `${mins}p` : ''})` : '';
+  const [unit, setUnit] = useState<TimeUnit>('minutes');
+  const [rawText, setRawText] = useState<string | null>(null);
+  const converted = unit === 'hours' ? Number((targetMinutes / 60).toFixed(2)) : targetMinutes;
+  const shownValue = disabled ? '0' : (rawText ?? String(converted));
+
   return (
-    <div className="flex items-center gap-2">
-      <input
-        type="time"
-        aria-label={`Giờ bắt đầu ${label}`}
-        value={rule.preferredStartTime ?? '20:00'}
-        disabled={!rule.enabled}
-        onChange={(e) => onChange(rule.enabled, rule.targetMinutes, e.target.value)}
-        className="rounded-lg border border-[var(--ux-line)] bg-[var(--ux-surface)] px-2 py-1 text-xs disabled:opacity-40"
-      />
+    <div className="flex items-center gap-1.5">
       <input
         type="number"
         min={0}
-        max={720}
-        step={5}
-        disabled={!rule.enabled}
-        aria-label={`Số phút học ${label}`}
-        value={rule.enabled ? rule.targetMinutes : 0}
-        onChange={(e) => onChange(true, Number(e.target.value) || 0, rule.preferredStartTime)}
+        max={unit === 'hours' ? 12 : 720}
+        step={unit === 'hours' ? 0.5 : 5}
+        disabled={disabled}
+        aria-label={`Thời lượng học ${label}`}
+        value={shownValue}
+        onChange={(e) => {
+          setRawText(e.target.value);
+          onChangeMinutes(parseInputToMinutes(e.target.value, unit));
+        }}
+        onBlur={() => setRawText(null)}
         className="font-mono-num w-16 rounded-lg border border-[var(--ux-line)] bg-[var(--ux-surface)] px-2 py-1 text-right text-xs font-bold disabled:opacity-40"
       />
-      <span className="text-[11px] text-[var(--ux-ink-2)]">phút {hint}</span>
+      <UnitSelect
+        ariaLabel={`Đơn vị thời gian ${label}`}
+        disabled={disabled}
+        unit={unit}
+        onChange={(u) => {
+          setUnit(u);
+          setRawText(null);
+        }}
+        className="rounded-lg border border-[var(--ux-line)] bg-[var(--ux-surface)] px-1.5 py-1 text-xs font-semibold disabled:opacity-40"
+      />
+      <span className="min-w-[40px] text-[11px] text-[var(--ux-ink-2)]">
+        {formatDurationHint(targetMinutes, unit, !disabled)}
+      </span>
     </div>
   );
 }
@@ -82,7 +108,7 @@ function WeekdayRuleRow({
           onChange={(e) =>
             onChange(
               e.target.checked,
-              e.target.checked ? Math.max(15, rule.targetMinutes || 60) : 0,
+              e.target.checked ? rule.targetMinutes || 60 : rule.targetMinutes,
               rule.preferredStartTime
             )
           }
@@ -90,89 +116,21 @@ function WeekdayRuleRow({
         />
         <span className="w-16">{label}</span>
       </label>
-      <WeekdayTimeInputs label={label} rule={rule} onChange={onChange} />
-    </div>
-  );
-}
-
-function OverrideInputs({
-  mins,
-  note,
-  onMins,
-  onNote
-}: {
-  mins: string;
-  note: string;
-  onMins: (v: string) => void;
-  onNote: (v: string) => void;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <input
-        type="number"
-        min={0}
-        max={720}
-        value={mins}
-        onChange={(e) => onMins(e.target.value)}
-        aria-label="Số phút tùy chọn cho ngày"
-        className="font-mono-num w-20 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-2.5 py-1.5 text-xs font-bold"
-      />
-      <input
-        type="text"
-        value={note}
-        onChange={(e) => onNote(e.target.value)}
-        placeholder="Ghi chú (bận họp...)"
-        className="min-w-[130px] flex-1 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-2.5 py-1.5 text-xs"
-      />
-    </div>
-  );
-}
-
-function DateOverrideBox({
-  dateKey,
-  existingOverride,
-  onSave
-}: {
-  dateKey: string;
-  existingOverride?: DateOverride;
-  onSave: (override: DateOverride | null) => void;
-}) {
-  const [mins, setMins] = useState(
-    existingOverride ? String(existingOverride.targetMinutes) : '45'
-  );
-  const [note, setNote] = useState(existingOverride?.note ?? '');
-  const apply = (val: number, fallback: string) =>
-    onSave({ dateKey, targetMinutes: val, note: note || fallback });
-  return (
-    <div className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] p-3.5 space-y-2.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-bold">Riêng ngày: {formatDateKeyVi(dateKey)}</span>
-        {existingOverride && (
-          <button
-            type="button"
-            onClick={() => onSave(null)}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ux-danger)]"
-          >
-            <RotateCcw className="h-3 w-3" /> Mặc định
-          </button>
-        )}
-      </div>
-      <OverrideInputs mins={mins} note={note} onMins={setMins} onNote={setNote} />
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => apply(Math.max(0, Number(mins) || 0), '')}
-          className="rounded-xl bg-[var(--ux-accent)] px-3 py-1.5 text-xs font-bold text-[var(--ux-accent-ink)]"
-        >
-          Áp dụng phút
-        </button>
-        <button
-          type="button"
-          onClick={() => apply(0, 'Ngày nghỉ linh hoạt')}
-          className="rounded-xl border border-[var(--ux-line-2)] bg-[var(--ux-surface)] px-3 py-1.5 text-xs font-semibold"
-        >
-          Nghỉ ngày này
-        </button>
+      <div className="flex items-center gap-2">
+        <input
+          type="time"
+          aria-label={`Giờ bắt đầu ${label}`}
+          value={rule.preferredStartTime ?? '20:00'}
+          disabled={!rule.enabled}
+          onChange={(e) => onChange(rule.enabled, rule.targetMinutes, e.target.value)}
+          className="rounded-lg border border-[var(--ux-line)] bg-[var(--ux-surface)] px-2 py-1 text-xs disabled:opacity-40"
+        />
+        <DurationWithUnitInput
+          label={label}
+          targetMinutes={rule.targetMinutes}
+          disabled={!rule.enabled}
+          onChangeMinutes={(mins) => onChange(rule.enabled, mins, rule.preferredStartTime)}
+        />
       </div>
     </div>
   );

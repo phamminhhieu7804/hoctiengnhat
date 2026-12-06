@@ -32,8 +32,8 @@ export function withWeeklyRule(
       weeklyRules: {
         ...prev.scheduleConfig.weeklyRules,
         [weekday]: {
-          enabled: enabled && safeMinutes > 0,
-          targetMinutes: enabled ? safeMinutes : 0,
+          enabled,
+          targetMinutes: safeMinutes,
           preferredStartTime:
             preferredStartTime ?? prev.scheduleConfig.weeklyRules[weekday].preferredStartTime
         }
