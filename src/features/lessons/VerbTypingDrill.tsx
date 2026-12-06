@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { RotateCcw, Sparkles } from 'lucide-react';
 import { AudioButton } from '../../components/AudioButton';
+import { formatJaWithKana } from '../../core/grader/format-term';
 import {
   buildVerbTypingPool,
   checkVerbTypingAnswer,
@@ -81,7 +82,7 @@ function TypingVerbBanner(p: {
       <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--ux-surface)] px-3.5 py-2.5">
         <div>
           <p className="font-jp text-lg font-extrabold">
-            {p.current.kanji ? `${p.current.kanji} (${p.current.masu})` : p.current.masu}
+            {formatJaWithKana(p.current.kanji, p.current.masu)}
           </p>
           <p className="text-xs font-semibold text-[var(--ux-ink-2)]">
             Nghĩa: {p.current.meaningVi}

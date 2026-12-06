@@ -6,6 +6,7 @@ import { ALL_SENTENCES } from '../../data/sentences';
 import { ALL_VOCAB } from '../../data/vocab';
 import type { ExamPaper, ExamQuestion } from '../../types/exam';
 import type { VocabItem } from '../../types/vocab';
+import { formatJaWithKana, hasKanjiChar, stripBracketHint } from '../grader/format-term';
 
 function makePhoneticDistractors(reading: string, seed: number): string[] {
   const swaps: ReadonlyArray<[string, string]> = [
@@ -42,8 +43,8 @@ function makePhoneticDistractors(reading: string, seed: number): string[] {
 }
 
 export function buildVocabReadingQuestion(v: VocabItem, id: string, idx: number): ExamQuestion {
-  const cleanKanji = (v.kanji ?? v.kana).split('[')[0].trim();
-  const cleanKana = v.kana.split('[')[0].trim();
+  const cleanKana = stripBracketHint(v.kana);
+  const cleanKanji = v.kanji ? stripBracketHint(v.kanji) : cleanKana;
   const wrongs = makePhoneticDistractors(cleanKana, idx);
   const pos = (idx + v.lessonId) % 4;
   const opts = [...wrongs];
@@ -55,9 +56,18 @@ export function buildVocabReadingQuestion(v: VocabItem, id: string, idx: number)
     prompt: `Từ 【${cleanKanji}】 (Bài ${v.lessonId} • "${v.meaningVi}") đọc Hiragana là gì?`,
     options: opts,
     acceptedAnswers: [cleanKana],
-    canonicalDisplay: `${cleanKanji} (${cleanKana})`,
-    explanationVi: `${cleanKanji} đọc là ${cleanKana} — nghĩa: "${v.meaningVi}".`
+    canonicalDisplay: formatJaWithKana(v.kanji, v.kana),
+    explanationVi: `${formatJaWithKana(v.kanji, v.kana)} — nghĩa: "${v.meaningVi}".`
   };
+}
+
+function buildKanjiOrKanaBadge(v: VocabItem): string {
+  const cleanKana = stripBracketHint(v.kana);
+  const cleanKanji = v.kanji ? stripBracketHint(v.kanji) : '';
+  if (cleanKanji && cleanKanji !== cleanKana && hasKanjiChar(cleanKanji)) {
+    return `【${cleanKanji}】 (${cleanKana})`;
+  }
+  return `【${cleanKana}】`;
 }
 
 export function buildVocabMeaningQuestion(
@@ -66,7 +76,7 @@ export function buildVocabMeaningQuestion(
   id: string,
   idx: number
 ): ExamQuestion {
-  const cleanJa = (v.kanji ?? v.kana).split('[')[0].trim();
+  const label = formatJaWithKana(v.kanji, v.kana);
   const wrongs: string[] = [];
   for (let i = 0; i < pool.length && wrongs.length < 3; i++) {
     const candidate = pool[(i * 11 + idx * 7 + v.lessonId) % pool.length].meaningVi;
@@ -80,11 +90,12 @@ export function buildVocabMeaningQuestion(
     id,
     sectionLabel: 'Từ vựng • Mondai 3 (Nghĩa & Ngữ cảnh)',
     format: 'choice',
-    prompt: `Chọn nghĩa đúng của từ 【${cleanJa}】 (${v.kana.split('[')[0].trim()}):`,
+    prompt: `Ghi hoặc chọn nghĩa đúng của từ ${buildKanjiOrKanaBadge(v)}:`,
     options: opts,
     acceptedAnswers: [v.meaningVi],
-    canonicalDisplay: `${cleanJa} = ${v.meaningVi}`,
-    explanationVi: `${cleanJa} (${v.kana.split('[')[0].trim()}) nghĩa là "${v.meaningVi}" (Bài ${v.lessonId}).`
+    acceptedMeaningVi: [v.meaningVi, ...v.acceptedMeaningsVi],
+    canonicalDisplay: `${label} = ${v.meaningVi}`,
+    explanationVi: `${label} nghĩa là "${v.meaningVi}" (Bài ${v.lessonId}).`
   };
 }
 
@@ -117,6 +128,7 @@ export function buildKanjiRecognitionQuestion(
     prompt: `Chữ Hán 【${entry.char}】 (âm ${readingHint}) mang âm Hán Việt & nghĩa nào?`,
     options: opts,
     acceptedAnswers: [target],
+    acceptedMeaningVi: [target, entry.hanViet, entry.meaningVi],
     canonicalDisplay: `${entry.char}: ${target}`,
     explanationVi: `${entry.char} [${entry.hanViet}] = ${entry.meaningVi} (On: ${entry.onyomi.join('・') || '-'}; Kun: ${entry.kunyomi.join('・') || '-'}).`
   };
@@ -131,8 +143,9 @@ function buildSectionQuestionsForSet(maxLesson: number, setIdx: number): ExamQue
     const v = kanjiVocab[(setIdx * 17 + i * 5) % kanjiVocab.length];
     out.push(buildVocabReadingQuestion(v, `n5s${setIdx}-m1-${i}`, setIdx * 10 + i));
   }
-  for (let i = 0; i < 6 && scopedVocab.length > 0; i++) {
-    const v = scopedVocab[(setIdx * 23 + i * 7) % scopedVocab.length];
+  const meaningPool = kanjiVocab.length >= 6 ? kanjiVocab : scopedVocab;
+  for (let i = 0; i < 6 && meaningPool.length > 0; i++) {
+    const v = meaningPool[(setIdx * 23 + i * 7) % meaningPool.length];
     out.push(buildVocabMeaningQuestion(v, scopedVocab, `n5s${setIdx}-m3-${i}`, setIdx * 10 + i));
   }
   const sentences = ALL_SENTENCES.filter((s) => s.lessonId <= maxLesson);

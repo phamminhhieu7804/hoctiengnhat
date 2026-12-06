@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Award, CheckCircle2, PenSquare, RotateCcw, XCircle } from 'lucide-react';
 import { AudioButton } from '../../components/AudioButton';
+import { ChoiceOrVietnameseTyping } from '../../components/ChoiceOrVietnameseTyping';
 import type { LessonVerbDrillQuestion } from '../../core/conjugation/lesson-verb-drill';
 import type { ActiveNoteTarget } from '../../types/navigation';
 
@@ -125,30 +126,13 @@ function DrillOptionsGrid({
   onChoose: (idx: number) => void;
 }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      {q.options.map((opt, idx) => {
-        const picked = selected === idx;
-        const isAns = idx === q.correctIndex;
-        const tone =
-          selected === null
-            ? 'border-[var(--ux-line)] bg-[var(--ux-surface)] hover:border-[var(--ux-accent)]'
-            : isAns
-              ? 'border-[var(--ux-mint)] bg-[var(--ux-mint)]/15'
-              : picked
-                ? 'border-[var(--ux-danger)] bg-[var(--ux-danger)]/15'
-                : 'border-[var(--ux-line)] bg-[var(--ux-surface)] opacity-60';
-        return (
-          <button
-            key={`${q.id}-${idx}`}
-            type="button"
-            onClick={() => onChoose(idx)}
-            className={`rounded-xl border p-2.5 text-left font-jp text-xs font-bold transition ${tone}`}
-          >
-            {opt}
-          </button>
-        );
-      })}
-    </div>
+    <ChoiceOrVietnameseTyping
+      questionKey={q.id}
+      options={q.options}
+      correctIndex={q.correctIndex}
+      selected={selected}
+      onChooseIndex={onChoose}
+    />
   );
 }
 

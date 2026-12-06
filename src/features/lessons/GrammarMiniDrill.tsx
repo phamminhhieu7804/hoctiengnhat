@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, HelpCircle, PenSquare, XCircle } from 'lucide-react';
 import { AudioButton } from '../../components/AudioButton';
+import { ChoiceOrVietnameseTyping } from '../../components/ChoiceOrVietnameseTyping';
 import { resolveGrammarAudio } from '../../core/grammar/grammar-practice-engine';
 import type { GrammarPoint } from '../../types/curriculum';
 import type { ActiveNoteTarget } from '../../types/navigation';
@@ -17,27 +18,13 @@ function MiniDrillOptions({
   const drill = gp.drill;
   if (!drill) return null;
   return (
-    <div className="grid gap-1.5 sm:grid-cols-2">
-      {drill.options.map((opt, idx) => {
-        const cls =
-          selected !== null && idx === drill.correctIndex
-            ? 'border-[var(--ux-mint)] bg-[var(--ux-mint)]/15 font-extrabold'
-            : selected === idx
-              ? 'border-[var(--ux-danger)] bg-[var(--ux-danger)]/15'
-              : 'border-[var(--ux-line)] bg-[var(--ux-surface)] hover:border-[var(--ux-accent)]';
-        return (
-          <button
-            key={idx}
-            type="button"
-            disabled={selected !== null}
-            onClick={() => onSelect(idx)}
-            className={`font-jp rounded-xl border px-3 py-1.5 text-left text-xs font-semibold transition ${cls}`}
-          >
-            {opt}
-          </button>
-        );
-      })}
-    </div>
+    <ChoiceOrVietnameseTyping
+      questionKey={gp.id}
+      options={drill.options}
+      correctIndex={drill.correctIndex}
+      selected={selected}
+      onChooseIndex={onSelect}
+    />
   );
 }
 

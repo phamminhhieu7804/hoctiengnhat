@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Award, CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import { AudioButton } from '../../components/AudioButton';
+import { ChoiceOrVietnameseTyping } from '../../components/ChoiceOrVietnameseTyping';
 import type { MixedExerciseQuestion } from '../../core/grammar/grammar-practice-engine';
 import { StarOrderingWidget } from './StarOrderingWidget';
 
@@ -14,27 +15,14 @@ function PassQuestionOptions({
   onChoose: (idx: number) => void;
 }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      {q.options.map((opt, idx) => {
-        const cls =
-          selected !== null && idx === q.correctIndex
-            ? 'border-[var(--ux-mint)] bg-[var(--ux-mint)]/15 font-extrabold'
-            : selected === idx
-              ? 'border-[var(--ux-danger)] bg-[var(--ux-danger)]/15'
-              : 'border-[var(--ux-line)] bg-[var(--ux-surface-2)] hover:border-[var(--ux-accent)]';
-        return (
-          <button
-            key={idx}
-            type="button"
-            disabled={selected !== null}
-            onClick={() => onChoose(idx)}
-            className={`font-jp rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${cls}`}
-          >
-            {opt}
-          </button>
-        );
-      })}
-    </div>
+    <ChoiceOrVietnameseTyping
+      questionKey={q.id}
+      options={q.options}
+      correctIndex={q.correctIndex}
+      selected={selected}
+      acceptedExtra={q.acceptedExtraMeanings}
+      onChooseIndex={onChoose}
+    />
   );
 }
 

@@ -1,5 +1,6 @@
 import { Dumbbell, Lightbulb } from 'lucide-react';
 import { AudioButton } from '../../components/AudioButton';
+import { formatJaWithKana } from '../../core/grader/format-term';
 import {
   getTargetFormDisplay,
   type LessonFormFocusMeta
@@ -34,9 +35,7 @@ function VerbRowItem({ v, focus }: { v: VerbConjugationItem; focus: LessonFormFo
   return (
     <div className="flex items-start justify-between gap-2 rounded-lg border border-[var(--ux-line)]/70 bg-[var(--ux-surface)] px-2.5 py-2">
       <div className="min-w-0">
-        <p className="font-jp text-xs font-extrabold">
-          {v.kanji ? `${v.kanji} (${v.masu})` : v.masu}
-        </p>
+        <p className="font-jp text-xs font-extrabold">{formatJaWithKana(v.kanji, v.masu)}</p>
         <p className="text-[11px] font-semibold text-[var(--ux-ink-2)]">Nghĩa: {v.meaningVi}</p>
         <p className="font-jp text-[11px] font-bold text-[var(--ux-accent)]">
           {focus.isConjugationLesson ? 'Thể chia' : 'Thể ます'}:{' '}

@@ -3,6 +3,7 @@ import { getReadingByLesson } from '../../data/reading';
 import { ALL_VOCAB, VOCAB_BY_LESSON } from '../../data/vocab';
 import type { GrammarPoint } from '../../types/curriculum';
 import type { VocabItem } from '../../types/vocab';
+import { formatJaWithKana } from '../grader/format-term';
 import {
   buildKanjiReadQuestion,
   buildKanjiWriteQuestion,
@@ -46,6 +47,7 @@ export interface MixedExerciseQuestion {
   readonly segments?: readonly string[];
   readonly starSlotIndex?: number;
   readonly passageParagraphs?: readonly string[];
+  readonly acceptedExtraMeanings?: readonly string[];
 }
 
 function buildOrderedGrammar(): readonly IndexedGrammarPoint[] {
@@ -91,7 +93,7 @@ export function getCheckpointsForLesson(lessonId: number): readonly GrammarCheck
 }
 
 function formatVocabLabel(v: VocabItem): string {
-  return v.kanji ? `${v.kanji}（${v.kana}）` : v.kana;
+  return formatJaWithKana(v.kanji, v.kana, 'full');
 }
 
 export function pickUniqueVocab(
@@ -191,6 +193,7 @@ export function buildVocabQuestion(
     audioText: vocab.kana,
     options: choices.map((item) => (jaToVi ? item.meaningVi : formatVocabLabel(item))),
     correctIndex: slot,
+    acceptedExtraMeanings: jaToVi ? vocab.acceptedMeaningsVi : undefined,
     explanationVi: `${formatVocabLabel(vocab)}: ${vocab.meaningVi}${vocab.noteVi ? ` (${vocab.noteVi})` : ''}`,
     sourceLessonId: vocab.lessonId
   };

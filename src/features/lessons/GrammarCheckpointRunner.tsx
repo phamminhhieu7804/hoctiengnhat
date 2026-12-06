@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Award, CheckCircle2, PenSquare, RotateCcw, XCircle } from 'lucide-react';
 import { AudioButton } from '../../components/AudioButton';
+import { ChoiceOrVietnameseTyping } from '../../components/ChoiceOrVietnameseTyping';
 import {
   buildCheckpointExercise,
   type GrammarCheckpoint,
@@ -114,29 +115,14 @@ function QuizOptionGrid({
   onChoose: (idx: number) => void;
 }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      {q.options.map((opt, optIdx) => {
-        const picked = selected === optIdx;
-        const showRight = selected !== null && optIdx === q.correctIndex;
-        const wrongPick = picked && optIdx !== q.correctIndex;
-        const tone = showRight
-          ? 'border-[var(--ux-mint)] bg-[var(--ux-mint)]/15 font-extrabold'
-          : wrongPick
-            ? 'border-[var(--ux-danger)] bg-[var(--ux-danger)]/15'
-            : 'border-[var(--ux-line)] bg-[var(--ux-surface-2)] hover:border-[var(--ux-accent)]';
-        return (
-          <button
-            key={`${q.id}-${optIdx}`}
-            type="button"
-            disabled={selected !== null}
-            onClick={() => onChoose(optIdx)}
-            className={`font-jp rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${tone}`}
-          >
-            {opt}
-          </button>
-        );
-      })}
-    </div>
+    <ChoiceOrVietnameseTyping
+      questionKey={q.id}
+      options={q.options}
+      correctIndex={q.correctIndex}
+      selected={selected}
+      acceptedExtra={q.acceptedExtraMeanings}
+      onChooseIndex={onChoose}
+    />
   );
 }
 

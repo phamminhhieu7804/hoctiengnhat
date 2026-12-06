@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Award, CheckCircle2, ClipboardCheck, ShieldAlert, XCircle } from 'lucide-react';
+import { ChoiceOrVietnameseTyping } from '../../components/ChoiceOrVietnameseTyping';
 import {
   buildLessonTrapQuiz,
   type MixedExerciseQuestion
@@ -15,29 +16,15 @@ function TrapOptionsGrid({
   selected: number | undefined;
   onPick: (optIdx: number) => void;
 }) {
-  const answered = selected !== undefined;
   return (
-    <div className="grid gap-1.5 sm:grid-cols-2">
-      {q.options.map((opt, idx) => {
-        const cls =
-          answered && idx === q.correctIndex
-            ? 'border-[var(--ux-mint)] bg-[var(--ux-mint)]/15 font-extrabold'
-            : selected === idx
-              ? 'border-[var(--ux-danger)] bg-[var(--ux-danger)]/15'
-              : 'border-[var(--ux-line)] bg-[var(--ux-surface)] hover:border-[var(--ux-accent)]';
-        return (
-          <button
-            key={idx}
-            type="button"
-            disabled={answered}
-            onClick={() => onPick(idx)}
-            className={`font-jp rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${cls}`}
-          >
-            {opt}
-          </button>
-        );
-      })}
-    </div>
+    <ChoiceOrVietnameseTyping
+      questionKey={q.id}
+      options={q.options}
+      correctIndex={q.correctIndex}
+      selected={selected ?? null}
+      acceptedExtra={q.acceptedExtraMeanings}
+      onChooseIndex={onPick}
+    />
   );
 }
 

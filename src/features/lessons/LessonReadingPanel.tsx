@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { BookOpenText, CheckCircle2, PenSquare, XCircle } from 'lucide-react';
 import { AudioButton } from '../../components/AudioButton';
+import { ChoiceOrVietnameseTyping } from '../../components/ChoiceOrVietnameseTyping';
+import { formatJaWithKana } from '../../core/grader/format-term';
 import { getReadingByLesson } from '../../data/reading';
 import type { ReadingPassage, ReadingQuestion } from '../../types/curriculum';
 import type { ActiveNoteTarget } from '../../types/navigation';
@@ -101,26 +103,13 @@ function ReadingQuestionItem({
         Câu {qIdx + 1}: {q.promptJa}
       </p>
       <p className="text-[11px] text-[var(--ux-ink-2)]">{q.promptVi}</p>
-      <div className="grid gap-1.5 sm:grid-cols-2">
-        {q.options.map((opt, optIdx) => {
-          const cls =
-            picked !== undefined && optIdx === q.correctIndex
-              ? 'border-[var(--ux-mint)] bg-[var(--ux-mint)]/15 font-extrabold'
-              : picked === optIdx
-                ? 'border-[var(--ux-danger)] bg-[var(--ux-danger)]/15'
-                : 'border-[var(--ux-line)] bg-[var(--ux-surface-2)] hover:border-[var(--ux-accent)]';
-          return (
-            <button
-              key={optIdx}
-              type="button"
-              onClick={() => onPick(optIdx)}
-              className={`font-jp rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${cls}`}
-            >
-              {opt}
-            </button>
-          );
-        })}
-      </div>
+      <ChoiceOrVietnameseTyping
+        questionKey={q.id}
+        options={q.options}
+        correctIndex={q.correctIndex}
+        selected={picked ?? null}
+        onChooseIndex={onPick}
+      />
       {picked !== undefined && (
         <p
           className={`flex items-center gap-1 text-[11px] font-bold ${ok ? 'text-[var(--ux-mint)]' : 'text-[var(--ux-danger)]'}`}
@@ -146,7 +135,7 @@ function ReadingGlossaryChips({ passage }: { passage: ReadingPassage }) {
     <div className="flex flex-wrap gap-1.5">
       {passage.glossary.map((g) => (
         <span key={g.termJa} className="rounded-lg bg-[var(--ux-surface-2)] px-2 py-1 text-[11px]">
-          <strong className="font-jp">{g.termJa}</strong> ({g.kana}): {g.meaningVi}
+          <strong className="font-jp">{formatJaWithKana(g.termJa, g.kana)}</strong>: {g.meaningVi}
         </span>
       ))}
     </div>

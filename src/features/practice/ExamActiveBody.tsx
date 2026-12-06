@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck, Eye, EyeOff } from 'lucide-react';
 import type { SubmittedAnswerInput } from '../../core/exam/exam-grader';
+import { isVietnameseAnswerOptions } from '../../core/exam/vietnamese-answer';
 import { romajiToHiragana } from '../../core/grader/romaji-to-kana';
 import type { ExamPaper, ExamQuestion } from '../../types/exam';
 
@@ -47,6 +48,73 @@ function TextAnswerFields(p: {
   );
 }
 
+function ExamChoiceGrid(p: {
+  options: readonly string[];
+  answer: string;
+  onSelect: (opt: string) => void;
+}) {
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      {p.options.map((opt) => (
+        <button
+          key={opt}
+          type="button"
+          onClick={() => p.onSelect(opt)}
+          className={`font-jp rounded-xl border px-3 py-2 text-left text-xs font-semibold ${
+            p.answer === opt
+              ? 'border-[var(--ux-accent)] bg-[var(--ux-accent-soft)] text-[var(--ux-accent)]'
+              : 'border-[var(--ux-line)] bg-[var(--ux-surface-2)]'
+          }`}
+        >
+          {opt}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ExamVietnameseInputOrChoice(p: {
+  options: readonly string[];
+  answer: string;
+  onChange: (next: SubmittedAnswerInput) => void;
+}) {
+  const [showChoices, setShowChoices] = useState(false);
+  return (
+    <div className="space-y-2">
+      {showChoices ? (
+        <ExamChoiceGrid
+          options={p.options}
+          answer={p.answer}
+          onSelect={(opt) => p.onChange({ answer: opt })}
+        />
+      ) : (
+        <input
+          type="text"
+          value={p.answer}
+          onChange={(e) => p.onChange({ answer: e.target.value })}
+          placeholder="Nhập nghĩa tiếng Việt bằng bàn phím..."
+          className="w-full rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-2 text-xs font-semibold outline-none focus:border-[var(--ux-accent)]"
+        />
+      )}
+      <button
+        type="button"
+        onClick={() => setShowChoices((s) => !s)}
+        className="inline-flex items-center gap-1 rounded-lg border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-2.5 py-1 text-[11px] font-bold text-[var(--ux-accent)] hover:border-[var(--ux-accent)]"
+      >
+        {showChoices ? (
+          <>
+            <EyeOff className="h-3.5 w-3.5" /> Ẩn 4 đáp án • Quay lại gõ phím
+          </>
+        ) : (
+          <>
+            <Eye className="h-3.5 w-3.5" /> Không nhớ? Bật 4 đáp án chọn
+          </>
+        )}
+      </button>
+    </div>
+  );
+}
+
 function QuestionCard(p: {
   index: number;
   q: ExamQuestion;
@@ -54,6 +122,7 @@ function QuestionCard(p: {
   romajiEnabled: boolean;
   onChange: (next: SubmittedAnswerInput) => void;
 }) {
+  const hasViOptions = p.q.format === 'choice' && isVietnameseAnswerOptions(p.q.options);
   return (
     <div className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-3">
       <div className="flex items-center justify-between text-[11px] font-bold text-[var(--ux-accent)]">
@@ -64,22 +133,19 @@ function QuestionCard(p: {
       </div>
       <p className="font-jp whitespace-pre-line text-sm font-bold leading-relaxed">{p.q.prompt}</p>
       {p.q.format === 'choice' && p.q.options ? (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {p.q.options.map((opt) => (
-            <button
-              key={opt}
-              type="button"
-              onClick={() => p.onChange({ answer: opt })}
-              className={`font-jp rounded-xl border px-3 py-2 text-left text-xs font-semibold ${
-                p.val.answer === opt
-                  ? 'border-[var(--ux-accent)] bg-[var(--ux-accent-soft)] text-[var(--ux-accent)]'
-                  : 'border-[var(--ux-line)] bg-[var(--ux-surface-2)]'
-              }`}
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
+        hasViOptions ? (
+          <ExamVietnameseInputOrChoice
+            options={p.q.options}
+            answer={p.val.answer}
+            onChange={p.onChange}
+          />
+        ) : (
+          <ExamChoiceGrid
+            options={p.q.options}
+            answer={p.val.answer}
+            onSelect={(opt) => p.onChange({ answer: opt })}
+          />
+        )
       ) : (
         <TextAnswerFields
           q={p.q}

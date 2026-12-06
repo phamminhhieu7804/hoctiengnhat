@@ -6,6 +6,7 @@ import type {
   QuestionResult
 } from '../../types/exam';
 import { katakanaToHiragana, normalizeJapanese, normalizeVietnamese } from '../grader/normalize';
+import { isVietnameseAnswerOptions, matchVietnameseAnswerInput } from './vietnamese-answer';
 
 export interface SubmittedAnswerInput {
   readonly answer: string;
@@ -32,6 +33,14 @@ function isVietnameseMatch(userText: string, acceptedMeanings: readonly string[]
   });
 }
 
+function isChoiceCorrect(q: ExamQuestion, ans: string): boolean {
+  if (!ans) return false;
+  if (q.acceptedAnswers.some((a) => a.trim() === ans)) return true;
+  if (q.options?.some((o) => o.trim() === ans)) return false;
+  if (!isVietnameseAnswerOptions(q.options)) return false;
+  return matchVietnameseAnswerInput(ans, [...q.acceptedAnswers, ...(q.acceptedMeaningVi ?? [])]);
+}
+
 /**
  * Evaluates a single exam question across choice, Japanese fill, and dual Kanji reading/meaning formats.
  */
@@ -44,7 +53,7 @@ export function gradeExamQuestion(
 
   let isCorrect = false;
   if (q.format === 'choice') {
-    isCorrect = q.acceptedAnswers.some((a) => a.trim() === ans);
+    isCorrect = isChoiceCorrect(q, ans);
   } else if (q.format === 'fill') {
     isCorrect = isJapaneseMatch(ans, q.acceptedAnswers);
   } else {

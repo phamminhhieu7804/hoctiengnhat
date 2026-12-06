@@ -4,6 +4,7 @@ import { KANJI_DICTIONARY } from '../../data/kanji';
 import { ALL_READINGS } from '../../data/reading';
 import { ALL_VOCAB } from '../../data/vocab';
 import type { ExamPaper, ExamQuestion } from '../../types/exam';
+import { hasKanjiChar } from '../grader/format-term';
 import {
   buildKanjiRecognitionQuestion,
   buildVocabMeaningQuestion,
@@ -84,7 +85,7 @@ export function buildFullPlacementExam(targetLessonId: number): ExamPaper {
   const kanjiChars = collectUniqueScopedKanji(upToLesson);
 
   const vocabQs = scopedVocab.map((v, i) =>
-    v.kanji && i % 2 === 1
+    hasKanjiChar(v.kanji) && i % 2 === 1
       ? buildVocabReadingQuestion(v, `pl-vr-${v.id}`, i)
       : buildVocabMeaningQuestion(v, scopedVocab, `pl-vm-${v.id}`, i)
   );

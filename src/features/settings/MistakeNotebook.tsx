@@ -1,4 +1,5 @@
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { formatJaWithKana } from '../../core/grader/format-term';
 import { ALL_VOCAB } from '../../data/vocab';
 import type { VocabProgress } from '../../types/progress';
 
@@ -47,7 +48,7 @@ export function MistakeNotebook({ vocabProgress, onReviewMistakes }: MistakeNote
               className="flex items-center justify-between rounded-xl bg-[var(--color-bg-subtle)] px-3 py-2 text-xs"
             >
               <span className="font-jp font-bold text-[var(--color-text-primary)]">
-                {item.kanji ? `${item.kanji} (${item.kana})` : item.kana}
+                {formatJaWithKana(item.kanji, item.kana)}
               </span>
               <span className="font-mono-num font-bold text-[var(--color-danger)]">
                 Sai {vocabProgress[item.id]?.mistakeCount}×

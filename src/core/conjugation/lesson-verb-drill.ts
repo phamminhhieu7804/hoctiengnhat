@@ -1,5 +1,6 @@
 import { N5_VERB_CONJUGATIONS, type VerbConjugationItem } from '../../data/conjugation';
 import { getLessonGuide } from '../../data/guides';
+import { formatJaWithKana } from '../grader/format-term';
 import { classifyVerbHint } from './conjugation-engine';
 import {
   getLessonFormFocus,
@@ -39,7 +40,7 @@ export function groupLessonVerbs(lessonId: number): GroupedLessonVerbs {
 }
 
 function verbLabel(v: VerbConjugationItem): string {
-  return v.kanji ? `${v.kanji} (${v.masu})` : v.masu;
+  return formatJaWithKana(v.kanji, v.masu);
 }
 
 function buildWrongConjugations(
