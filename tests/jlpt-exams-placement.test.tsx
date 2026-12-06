@@ -6,6 +6,7 @@ import {
   buildLessonPlacementExam,
   getPlacementChecklist
 } from '../src/core/exam/jlpt-placement-builder';
+import { isVietnameseAnswerOptions } from '../src/core/exam/vietnamese-answer';
 import { getDerivedCompletedUnits } from '../src/core/planner/progress-sync';
 import { generateStudySchedule } from '../src/core/planner/schedule-engine';
 import { buildCurriculumCatalog } from '../src/core/planner/unit-catalog';
@@ -38,7 +39,26 @@ describe('JLPT N5 Reference & Scoped Mock Generator', () => {
       expect(p.questions.length).toBeGreaterThanOrEqual(25);
       expect(p.questions.some((q) => /Bài 1[5-9]|Bài 2[0-5]/.test(q.prompt))).toBe(false);
       expect(p.questions.some((q) => /Mondai 1 \(Đọc Kanji\)/.test(q.sectionLabel))).toBe(true);
+      expect(p.questions.some((q) => /Mondai 2 \(Chọn Kanji\)/.test(q.sectionLabel))).toBe(true);
       expect(p.questions.some((q) => /Mondai 2 \(Sắp xếp câu ★\)/.test(q.sectionLabel))).toBe(true);
+    }
+  });
+});
+
+describe('JLPT N5 Mondai 2 (Hiragana -> Choose Kanji)', () => {
+  it('builds authentic JLPT Mondai 2 (Hiragana -> Choose Kanji) without Hán Việt typing across all lessons', () => {
+    for (const lid of [1, 14, 25]) {
+      const paper = buildLessonPlacementExam(lid, 25);
+      const mondai2 = paper.questions.filter((q) => q.id.includes('-kj-'));
+      expect(mondai2.length).toBeGreaterThan(0);
+      for (const q of mondai2) {
+        expect(q.sectionLabel).toBe('Chữ Hán • Mondai 2 (Chọn Kanji)');
+        expect(q.prompt).not.toContain('Hán Việt');
+        expect(q.options).toHaveLength(4);
+        expect(q.options).toContain(q.acceptedAnswers[0]);
+        expect(isVietnameseAnswerOptions(q.options)).toBe(false);
+        expect(q.options?.every((o) => /[\u4e00-\u9faf]/.test(o))).toBe(true);
+      }
     }
   });
 });

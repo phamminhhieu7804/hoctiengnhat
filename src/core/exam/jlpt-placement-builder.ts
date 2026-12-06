@@ -6,11 +6,8 @@ import { ALL_VOCAB } from '../../data/vocab';
 import type { ExamPaper, ExamQuestion } from '../../types/exam';
 import type { LessonProgress } from '../../types/progress';
 import { hasKanjiChar } from '../grader/format-term';
-import {
-  buildKanjiRecognitionQuestion,
-  buildVocabMeaningQuestion,
-  buildVocabReadingQuestion
-} from './jlpt-n5-generator';
+import { buildVocabMeaningQuestion, buildVocabReadingQuestion } from './jlpt-n5-generator';
+import { buildMondai2ForKanjiChar } from './jlpt-mondai2-kanji';
 
 export interface PlacementLessonStatus {
   readonly lessonId: number;
@@ -157,8 +154,11 @@ export function buildLessonPlacementExam(lessonId: number, goalTargetLesson?: nu
       ? buildVocabReadingQuestion(v, `pl${lid}-vr-${v.id}`, i)
       : buildVocabMeaningQuestion(v, distractPool, `pl${lid}-vm-${v.id}`, i)
   );
+  const usedKanjiWords = new Set<string>();
   const kanjiQs = kanjiChars
-    .map((ch, i) => buildKanjiRecognitionQuestion(ch, kanjiChars, `pl${lid}-kj-${ch}`, i))
+    .map((ch, i) =>
+      buildMondai2ForKanjiChar(ch, lid, kanjiChars, `pl${lid}-kj-${ch}`, i, usedKanjiWords)
+    )
     .filter((x): x is ExamQuestion => x !== null);
   const grammarQs = buildLessonGrammarAndTrapQuestions(lid);
   const readingQs = buildLessonReadingQuestions(lid);

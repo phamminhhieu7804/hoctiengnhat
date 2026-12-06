@@ -1,12 +1,12 @@
 import { ALL_TRAP_DRILLS } from '../../data/grammar/trap-drills';
 import { getLessonGuide } from '../../data/guides';
-import { KANJI_DICTIONARY } from '../../data/kanji';
 import { ALL_READINGS } from '../../data/reading';
 import { ALL_SENTENCES } from '../../data/sentences';
 import { ALL_VOCAB } from '../../data/vocab';
 import type { ExamPaper, ExamQuestion } from '../../types/exam';
 import type { VocabItem } from '../../types/vocab';
 import { formatJaWithKana, hasKanjiChar, stripBracketHint } from '../grader/format-term';
+import { buildMondai2FromVocab } from './jlpt-mondai2-kanji';
 
 function makePhoneticDistractors(reading: string, seed: number): string[] {
   const swaps: ReadonlyArray<[string, string]> = [
@@ -99,41 +99,6 @@ export function buildVocabMeaningQuestion(
   };
 }
 
-export function buildKanjiRecognitionQuestion(
-  char: string,
-  poolChars: readonly string[],
-  id: string,
-  idx: number
-): ExamQuestion | null {
-  const entry = KANJI_DICTIONARY.find((k) => k.char === char);
-  if (!entry) return null;
-  const readingHint = entry.kunyomi[0] ?? entry.onyomi[0] ?? '';
-  const target = `${entry.hanViet} — ${entry.meaningVi}`;
-  const wrongs: string[] = [];
-  for (let i = 0; i < KANJI_DICTIONARY.length && wrongs.length < 3; i++) {
-    const pickChar = poolChars[(idx + i * 5) % poolChars.length];
-    const k =
-      KANJI_DICTIONARY.find((x) => x.char === pickChar) ??
-      KANJI_DICTIONARY[(i * 13 + idx) % KANJI_DICTIONARY.length];
-    const lbl = `${k.hanViet} — ${k.meaningVi}`;
-    if (k.char !== char && !wrongs.includes(lbl)) wrongs.push(lbl);
-  }
-  const pos = (idx * 2 + 1) % 4;
-  const opts = [...wrongs];
-  opts.splice(pos, 0, target);
-  return {
-    id,
-    sectionLabel: 'Chữ Hán • Mondai 2 (Hán Việt & Âm đọc)',
-    format: 'choice',
-    prompt: `Chữ Hán 【${entry.char}】 (âm ${readingHint}) mang âm Hán Việt & nghĩa nào?`,
-    options: opts,
-    acceptedAnswers: [target],
-    acceptedMeaningVi: [target, entry.hanViet, entry.meaningVi],
-    canonicalDisplay: `${entry.char}: ${target}`,
-    explanationVi: `${entry.char} [${entry.hanViet}] = ${entry.meaningVi} (On: ${entry.onyomi.join('・') || '-'}; Kun: ${entry.kunyomi.join('・') || '-'}).`
-  };
-}
-
 function buildSectionQuestionsForSet(maxLesson: number, setIdx: number): ExamQuestion[] {
   const scopedVocab = ALL_VOCAB.filter((v) => v.lessonId <= maxLesson);
   const kanjiVocab = scopedVocab.filter((v) => v.kanji && /[\u4e00-\u9faf]/.test(v.kanji));
@@ -142,6 +107,11 @@ function buildSectionQuestionsForSet(maxLesson: number, setIdx: number): ExamQue
   for (let i = 0; i < 6 && kanjiVocab.length > 0; i++) {
     const v = kanjiVocab[(setIdx * 17 + i * 5) % kanjiVocab.length];
     out.push(buildVocabReadingQuestion(v, `n5s${setIdx}-m1-${i}`, setIdx * 10 + i));
+  }
+  for (let i = 0; i < 5 && kanjiVocab.length > 0; i++) {
+    const v = kanjiVocab[(setIdx * 19 + i * 7 + 3) % kanjiVocab.length];
+    const q = buildMondai2FromVocab(v, [], `n5s${setIdx}-m2-${i}`, setIdx * 10 + i, maxLesson);
+    if (q) out.push(q);
   }
   const meaningPool = kanjiVocab.length >= 6 ? kanjiVocab : scopedVocab;
   for (let i = 0; i < 6 && meaningPool.length > 0; i++) {
