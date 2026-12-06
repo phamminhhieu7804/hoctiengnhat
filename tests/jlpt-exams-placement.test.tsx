@@ -136,3 +136,22 @@ describe('Task 3 Ôn thi N5 Hub, Sequential Roadmap Checklist & Proctored Anti-C
     ).toBeInTheDocument();
   });
 });
+
+describe('Roadmap Locked Cards & Unlock Modal', () => {
+  beforeEach(resetStorage);
+
+  it('locks lesson cards > unlockedUpToLesson and opens unlock test modal when clicked', async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
+    fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
+    await waitFor(() => expect(screen.getByText('Bài 2')).toBeInTheDocument());
+
+    expect(screen.getAllByText('Đã khóa')).toHaveLength(24);
+    fireEvent.click(screen.getByText('Bài 2'));
+    expect(screen.getByText('Bài 2 đang khóa')).toBeInTheDocument();
+    expect(screen.queryByText(/Tổng quan Từ vựng/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Làm Test Bài 1 \(/i }));
+    expect(screen.getByText(/Test Đầy Đủ Bài 1 \(Mở khóa lộ trình → Bài 2\)/i)).toBeInTheDocument();
+  });
+});

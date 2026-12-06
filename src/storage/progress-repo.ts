@@ -63,7 +63,9 @@ export function mergeStudyStateWithDefaults(
     masteredVerbLessons: raw.masteredVerbLessons ?? [],
     completedReadingIds: raw.completedReadingIds ?? [],
     passedTrapDrillIds: raw.passedTrapDrillIds ?? [],
-    passedLessonTestIds: raw.passedLessonTestIds ?? []
+    passedLessonTestIds: raw.passedLessonTestIds ?? [],
+    activeStartLesson: raw.activeStartLesson ?? empty.activeStartLesson,
+    unlockedUpToLesson: raw.unlockedUpToLesson ?? empty.unlockedUpToLesson
   };
 }
 

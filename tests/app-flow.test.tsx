@@ -1,11 +1,22 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
+import { createInitialDatabaseState } from '../src/storage/defaults';
+import * as progressRepo from '../src/storage/progress-repo';
 
 function resetStorage() {
+  vi.restoreAllMocks();
   if (typeof window !== 'undefined' && typeof window.localStorage?.clear === 'function') {
     window.localStorage.clear();
   }
+}
+
+function seedUnlockedLesson14() {
+  vi.spyOn(progressRepo, 'loadStudyDatabase').mockResolvedValueOnce({
+    ...createInitialDatabaseState(),
+    unlockedUpToLesson: 14,
+    activeStartLesson: 14
+  });
 }
 
 describe('App E2E Flow: Planner Weekly View & Theme', () => {
@@ -25,8 +36,10 @@ describe('App E2E Flow: Planner Weekly View & Theme', () => {
 
 describe('App E2E Flow: Quick Notes & Synced Roadmap', () => {
   beforeEach(resetStorage);
+  afterEach(() => vi.restoreAllMocks());
 
   it('creates note and opens Lesson 14 Phase 1 Verbs + Phase 2 Grammar/Reading/Traps + Step 3 Pass', async () => {
+    seedUnlockedLesson14();
     render(<App />);
     await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
 
@@ -42,7 +55,7 @@ describe('App E2E Flow: Quick Notes & Synced Roadmap', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
     await waitFor(() => expect(screen.getByText('Lộ trình Minna N5 • 25 Bài')).toBeInTheDocument());
 
-    fireEvent.click(screen.getByText('Bài 14'));
+    fireEvent.click(screen.getByRole('button', { name: /^Bài 14\b/i }));
     await waitFor(() => expect(screen.getByText(/Tiến độ đồng bộ lộ trình/i)).toBeInTheDocument());
     expect(screen.getByText(/Tổng quan Từ vựng \(45 từ\) & Kanji/i)).toBeInTheDocument();
     expect(screen.getByText(/Toàn bộ Kanji trong bài/i)).toBeInTheDocument();
@@ -74,13 +87,17 @@ describe('App E2E Flow: Quick Notes & Synced Roadmap', () => {
 
 describe('App E2E Flow: 2-Step Verb Rule Drill', () => {
   beforeEach(resetStorage);
+  afterEach(() => vi.restoreAllMocks());
 
   it('opens 2-step Romaji/Japanese verb typing drill directly from Lesson 14 Thể て grammar card', async () => {
+    seedUnlockedLesson14();
     render(<App />);
     await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
     fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
-    await waitFor(() => expect(screen.getByText('Bài 14')).toBeInTheDocument());
-    fireEvent.click(screen.getByText('Bài 14'));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /^Bài 14\b/i })).toBeInTheDocument()
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Bài 14\b/i }));
     fireEvent.click(screen.getByRole('button', { name: '2. Động từ, Ngữ pháp & Đọc hiểu' }));
 
     const launchBtn = screen.getAllByRole('button', { name: /Luyện gõ chia Thể て \(Vて\)/i })[0];
