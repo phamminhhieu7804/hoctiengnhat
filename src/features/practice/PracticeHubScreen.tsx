@@ -8,12 +8,14 @@ import {
   Sparkles
 } from 'lucide-react';
 import { ALL_EXAMS } from '../../data/exams';
-import { KANJI_DICTIONARY } from '../../data/kanji';
+import { KANJI_DICTIONARY, KANJI_MAP } from '../../data/kanji';
+import { VOCAB_BY_LESSON } from '../../data/vocab';
 import type { StudyDatabaseState } from '../../types/progress';
 import { KanjiScreen } from '../kanji/KanjiScreen';
 import { TranslationScreen } from '../translation/TranslationScreen';
 import { ConjugationLabScreen } from './ConjugationLabScreen';
 import { KaiwaHubScreen } from './KaiwaHubScreen';
+import { VocabSummaryHub } from './VocabSummaryHub';
 
 type SubTabId = 'srs' | 'kanji' | 'translate' | 'conjugate' | 'kaiwa' | 'exams';
 
@@ -85,36 +87,9 @@ function ExamBankList({
   );
 }
 
-function SrsLandingPanel({ dueCount, onStart }: { dueCount: number; onStart: () => void }) {
-  return (
-    <div className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-5 space-y-3">
-      <h3 className="text-base font-extrabold">Ôn tập ngắt quãng SRS (Spaced Repetition)</h3>
-      <p className="text-xs text-[var(--ux-ink-2)]">
-        Hiện có <strong>{dueCount}</strong> từ vựng đến hạn ôn hôm nay.
-      </p>
-      <button
-        type="button"
-        disabled={dueCount === 0}
-        onClick={onStart}
-        className="rounded-xl bg-[var(--ux-accent)] px-4 py-2.5 text-xs font-bold text-[var(--ux-accent-ink)] disabled:opacity-40"
-      >
-        {dueCount > 0 ? `Bắt đầu ôn ${dueCount} thẻ` : 'Không có thẻ đến hạn'}
-      </button>
-    </div>
-  );
-}
-
-function TabStrip({
-  tab,
-  dueCount,
-  onTab
-}: {
-  tab: SubTabId;
-  dueCount: number;
-  onTab: (t: SubTabId) => void;
-}) {
+function TabStrip({ tab, onTab }: { tab: SubTabId; onTab: (t: SubTabId) => void }) {
   const labels: Record<SubTabId, string> = {
-    srs: `Ôn SRS (${dueCount})`,
+    srs: 'Tổng hợp từ vựng',
     conjugate: '5 Thể & Lượng từ',
     kanji: `Kanji (${KANJI_DICTIONARY.length})`,
     translate: 'Dịch câu (25 bài)',
@@ -148,9 +123,18 @@ export function PracticeHubScreen(props: PracticeHubScreenProps) {
   };
   return (
     <div className="space-y-4">
-      <TabStrip tab={tab} dueCount={props.dueVocabCount} onTab={handleTab} />
+      <TabStrip tab={tab} onTab={handleTab} />
       {tab === 'srs' && (
-        <SrsLandingPanel dueCount={props.dueVocabCount} onStart={props.onStartDueReview} />
+        <VocabSummaryHub
+          minLesson={1}
+          maxLesson={25}
+          initialLesson={props.initialLesson}
+          dueVocabCount={props.dueVocabCount}
+          romajiEnabled={props.state.settings.romajiImeEnabled}
+          vocabByLesson={VOCAB_BY_LESSON}
+          lookupHanViet={(char) => KANJI_MAP.get(char)?.hanViet}
+          onStartDueReview={props.onStartDueReview}
+        />
       )}
       {tab === 'conjugate' && (
         <ConjugationLabScreen romajiEnabled={props.state.settings.romajiImeEnabled} />
