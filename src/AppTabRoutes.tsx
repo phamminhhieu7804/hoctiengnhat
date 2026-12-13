@@ -23,11 +23,12 @@ function PracticeRouteView({ p }: { p: MainRouteProps }) {
     });
   return (
     <PracticeHubScreen
-      key={`${p.practiceRoute.subTab}-${p.practiceRoute.lessonId ?? 'all'}`}
+      key={`${p.practiceRoute.subTab}-${p.practiceRoute.lessonId ?? 'all'}-${p.practiceRoute.kanjiMode ?? 'default'}`}
       state={p.store.state}
       dueVocabCount={p.dueVocab.length}
       initialSubTab={p.practiceRoute.subTab}
       initialLesson={p.practiceRoute.lessonId}
+      initialKanjiMode={p.practiceRoute.kanjiMode}
       onChangeSubTab={(subTab) => p.onSetPracticeRoute({ ...p.practiceRoute, subTab })}
       onStartDueReview={onDue}
       onRecordKanji={p.store.recordKanjiAnswer}

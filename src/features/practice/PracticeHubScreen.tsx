@@ -8,7 +8,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { ALL_EXAMS } from '../../data/exams';
-import { KANJI_DICTIONARY, KANJI_MAP } from '../../data/kanji';
+import { KANJI_MAP, N5_CORE_KANJI } from '../../data/kanji';
 import { VOCAB_BY_LESSON } from '../../data/vocab';
 import type { StudyDatabaseState } from '../../types/progress';
 import { KanjiScreen } from '../kanji/KanjiScreen';
@@ -24,6 +24,7 @@ interface PracticeHubScreenProps {
   readonly dueVocabCount: number;
   readonly initialSubTab?: SubTabId;
   readonly initialLesson?: number;
+  readonly initialKanjiMode?: 'study' | 'exercise' | 'quiz' | 'radicals';
   readonly onChangeSubTab?: (subTab: SubTabId) => void;
   readonly onStartDueReview: () => void;
   readonly onRecordKanji: (char: string, ok: boolean) => void;
@@ -91,7 +92,7 @@ function TabStrip({ tab, onTab }: { tab: SubTabId; onTab: (t: SubTabId) => void 
   const labels: Record<SubTabId, string> = {
     srs: 'Tổng hợp từ vựng',
     conjugate: '5 Thể & Lượng từ',
-    kanji: `Kanji (${KANJI_DICTIONARY.length})`,
+    kanji: `Kanji (${N5_CORE_KANJI.length})`,
     translate: 'Dịch câu (25 bài)',
     kaiwa: 'Kaiwa & AI (25 bài)',
     exams: 'Đề thi (52 đề)'
@@ -142,7 +143,9 @@ export function PracticeHubScreen(props: PracticeHubScreenProps) {
       {tab === 'kanji' && (
         <KanjiScreen
           initialLesson={props.initialLesson ?? 'all'}
+          initialMode={props.initialKanjiMode}
           romajiEnabled={props.state.settings.romajiImeEnabled}
+          lessonProgress={props.state.lessonProgress}
           onRecordKanji={props.onRecordKanji}
           onLessonKanjiPassed={props.onLessonKanjiPassed}
         />

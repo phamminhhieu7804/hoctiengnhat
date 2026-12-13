@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BookOpen, ChevronDown, ChevronUp, Languages } from 'lucide-react';
 import { AudioButton } from '../../components/AudioButton';
-import { getKanjiByLesson } from '../../data/kanji';
+import { getN5KanjiByLesson } from '../../data/kanji';
 import type { KanjiEntry } from '../../types/kanji';
 import type { VocabItem } from '../../types/vocab';
 
@@ -49,14 +49,14 @@ function KanjiPreviewGrid({
     <div className="space-y-2 border-t border-[var(--ux-line)] pt-3">
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--ux-accent)]">
-          <Languages className="h-3.5 w-3.5" /> Toàn bộ Kanji trong bài ({kanjiList.length} chữ)
+          <Languages className="h-3.5 w-3.5" /> Toàn bộ Kanji trong bài ({kanjiList.length} chữ N5)
         </span>
         <button
           type="button"
           onClick={onOpenKanji}
           className="text-[11px] font-bold text-[var(--ux-accent)] hover:underline"
         >
-          Luyện viết & Bộ thủ →
+          Làm bài tập Kanji →
         </button>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -137,7 +137,7 @@ export function LessonVocabKanjiPreview({
   onOpenKanji
 }: LessonVocabKanjiPreviewProps) {
   const [expanded, setExpanded] = useState(true);
-  const kanjiList = getKanjiByLesson(lessonId);
+  const kanjiList = getN5KanjiByLesson(lessonId);
 
   return (
     <section className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-3">

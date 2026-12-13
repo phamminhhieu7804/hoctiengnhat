@@ -16,8 +16,21 @@ import {
   KANJI_LOOKALIKE_TRAPS,
   KANJI_RADICAL_NOTES
 } from './kanji-g10';
+import {
+  N5_CORE_KANJI_BY_LESSON,
+  N5_CORE_KANJI_CHARS,
+  N5_CORE_KANJI_SET,
+  N5_KANJI_PRIMARY_LESSON
+} from './n5-core-kanji';
 
-export { KANJI_LOOKALIKE_TRAPS, KANJI_RADICAL_NOTES };
+export {
+  KANJI_LOOKALIKE_TRAPS,
+  KANJI_RADICAL_NOTES,
+  N5_CORE_KANJI_BY_LESSON,
+  N5_CORE_KANJI_CHARS,
+  N5_CORE_KANJI_SET,
+  N5_KANJI_PRIMARY_LESSON
+};
 
 export const KANJI_DICTIONARY: readonly KanjiEntry[] = [
   ...KANJI_GROUP_1,
@@ -35,6 +48,25 @@ export const KANJI_DICTIONARY: readonly KanjiEntry[] = [
 export const KANJI_MAP: ReadonlyMap<string, KanjiEntry> = new Map(
   KANJI_DICTIONARY.map((entry) => [entry.char, entry])
 );
+
+/**
+ * Curated 214 core N5 Kanji curriculum (Minna no Nihongo I / JLPT N5 standard).
+ */
+export const N5_CORE_KANJI: readonly KanjiEntry[] = N5_CORE_KANJI_CHARS.map((ch) =>
+  KANJI_MAP.get(ch)
+).filter((e): e is KanjiEntry => Boolean(e));
+
+export function isN5CoreKanji(char: string): boolean {
+  return N5_CORE_KANJI_SET.has(char);
+}
+
+/**
+ * Returns the core N5 Kanji characters introduced in a specific lesson (1..25).
+ */
+export function getN5KanjiByLesson(lessonId: number): KanjiEntry[] {
+  const chars = N5_CORE_KANJI_BY_LESSON[lessonId] ?? [];
+  return chars.map((ch) => KANJI_MAP.get(ch)).filter((e): e is KanjiEntry => Boolean(e));
+}
 
 /**
  * Returns all Kanji entries introduced or used in a specific lesson (1..25).

@@ -1,7 +1,7 @@
 import { LESSON_EXAMS } from '../../data/exams';
 import { ALL_TRAP_DRILLS } from '../../data/grammar/trap-drills';
 import { getLessonGuide } from '../../data/guides';
-import { KANJI_DICTIONARY } from '../../data/kanji';
+import { N5_CORE_KANJI_BY_LESSON, N5_CORE_KANJI_SET } from '../../data/kanji';
 import { ALL_READINGS } from '../../data/reading';
 import { ALL_SENTENCES } from '../../data/sentences';
 import { ALL_VOCAB } from '../../data/vocab';
@@ -83,14 +83,13 @@ export function getPlacementChecklist(
 }
 
 function collectLessonUniqueKanji(lessonId: number): string[] {
-  const seen = new Set<string>();
-  const validSet = new Set(KANJI_DICTIONARY.map((k) => k.char));
+  const seen = new Set<string>(N5_CORE_KANJI_BY_LESSON[lessonId] ?? []);
   const coreChars = getLessonGuide(lessonId)?.coreKanjiChars ?? [];
-  for (const ch of coreChars) if (validSet.has(ch)) seen.add(ch);
+  for (const ch of coreChars) if (N5_CORE_KANJI_SET.has(ch)) seen.add(ch);
   for (const v of ALL_VOCAB) {
     if (v.lessonId !== lessonId) continue;
     const text = [v.kanji ?? '', ...(v.altJapanese ?? [])].join('');
-    for (const ch of text) if (validSet.has(ch)) seen.add(ch);
+    for (const ch of text) if (N5_CORE_KANJI_SET.has(ch)) seen.add(ch);
   }
   return [...seen];
 }

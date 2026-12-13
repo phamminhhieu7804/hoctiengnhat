@@ -30,6 +30,7 @@ export interface ActiveSessionConfig {
 export interface PracticeRouteState {
   readonly subTab: 'srs' | 'kanji' | 'translate' | 'conjugate' | 'kaiwa' | 'exams';
   readonly lessonId?: number;
+  readonly kanjiMode?: 'study' | 'exercise' | 'quiz' | 'radicals';
 }
 export interface MainRouteProps {
   store: ReturnType<typeof useStudyStore>;
@@ -64,9 +65,12 @@ export interface MainRouteProps {
 
 function makeLessonActions(p: MainRouteProps, lid: number) {
   const { state } = p.store;
-  const openPr = (subTab: 'kanji' | 'translate') => {
+  const openPr = (
+    subTab: 'kanji' | 'translate',
+    kanjiMode?: 'study' | 'exercise' | 'quiz' | 'radicals'
+  ) => {
     p.onSetLesson(null);
-    p.onSetPracticeRoute({ subTab, lessonId: lid });
+    p.onSetPracticeRoute({ subTab, lessonId: lid, kanjiMode });
     p.onSetTab('practice');
   };
   const makeSession = (
@@ -117,7 +121,7 @@ function LessonDetailRoute({ p, lid }: { p: MainRouteProps; lid: number }) {
       onToggleFurigana={act.toggleFuri}
       onStartChunk={act.onChunk}
       onStartFullLesson={act.onFull}
-      onOpenKanji={() => act.openPr('kanji')}
+      onOpenKanji={(_lid, mode) => act.openPr('kanji', mode)}
       onOpenSentences={() => act.openPr('translate')}
       onOpenExam={p.onSetExam}
       onQuickNote={p.onOpenNote}

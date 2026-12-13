@@ -136,4 +136,25 @@ describe('App E2E Flow: Standalone Kaiwa & Culture Hub', () => {
     expect(screen.queryByText(/Xuất JSON/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Nhập JSON/i)).not.toBeInTheDocument();
   });
+
+  it('shows 214 core N5 Kanji and runs interactive per-lesson Kanji exercises', async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
+    fireEvent.click(screen.getAllByRole('button', { name: 'Luyện tập' })[0]);
+    const kanjiTabBtn = await screen.findByRole('button', { name: 'Kanji (214)' });
+    fireEvent.click(kanjiTabBtn);
+    expect(screen.getByText(/214 chữ Hán chuẩn N5/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Bài 1\b/i }));
+    expect(screen.getByText(/9 chữ Hán chuẩn N5/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Bài tập' }));
+    expect(screen.getByText(/Bài tập Bài 1 • Câu 1\/12/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hán Việt' }));
+    expect(screen.getByText(/Bài tập Bài 1 • Câu 1\/9/i)).toBeInTheDocument();
+    const firstChoice = screen.getAllByRole('button').find((b) => /—/.test(b.textContent ?? ''));
+    expect(firstChoice).toBeDefined();
+    fireEvent.click(firstChoice!);
+    expect(screen.getByRole('button', { name: /Câu tiếp theo/i })).toBeInTheDocument();
+  });
 });

@@ -45,7 +45,7 @@ function SampleVocabList({ samples }: { samples: readonly VocabItem[] }) {
   return (
     <div className="space-y-1.5">
       <p className="text-[11px] font-bold uppercase text-[var(--color-text-secondary)]">
-        Từ vựng mẫu trong 13 bài
+        Từ vựng mẫu (25 bài N5)
       </p>
       {samples.map((s) => (
         <div

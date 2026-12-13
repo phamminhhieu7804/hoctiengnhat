@@ -1,6 +1,6 @@
 import { ProgressBar } from '../../components/ProgressBar';
 import { SkyThemeToggle } from '../../components/SkyThemeToggle';
-import { KANJI_DICTIONARY } from '../../data/kanji';
+import { N5_CORE_KANJI } from '../../data/kanji';
 import { ALL_SENTENCES } from '../../data/sentences';
 import { ALL_VOCAB } from '../../data/vocab';
 import type { AppSettings, StudyDatabaseState } from '../../types/progress';
@@ -52,7 +52,7 @@ function ToggleRow({
 function OverviewGrid({ db }: { db: StudyDatabaseState }) {
   const learned = ALL_VOCAB.filter((v) => (db.vocabProgress[v.id]?.srsLevel ?? 0) >= 1).length;
   const deep = ALL_VOCAB.filter((v) => (db.vocabProgress[v.id]?.srsLevel ?? 0) >= 4).length;
-  const kanjiDone = KANJI_DICTIONARY.filter((k) => db.kanjiProgress[k.char]?.passed).length;
+  const kanjiDone = N5_CORE_KANJI.filter((k) => db.kanjiProgress[k.char]?.passed).length;
   const sentDone = Object.values(db.lessonProgress).reduce(
     (acc, lp) => acc + lp.passedSentenceIds.length,
     0
@@ -73,7 +73,7 @@ function OverviewGrid({ db }: { db: StudyDatabaseState }) {
         </div>
         <div className="rounded-xl bg-[var(--color-bg-subtle)] p-2.5">
           <p className="font-mono-num text-lg font-extrabold">
-            {kanjiDone}/{KANJI_DICTIONARY.length}
+            {kanjiDone}/{N5_CORE_KANJI.length}
           </p>
           <p className="text-[11px] text-[var(--color-text-secondary)]">Chữ Hán đã đạt</p>
         </div>

@@ -1,94 +1,35 @@
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { KANJI_DICTIONARY, getKanjiByLesson, getSampleVocabForKanji } from '../../data/kanji';
+import {
+  KANJI_DICTIONARY,
+  N5_CORE_KANJI,
+  getKanjiByLesson,
+  getN5KanjiByLesson,
+  getSampleVocabForKanji
+} from '../../data/kanji';
 import type { KanjiEntry } from '../../types/kanji';
+import type { LessonProgress } from '../../types/progress';
 import { KanjiDetailCard } from './KanjiDetailCard';
+import { KanjiExercisePanel } from './KanjiExercisePanel';
 import { KanjiQuizPanel } from './KanjiQuizPanel';
 import { KanjiRadicalsPanel } from './KanjiRadicalsPanel';
+import {
+  KanjiHeader,
+  KanjiSearchInput,
+  LessonFilterChips,
+  type KanjiScope,
+  type KanjiScreenMode
+} from './KanjiScreenControls';
+
+export type { KanjiScreenMode };
 
 interface KanjiScreenProps {
   readonly initialLesson: number | 'all';
+  readonly initialMode?: KanjiScreenMode;
   readonly romajiEnabled: boolean;
+  readonly lessonProgress?: Readonly<Record<number, LessonProgress>>;
   readonly onRecordKanji: (char: string, isCorrect: boolean) => void;
   readonly onLessonKanjiPassed: (lessonId: number) => void;
-}
-
-function LessonFilterChips({
-  selected,
-  onSelect
-}: {
-  selected: number | 'all';
-  onSelect: (v: number | 'all') => void;
-}) {
-  const options: (number | 'all')[] = ['all', ...Array.from({ length: 25 }, (_, i) => i + 1)];
-  return (
-    <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
-      {options.map((opt) => (
-        <button
-          key={opt}
-          type="button"
-          onClick={() => onSelect(opt)}
-          className={`min-h-9 shrink-0 rounded-xl px-3 text-xs font-bold ${selected === opt ? 'bg-[var(--color-brand-primary)] text-[var(--color-text-on-primary)]' : 'border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)]'}`}
-        >
-          {opt === 'all' ? `Tất cả (${KANJI_DICTIONARY.length})` : `Bài ${opt}`}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function KanjiHeader({
-  count,
-  mode,
-  onChangeMode
-}: {
-  count: number;
-  mode: 'study' | 'quiz' | 'radicals';
-  onChangeMode: (m: 'study' | 'quiz' | 'radicals') => void;
-}) {
-  return (
-    <header className="flex items-center justify-between gap-2">
-      <div className="min-w-0">
-        <h1 className="text-xl font-extrabold text-[var(--color-text-primary)]">Luyện Chữ Hán</h1>
-        <p className="text-xs text-[var(--color-text-secondary)]">
-          {count} chữ Hán • On, Kun & Hán Việt
-        </p>
-      </div>
-      <div className="flex shrink-0 rounded-xl bg-[var(--color-bg-subtle)] p-1">
-        {(
-          [
-            { id: 'study', label: 'Thẻ học' },
-            { id: 'radicals', label: 'Bộ thủ & Bẫy' },
-            { id: 'quiz', label: 'Kiểm tra' }
-          ] as const
-        ).map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => onChangeMode(m.id)}
-            className={`min-h-8 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold ${mode === m.id ? 'bg-[var(--color-bg-surface)] text-[var(--color-brand-primary)] shadow-xs' : 'text-[var(--color-text-secondary)]'}`}
-          >
-            {m.label}
-          </button>
-        ))}
-      </div>
-    </header>
-  );
-}
-
-function KanjiSearchInput({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return (
-    <div className="relative">
-      <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-[var(--color-text-secondary)]" />
-      <input
-        type="search"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder="Tìm Kanji, âm Hán Việt hoặc nghĩa..."
-        className="min-h-10 w-full rounded-xl border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] pl-9 pr-3 text-xs"
-      />
-    </div>
-  );
 }
 
 function KanjiPager({
@@ -127,8 +68,15 @@ function KanjiPager({
   );
 }
 
-function filterEntries(lesson: number | 'all', query: string): KanjiEntry[] {
-  const base = lesson === 'all' ? [...KANJI_DICTIONARY] : getKanjiByLesson(lesson);
+function filterEntries(lesson: number | 'all', scope: KanjiScope, query: string): KanjiEntry[] {
+  const base =
+    scope === 'n5'
+      ? lesson === 'all'
+        ? [...N5_CORE_KANJI]
+        : getN5KanjiByLesson(lesson)
+      : lesson === 'all'
+        ? [...KANJI_DICTIONARY]
+        : getKanjiByLesson(lesson);
   const raw = query.trim();
   const q = raw.toLowerCase();
   if (!q) return base;
@@ -177,52 +125,135 @@ function KanjiStudyStage({
   );
 }
 
-/**
- * Kanji training workspace featuring flashcard study, lookup, and On/Kun/Han-Viet testing.
- */
-export function KanjiScreen(props: KanjiScreenProps) {
+interface KanjiBodyProps {
+  mode: KanjiScreenMode;
+  lesson: number | 'all';
+  scope: KanjiScope;
+  query: string;
+  list: KanjiEntry[];
+  idx: number;
+  revealed: boolean;
+  romajiEnabled: boolean;
+  lessonProgress?: Readonly<Record<number, LessonProgress>>;
+  setIdx: (fn: (n: number) => number) => void;
+  setRevealed: (fn: (r: boolean) => boolean) => void;
+  onSelectLesson: (v: number | 'all') => void;
+  onRecordKanji: (char: string, ok: boolean) => void;
+  onPassedAll: () => void;
+}
+
+function KanjiBodyStage(p: KanjiBodyProps) {
+  if (p.mode === 'radicals') return <KanjiRadicalsPanel />;
+  if (p.mode === 'study') {
+    return (
+      <KanjiStudyStage
+        list={p.list}
+        idx={p.idx}
+        setIdx={p.setIdx}
+        revealed={p.revealed}
+        setRevealed={p.setRevealed}
+      />
+    );
+  }
+  if (p.mode === 'exercise') {
+    const passed =
+      typeof p.lesson === 'number' && Boolean(p.lessonProgress?.[p.lesson]?.passedKanji);
+    return (
+      <KanjiExercisePanel
+        key={`ex-${p.lesson}-${p.scope}-${p.query}`}
+        lesson={p.lesson}
+        entries={p.list}
+        romajiEnabled={p.romajiEnabled}
+        isLessonPassed={passed}
+        onRecordKanji={p.onRecordKanji}
+        onPassedAll={p.onPassedAll}
+        onGoNextLesson={() => {
+          if (typeof p.lesson === 'number' && p.lesson < 25) p.onSelectLesson(p.lesson + 1);
+        }}
+      />
+    );
+  }
+  return (
+    <KanjiQuizPanel
+      key={`qz-${p.lesson}-${p.scope}-${p.query}`}
+      entries={p.list}
+      romajiEnabled={p.romajiEnabled}
+      onRecordKanji={p.onRecordKanji}
+      onPassedAll={p.onPassedAll}
+    />
+  );
+}
+
+function useKanjiScreenState(props: KanjiScreenProps) {
   const [lesson, setLesson] = useState<number | 'all'>(props.initialLesson);
-  const [mode, setMode] = useState<'study' | 'quiz' | 'radicals'>('study');
+  const [scope, setScope] = useState<KanjiScope>('n5');
+  const [mode, setMode] = useState<KanjiScreenMode>(props.initialMode ?? 'study');
   const [query, setQuery] = useState('');
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(true);
-  const list = useMemo(() => filterEntries(lesson, query), [lesson, query]);
+  const list = useMemo(() => filterEntries(lesson, scope, query), [lesson, scope, query]);
   const selectLesson = (v: number | 'all') => {
     setLesson(v);
     setIdx(0);
   };
-  const changeQuery = (v: string) => {
-    setQuery(v);
-    setIdx(0);
+  const bodyProps: KanjiBodyProps = {
+    mode,
+    lesson,
+    scope,
+    query,
+    list,
+    idx,
+    revealed,
+    romajiEnabled: props.romajiEnabled,
+    lessonProgress: props.lessonProgress,
+    setIdx,
+    setRevealed,
+    onSelectLesson: selectLesson,
+    onRecordKanji: props.onRecordKanji,
+    onPassedAll: () => typeof lesson === 'number' && props.onLessonKanjiPassed(lesson)
   };
-  const passLesson = () => {
-    if (typeof lesson === 'number') props.onLessonKanjiPassed(lesson);
+  return {
+    lesson,
+    scope,
+    mode,
+    query,
+    list,
+    bodyProps,
+    setMode,
+    selectLesson,
+    changeScope: (s: KanjiScope) => {
+      setScope(s);
+      setIdx(0);
+    },
+    changeQuery: (v: string) => {
+      setQuery(v);
+      setIdx(0);
+    }
   };
+}
 
+/**
+ * Kanji training workspace featuring 214 core N5 Kanji, per-lesson exercises, and strict testing.
+ */
+export function KanjiScreen(props: KanjiScreenProps) {
+  const st = useKanjiScreenState(props);
   return (
     <div className="space-y-3.5">
-      <KanjiHeader count={list.length} mode={mode} onChangeMode={setMode} />
-      <LessonFilterChips selected={lesson} onSelect={selectLesson} />
-      <KanjiSearchInput value={query} onChange={changeQuery} />
-      {mode === 'radicals' ? (
-        <KanjiRadicalsPanel />
-      ) : mode === 'study' ? (
-        <KanjiStudyStage
-          list={list}
-          idx={idx}
-          setIdx={setIdx}
-          revealed={revealed}
-          setRevealed={setRevealed}
-        />
-      ) : (
-        <KanjiQuizPanel
-          key={`${lesson}-${query}`}
-          entries={list}
-          romajiEnabled={props.romajiEnabled}
-          onRecordKanji={props.onRecordKanji}
-          onPassedAll={passLesson}
-        />
-      )}
+      <KanjiHeader
+        count={st.list.length}
+        scope={st.scope}
+        mode={st.mode}
+        onScope={st.changeScope}
+        onChangeMode={st.setMode}
+      />
+      <LessonFilterChips
+        selected={st.lesson}
+        scope={st.scope}
+        lessonProgress={props.lessonProgress}
+        onSelect={st.selectLesson}
+      />
+      <KanjiSearchInput value={st.query} onChange={st.changeQuery} />
+      <KanjiBodyStage {...st.bodyProps} />
     </div>
   );
 }

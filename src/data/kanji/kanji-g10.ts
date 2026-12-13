@@ -18,7 +18,8 @@ const TUPLE_GROUP_10: readonly KanjiTuple[] = [
   ['門', [10, 14], 'MÔN', ['モン'], ['かど'], 'cổng, chuyên môn', 8],
   ['林', [10], 'LÂM', ['リン'], ['はやし'], 'rừng thưa (2 chữ 木)', 8],
   ['森', [10], 'SÂM', ['シン'], ['もり'], 'rừng rậm (3 chữ 木)', 12],
-  ['民', [1, 21], 'DÂN', ['ミン'], ['たみ'], 'người dân, nhân dân', 5]
+  ['民', [1, 21], 'DÂN', ['ミン'], ['たみ'], 'người dân, nhân dân', 5],
+  ['私', [1], 'TƯ', ['シ'], ['わたし', 'わたくし'], 'tôi, bản thân, riêng tư', 7]
 ];
 
 export const KANJI_GROUP_10 = buildKanjiList(TUPLE_GROUP_10);
@@ -78,6 +79,17 @@ export const KANJI_CORE_BOOK_SAMPLES: readonly VocabItem[] = [
     meaningVi: 'công dân, người dân thành phố',
     acceptedMeaningsVi: ['cong dan', 'nguoi dan'],
     noteVi: 'Bổ sung từ Kanji I'
+  },
+  {
+    id: 'kj-watashi',
+    lessonId: 1,
+    order: 906,
+    kana: 'わたし',
+    kanji: '私',
+    altJapanese: ['私'],
+    meaningVi: 'tôi',
+    acceptedMeaningsVi: ['toi'],
+    noteVi: 'Bổ sung từ Kanji I (Bài 1)'
   }
 ];
 

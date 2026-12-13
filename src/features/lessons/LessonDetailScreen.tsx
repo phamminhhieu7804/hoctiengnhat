@@ -29,7 +29,7 @@ interface LessonDetailScreenProps {
   readonly onToggleFurigana: () => void;
   readonly onStartChunk: (chunk: VocabChunk) => void;
   readonly onStartFullLesson: () => void;
-  readonly onOpenKanji: (lessonId: number) => void;
+  readonly onOpenKanji: (lessonId: number, mode?: 'study' | 'exercise') => void;
   readonly onOpenSentences: (lessonId: number) => void;
   readonly onOpenExam: (examId: string) => void;
   readonly onQuickNote: (target: ActiveNoteTarget) => void;
@@ -77,7 +77,7 @@ function VocabQuickLinks({
   passedFull: boolean;
   count: number;
   onFull: () => void;
-  onOpenKanji: (id: number) => void;
+  onOpenKanji: (id: number, mode?: 'study' | 'exercise') => void;
   onOpenSentences: (id: number) => void;
 }) {
   return (
@@ -95,10 +95,10 @@ function VocabQuickLinks({
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={() => onOpenKanji(lessonId)}
+          onClick={() => onOpenKanji(lessonId, 'exercise')}
           className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-3 text-xs font-bold"
         >
-          <PenTool className="h-4 w-4 text-[var(--ux-accent)]" /> Kanji
+          <PenTool className="h-4 w-4 text-[var(--ux-accent)]" /> Bài tập Kanji
         </button>
         <button
           type="button"
@@ -157,7 +157,7 @@ function VocabStepPanel({
         vocab={vocab}
         showKanji={props.showKanji}
         showFurigana={props.db.settings.defaultShowFurigana}
-        onOpenKanji={() => props.onOpenKanji(lesson.id)}
+        onOpenKanji={() => props.onOpenKanji(lesson.id, 'exercise')}
       />
       <StudyConfigBar
         direction={props.direction}

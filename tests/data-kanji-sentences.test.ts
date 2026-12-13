@@ -10,6 +10,8 @@ import {
   KANJI_LOOKALIKE_TRAPS,
   KANJI_MAP,
   KANJI_RADICAL_NOTES,
+  N5_CORE_KANJI,
+  getN5KanjiByLesson,
   getSampleVocabForKanji
 } from '../src/data/kanji';
 import { LESSONS } from '../src/data/lessons';
@@ -49,7 +51,12 @@ describe('Kanji dictionary coverage across all 896 words', () => {
       if (!KANJI_MAP.has(coreChar)) missing.push(`${coreChar} (core-book)`);
     }
     expect(missing).toEqual([]);
-    expect(KANJI_DICTIONARY.length).toBe(511);
+    expect(KANJI_DICTIONARY.length).toBe(512);
+    expect(N5_CORE_KANJI.length).toBe(214);
+    expect(new Set(N5_CORE_KANJI.map((k) => k.char)).size).toBe(214);
+    for (let lid = 1; lid <= 25; lid++) {
+      expect(getN5KanjiByLesson(lid).length).toBeGreaterThanOrEqual(8);
+    }
     expect(KANJI_RADICAL_NOTES.length).toBeGreaterThanOrEqual(9);
     expect(KANJI_LOOKALIKE_TRAPS.length).toBeGreaterThanOrEqual(4);
   });
