@@ -6,12 +6,15 @@ import {
 } from '../src/core/grammar/grammar-practice-engine';
 import { ALL_LESSON_GUIDES } from '../src/data/guides';
 import {
+  ALL_KANJI_BOOK_QUIZZES,
+  KANJI_BOOK_UNITS,
   KANJI_DICTIONARY,
   KANJI_LOOKALIKE_TRAPS,
   KANJI_MAP,
   KANJI_RADICAL_NOTES,
   N5_CORE_KANJI,
-  getN5KanjiByLesson,
+  getBookQuizByUnit,
+  getKanjiByBookUnit,
   getSampleVocabForKanji
 } from '../src/data/kanji';
 import { LESSONS } from '../src/data/lessons';
@@ -51,12 +54,18 @@ describe('Kanji dictionary coverage across all 896 words', () => {
       if (!KANJI_MAP.has(coreChar)) missing.push(`${coreChar} (core-book)`);
     }
     expect(missing).toEqual([]);
-    expect(KANJI_DICTIONARY.length).toBe(512);
-    expect(N5_CORE_KANJI.length).toBe(214);
-    expect(new Set(N5_CORE_KANJI.map((k) => k.char)).size).toBe(214);
-    for (let lid = 1; lid <= 25; lid++) {
-      expect(getN5KanjiByLesson(lid).length).toBeGreaterThanOrEqual(8);
+    expect(KANJI_DICTIONARY.length).toBe(516);
+    expect(KANJI_BOOK_UNITS).toHaveLength(20);
+    expect(N5_CORE_KANJI.length).toBe(220);
+    expect(new Set(N5_CORE_KANJI.map((k) => k.char)).size).toBe(220);
+    for (let uid = 1; uid <= 20; uid++) {
+      expect(getKanjiByBookUnit(uid).length).toBeGreaterThanOrEqual(8);
+      const q = getBookQuizByUnit(uid);
+      expect(q.length).toBeGreaterThanOrEqual(8);
+      expect(q.some((x) => x.section === 'reading')).toBe(true);
+      expect(q.some((x) => x.section === 'writing')).toBe(true);
     }
+    expect(ALL_KANJI_BOOK_QUIZZES.length).toBeGreaterThanOrEqual(190);
     expect(KANJI_RADICAL_NOTES.length).toBeGreaterThanOrEqual(9);
     expect(KANJI_LOOKALIKE_TRAPS.length).toBeGreaterThanOrEqual(4);
   });

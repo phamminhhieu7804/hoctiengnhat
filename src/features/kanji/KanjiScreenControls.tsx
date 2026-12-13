@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react';
-import { KANJI_DICTIONARY, N5_CORE_KANJI } from '../../data/kanji';
+import { KANJI_BOOK_UNITS, KANJI_DICTIONARY, N5_CORE_KANJI } from '../../data/kanji';
 import type { LessonProgress } from '../../types/progress';
 
 export type KanjiScreenMode = 'study' | 'exercise' | 'quiz' | 'radicals';
@@ -20,7 +20,7 @@ function ScopeToggle({ scope, onScope }: { scope: KanjiScope; onScope: (s: Kanji
         onClick={() => onScope('n5')}
         className={`rounded-lg px-2.5 py-1 ${scope === 'n5' ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]' : 'text-[var(--ux-ink-2)]'}`}
       >
-        Chuẩn N5 ({N5_CORE_KANJI.length})
+        Sách Kanji ({N5_CORE_KANJI.length})
       </button>
       <button
         type="button"
@@ -35,25 +35,32 @@ function ScopeToggle({ scope, onScope }: { scope: KanjiScope; onScope: (s: Kanji
 
 export function KanjiHeader({
   count,
+  selected,
   scope,
   mode,
   onScope,
   onChangeMode
 }: {
   count: number;
+  selected: number | 'all';
   scope: KanjiScope;
   mode: KanjiScreenMode;
   onScope: (s: KanjiScope) => void;
   onChangeMode: (m: KanjiScreenMode) => void;
 }) {
+  const unitMeta =
+    scope === 'n5' && typeof selected === 'number'
+      ? KANJI_BOOK_UNITS.find((u) => u.unitId === selected)
+      : undefined;
+  const sub = unitMeta
+    ? `${unitMeta.title} (${unitMeta.minnaLabel}) • ${count} chữ Hán • On, Kun & Hán Việt`
+    : `${count} chữ Hán ${scope === 'n5' ? 'Sách Kanji Tập 1' : 'mở rộng'} • On, Kun & Hán Việt`;
   return (
     <header className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-xl font-extrabold text-[var(--color-text-primary)]">Luyện Chữ Hán</h1>
-          <p className="text-xs text-[var(--color-text-secondary)]">
-            {count} chữ Hán {scope === 'n5' ? 'chuẩn N5' : 'mở rộng'} • On, Kun & Hán Việt
-          </p>
+          <p className="text-xs text-[var(--color-text-secondary)]">{sub}</p>
         </div>
         <ScopeToggle scope={scope} onScope={onScope} />
       </div>
@@ -84,13 +91,16 @@ export function LessonFilterChips({
   lessonProgress?: Readonly<Record<number, LessonProgress>>;
   onSelect: (v: number | 'all') => void;
 }) {
-  const options: (number | 'all')[] = ['all', ...Array.from({ length: 25 }, (_, i) => i + 1)];
+  const maxStep = scope === 'n5' ? 20 : 25;
+  const options: (number | 'all')[] = ['all', ...Array.from({ length: maxStep }, (_, i) => i + 1)];
   const totalCount = scope === 'n5' ? N5_CORE_KANJI.length : KANJI_DICTIONARY.length;
   return (
     <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
       {options.map((opt) => {
         const done = typeof opt === 'number' && Boolean(lessonProgress?.[opt]?.passedKanji);
-        const label = opt === 'all' ? `Tất cả (${totalCount})` : `Bài ${opt}${done ? ' ✓' : ''}`;
+        const prefix = scope === 'n5' ? 'Unit' : 'Bài';
+        const label =
+          opt === 'all' ? `Tất cả (${totalCount})` : `${prefix} ${opt}${done ? ' ✓' : ''}`;
         return (
           <button
             key={opt}

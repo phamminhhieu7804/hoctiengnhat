@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildKanjiLessonExercises } from '../src/core/kanji/kanji-exercises';
 import { gradeKanjiHanViet, gradeKanjiReading } from '../src/core/kanji/kanji-quiz';
-import { getN5KanjiByLesson } from '../src/data/kanji';
+import { getKanjiByBookUnit } from '../src/data/kanji';
 import type { KanjiEntry } from '../src/types/kanji';
 
 const kanjiStart: KanjiEntry = {
@@ -29,22 +29,22 @@ describe('Kanji quiz grader', () => {
     expect(gradeKanjiReading('ねる', kanjiStart).isCorrect).toBe(false);
   });
 
-  it('builds 4-format Kanji exercises for every N5 lesson with unique 4-choice options', () => {
-    for (let lid = 1; lid <= 25; lid++) {
-      const entries = getN5KanjiByLesson(lid);
-      const questions = buildKanjiLessonExercises(entries, lid, 'all', 1);
-      expect(questions.length).toBeGreaterThanOrEqual(12);
-      const kinds = new Set(questions.map((q) => q.kind));
-      expect(kinds).toEqual(new Set(['read-kana', 'choose-kanji', 'han-viet', 'write-recall']));
-      for (const q of questions) {
-        if (q.kind !== 'write-recall') {
-          expect(q.options).toHaveLength(4);
-          expect(new Set(q.options).size).toBe(4);
-          expect(q.options).toContain(q.correctOption);
-        }
+  it('builds 4-format and textbook-quiz Kanji exercises for every Unit (1..20)', () => {
+    for (let uid = 1; uid <= 20; uid++) {
+      const entries = getKanjiByBookUnit(uid);
+      const bookQuestions = buildKanjiLessonExercises(entries, uid, 'book-quiz', 1);
+      expect(bookQuestions.length).toBeGreaterThanOrEqual(8);
+      for (const q of bookQuestions) {
+        expect(q.options).toHaveLength(4);
+        expect(new Set(q.options).size).toBe(4);
+        expect(q.options).toContain(q.correctOption);
       }
+      const mixed = buildKanjiLessonExercises(entries, uid, 'all', 1);
+      expect(mixed.length).toBeGreaterThanOrEqual(12);
+      const kinds = new Set(mixed.map((q) => q.kind));
+      expect(kinds).toEqual(new Set(['read-kana', 'choose-kanji', 'han-viet', 'write-recall']));
     }
-    const hvOnly = buildKanjiLessonExercises(getN5KanjiByLesson(1), 1, 'han-viet', 2);
+    const hvOnly = buildKanjiLessonExercises(getKanjiByBookUnit(1), 1, 'han-viet', 2);
     expect(hvOnly.every((q) => q.kind === 'han-viet')).toBe(true);
   });
 });

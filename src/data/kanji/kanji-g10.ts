@@ -19,7 +19,11 @@ const TUPLE_GROUP_10: readonly KanjiTuple[] = [
   ['林', [10], 'LÂM', ['リン'], ['はやし'], 'rừng thưa (2 chữ 木)', 8],
   ['森', [10], 'SÂM', ['シン'], ['もり'], 'rừng rậm (3 chữ 木)', 12],
   ['民', [1, 21], 'DÂN', ['ミン'], ['たみ'], 'người dân, nhân dân', 5],
-  ['私', [1], 'TƯ', ['シ'], ['わたし', 'わたくし'], 'tôi, bản thân, riêng tư', 7]
+  ['私', [1], 'TƯ', ['シ'], ['わたし', 'わたくし'], 'tôi, bản thân, riêng tư', 7],
+  ['西', [15], 'TÂY', ['セイ', 'サイ'], ['にし'], 'phía tây', 6],
+  ['南', [15], 'NAM', ['ナン', 'ナ'], ['みなみ'], 'phía nam', 9],
+  ['北', [15], 'BẮC', ['ホク'], ['きた'], 'phía bắc', 5],
+  ['同', [16], 'ĐỒNG', ['ドウ'], ['おな.じ'], 'giống nhau, cùng', 6]
 ];
 
 export const KANJI_GROUP_10 = buildKanjiList(TUPLE_GROUP_10);
@@ -90,6 +94,50 @@ export const KANJI_CORE_BOOK_SAMPLES: readonly VocabItem[] = [
     meaningVi: 'tôi',
     acceptedMeaningsVi: ['toi'],
     noteVi: 'Bổ sung từ Kanji I (Bài 1)'
+  },
+  {
+    id: 'kj-nishi',
+    lessonId: 15,
+    order: 907,
+    kana: 'にし',
+    kanji: '西',
+    altJapanese: ['西'],
+    meaningVi: 'phía tây',
+    acceptedMeaningsVi: ['phia tay'],
+    noteVi: 'Bổ sung từ Sách Kanji Tập 1 (Unit 15)'
+  },
+  {
+    id: 'kj-minami',
+    lessonId: 15,
+    order: 908,
+    kana: 'みなみ',
+    kanji: '南',
+    altJapanese: ['南'],
+    meaningVi: 'phía nam',
+    acceptedMeaningsVi: ['phia nam'],
+    noteVi: 'Bổ sung từ Sách Kanji Tập 1 (Unit 15)'
+  },
+  {
+    id: 'kj-kita',
+    lessonId: 15,
+    order: 909,
+    kana: 'きた',
+    kanji: '北',
+    altJapanese: ['北'],
+    meaningVi: 'phía bắc',
+    acceptedMeaningsVi: ['phia bac'],
+    noteVi: 'Bổ sung từ Sách Kanji Tập 1 (Unit 15)'
+  },
+  {
+    id: 'kj-onaji',
+    lessonId: 16,
+    order: 910,
+    kana: 'おなじ',
+    kanji: '同',
+    altJapanese: ['同じ'],
+    meaningVi: 'giống nhau',
+    acceptedMeaningsVi: ['giong nhau'],
+    noteVi: 'Bổ sung từ Sách Kanji Tập 1 (Unit 16)'
   }
 ];
 

@@ -1,12 +1,18 @@
 import { buildMondai2ForKanjiChar } from '../exam/jlpt-mondai2-kanji';
 import { stripBracketHint } from '../grader/format-term';
 import { createSeededRng, shuffleArray } from '../session/shuffle';
-import { N5_CORE_KANJI, getSampleVocabForKanji } from '../../data/kanji';
+import {
+  ALL_KANJI_BOOK_QUIZZES,
+  N5_CORE_KANJI,
+  getBookQuizByUnit,
+  getSampleVocabForKanji,
+  type KanjiBookQuizItem
+} from '../../data/kanji';
 import type { KanjiEntry } from '../../types/kanji';
 import type { VocabItem } from '../../types/vocab';
 
 export type KanjiExerciseKind = 'read-kana' | 'choose-kanji' | 'han-viet' | 'write-recall';
-export type KanjiExerciseFilter = 'all' | KanjiExerciseKind;
+export type KanjiExerciseFilter = 'book-quiz' | 'all' | KanjiExerciseKind;
 
 export interface KanjiExerciseQuestion {
   readonly id: string;
@@ -205,8 +211,36 @@ const MIXED_KINDS: readonly KanjiExerciseKind[] = [
   'write-recall'
 ];
 
+function mapBookQuizItem(
+  item: KanjiBookQuizItem,
+  entries: readonly KanjiEntry[],
+  seed: number
+): KanjiExerciseQuestion {
+  const rng = createSeededRng(seed);
+  const firstKanji = [...item.answer, ...item.promptJa].find((ch) => /[\u4e00-\u9faf]/.test(ch));
+  const fallbackEntry =
+    entries.find((e) => e.char === firstKanji) ?? entries[0] ?? N5_CORE_KANJI[0];
+  const isReading = item.section === 'reading';
+  return {
+    id: `${item.id}-s${seed}`,
+    entry: fallbackEntry,
+    kind: isReading ? 'read-kana' : 'choose-kanji',
+    kindLabel: isReading
+      ? `Sách Kanji Unit ${item.unitId} • Phần I (Đọc)`
+      : `Sách Kanji Unit ${item.unitId} • Phần II (Điền Kanji)`,
+    prompt: item.promptJa,
+    subPrompt: item.readingHint
+      ? `Chú âm gợi ý: [${item.readingHint}]`
+      : 'Chọn cách đọc đúng cho cụm từ 【...】',
+    options: shuffleArray([item.answer, ...item.distractors], rng),
+    correctOption: item.answer,
+    answerDisplay: item.answer,
+    explanationVi: item.noteVi
+  };
+}
+
 /**
- * Generates an interactive multi-format exercise set for a Kanji lesson or N5 pool.
+ * Generates an interactive multi-format exercise set for a Kanji Unit/lesson or N5 pool.
  */
 export function buildKanjiLessonExercises(
   entries: readonly KanjiEntry[],
@@ -214,8 +248,15 @@ export function buildKanjiLessonExercises(
   filter: KanjiExerciseFilter = 'all',
   attemptSeed = 1
 ): KanjiExerciseQuestion[] {
-  if (entries.length === 0) return [];
   const rng = createSeededRng(attemptSeed * 31 + (lessonId === 'all' ? 99 : lessonId));
+  if (filter === 'book-quiz') {
+    const raw =
+      lessonId === 'all'
+        ? shuffleArray(ALL_KANJI_BOOK_QUIZZES, rng).slice(0, 20)
+        : getBookQuizByUnit(lessonId);
+    return raw.map((item, idx) => mapBookQuizItem(item, entries, attemptSeed * 17 + idx));
+  }
+  if (entries.length === 0) return [];
   const pool = shuffleArray(entries, rng);
   const targetPool = lessonId === 'all' ? pool.slice(0, 20) : expandLessonPool(pool, filter);
   const poolChars = entries.map((e) => e.char);

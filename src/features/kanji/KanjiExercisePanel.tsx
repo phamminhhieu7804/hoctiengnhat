@@ -16,6 +16,7 @@ import {
 
 interface KanjiExercisePanelProps {
   readonly lesson: number | 'all';
+  readonly isBookScope?: boolean;
   readonly entries: readonly KanjiEntry[];
   readonly romajiEnabled: boolean;
   readonly isLessonPassed?: boolean;
@@ -45,7 +46,9 @@ const INITIAL_FIELDS: RunnerFields = {
 };
 
 function useExerciseRunner(props: KanjiExercisePanelProps) {
-  const [filter, setFilter] = useState<KanjiExerciseFilter>('all');
+  const [filter, setFilter] = useState<KanjiExerciseFilter>(
+    props.isBookScope === false ? 'all' : 'book-quiz'
+  );
   const [attempt, setAttempt] = useState(1);
   const [st, setSt] = useState<RunnerFields>(INITIAL_FIELDS);
   const questions = useMemo(
@@ -103,7 +106,9 @@ function QuestionHeader({
   total: number;
 }) {
   const showBig = q.kind === 'han-viet' || q.kind === 'write-recall';
-  const scopeLabel = props.lesson === 'all' ? 'Tổng hợp N5' : `Bài tập Bài ${props.lesson}`;
+  const unitName = props.isBookScope === false ? 'Bài' : 'Unit';
+  const scopeLabel =
+    props.lesson === 'all' ? 'Tổng hợp Sách Kanji' : `Bài tập ${unitName} ${props.lesson}`;
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[var(--ux-ink-2)]">
@@ -185,6 +190,8 @@ export function KanjiExercisePanel(props: KanjiExercisePanelProps) {
       {runner.st.finished ? (
         <ExerciseSummaryCard
           lesson={props.lesson}
+          unitLabel={props.isBookScope === false ? 'Bài' : 'Unit'}
+          maxStep={props.isBookScope === false ? 25 : 20}
           correctCount={runner.st.correctCount}
           total={runner.questions.length}
           onRetry={runner.retry}

@@ -2,9 +2,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   KANJI_DICTIONARY,
+  LESSON_TO_KANJI_UNIT,
   N5_CORE_KANJI,
+  getKanjiByBookUnit,
   getKanjiByLesson,
-  getN5KanjiByLesson,
   getSampleVocabForKanji
 } from '../../data/kanji';
 import type { KanjiEntry } from '../../types/kanji';
@@ -73,7 +74,7 @@ function filterEntries(lesson: number | 'all', scope: KanjiScope, query: string)
     scope === 'n5'
       ? lesson === 'all'
         ? [...N5_CORE_KANJI]
-        : getN5KanjiByLesson(lesson)
+        : getKanjiByBookUnit(lesson)
       : lesson === 'all'
         ? [...KANJI_DICTIONARY]
         : getKanjiByLesson(lesson);
@@ -158,17 +159,19 @@ function KanjiBodyStage(p: KanjiBodyProps) {
   if (p.mode === 'exercise') {
     const passed =
       typeof p.lesson === 'number' && Boolean(p.lessonProgress?.[p.lesson]?.passedKanji);
+    const maxStep = p.scope === 'n5' ? 20 : 25;
     return (
       <KanjiExercisePanel
         key={`ex-${p.lesson}-${p.scope}-${p.query}`}
         lesson={p.lesson}
+        isBookScope={p.scope === 'n5'}
         entries={p.list}
         romajiEnabled={p.romajiEnabled}
         isLessonPassed={passed}
         onRecordKanji={p.onRecordKanji}
         onPassedAll={p.onPassedAll}
         onGoNextLesson={() => {
-          if (typeof p.lesson === 'number' && p.lesson < 25) p.onSelectLesson(p.lesson + 1);
+          if (typeof p.lesson === 'number' && p.lesson < maxStep) p.onSelectLesson(p.lesson + 1);
         }}
       />
     );
@@ -185,7 +188,11 @@ function KanjiBodyStage(p: KanjiBodyProps) {
 }
 
 function useKanjiScreenState(props: KanjiScreenProps) {
-  const [lesson, setLesson] = useState<number | 'all'>(props.initialLesson);
+  const initUnit =
+    typeof props.initialLesson === 'number'
+      ? (LESSON_TO_KANJI_UNIT[props.initialLesson] ?? 1)
+      : 'all';
+  const [lesson, setLesson] = useState<number | 'all'>(initUnit);
   const [scope, setScope] = useState<KanjiScope>('n5');
   const [mode, setMode] = useState<KanjiScreenMode>(props.initialMode ?? 'study');
   const [query, setQuery] = useState('');
@@ -196,33 +203,22 @@ function useKanjiScreenState(props: KanjiScreenProps) {
     setLesson(v);
     setIdx(0);
   };
-  const bodyProps: KanjiBodyProps = {
-    mode,
-    lesson,
-    scope,
-    query,
-    list,
-    idx,
-    revealed,
-    romajiEnabled: props.romajiEnabled,
-    lessonProgress: props.lessonProgress,
-    setIdx,
-    setRevealed,
-    onSelectLesson: selectLesson,
-    onRecordKanji: props.onRecordKanji,
-    onPassedAll: () => typeof lesson === 'number' && props.onLessonKanjiPassed(lesson)
-  };
   return {
     lesson,
     scope,
     mode,
     query,
     list,
-    bodyProps,
+    setIdx,
+    setRevealed,
+    revealed,
+    idx,
     setMode,
     selectLesson,
+    onPassedAll: () => typeof lesson === 'number' && props.onLessonKanjiPassed(lesson),
     changeScope: (s: KanjiScope) => {
       setScope(s);
+      setLesson('all');
       setIdx(0);
     },
     changeQuery: (v: string) => {
@@ -233,7 +229,7 @@ function useKanjiScreenState(props: KanjiScreenProps) {
 }
 
 /**
- * Kanji training workspace featuring 214 core N5 Kanji, per-lesson exercises, and strict testing.
+ * Kanji training workspace aligned with Sách Kanji bài học - Tập 1 (220 Kanji, 20 Units & 20 Quizzes).
  */
 export function KanjiScreen(props: KanjiScreenProps) {
   const st = useKanjiScreenState(props);
@@ -241,6 +237,7 @@ export function KanjiScreen(props: KanjiScreenProps) {
     <div className="space-y-3.5">
       <KanjiHeader
         count={st.list.length}
+        selected={st.lesson}
         scope={st.scope}
         mode={st.mode}
         onScope={st.changeScope}
@@ -253,7 +250,22 @@ export function KanjiScreen(props: KanjiScreenProps) {
         onSelect={st.selectLesson}
       />
       <KanjiSearchInput value={st.query} onChange={st.changeQuery} />
-      <KanjiBodyStage {...st.bodyProps} />
+      <KanjiBodyStage
+        mode={st.mode}
+        lesson={st.lesson}
+        scope={st.scope}
+        query={st.query}
+        list={st.list}
+        idx={st.idx}
+        revealed={st.revealed}
+        romajiEnabled={props.romajiEnabled}
+        lessonProgress={props.lessonProgress}
+        setIdx={st.setIdx}
+        setRevealed={st.setRevealed}
+        onSelectLesson={st.selectLesson}
+        onRecordKanji={props.onRecordKanji}
+        onPassedAll={st.onPassedAll}
+      />
     </div>
   );
 }

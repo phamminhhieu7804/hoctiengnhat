@@ -17,19 +17,29 @@ import {
   KANJI_RADICAL_NOTES
 } from './kanji-g10';
 import {
+  ALL_KANJI_BOOK_QUIZZES,
+  getBookQuizByUnit,
+  type KanjiBookQuizItem
+} from './kanji-book-quizzes';
+import {
+  KANJI_BOOK_UNITS,
+  LESSON_TO_KANJI_UNIT,
   N5_CORE_KANJI_BY_LESSON,
   N5_CORE_KANJI_CHARS,
-  N5_CORE_KANJI_SET,
-  N5_KANJI_PRIMARY_LESSON
+  N5_CORE_KANJI_SET
 } from './n5-core-kanji';
 
 export {
+  ALL_KANJI_BOOK_QUIZZES,
+  KANJI_BOOK_UNITS,
   KANJI_LOOKALIKE_TRAPS,
   KANJI_RADICAL_NOTES,
+  LESSON_TO_KANJI_UNIT,
   N5_CORE_KANJI_BY_LESSON,
   N5_CORE_KANJI_CHARS,
   N5_CORE_KANJI_SET,
-  N5_KANJI_PRIMARY_LESSON
+  getBookQuizByUnit,
+  type KanjiBookQuizItem
 };
 
 export const KANJI_DICTIONARY: readonly KanjiEntry[] = [
@@ -50,7 +60,7 @@ export const KANJI_MAP: ReadonlyMap<string, KanjiEntry> = new Map(
 );
 
 /**
- * Curated 214 core N5 Kanji curriculum (Minna no Nihongo I / JLPT N5 standard).
+ * Exact 220 core N5 Kanji from "Sách Kanji bài học - Tập 1" (Minna no Nihongo I).
  */
 export const N5_CORE_KANJI: readonly KanjiEntry[] = N5_CORE_KANJI_CHARS.map((ch) =>
   KANJI_MAP.get(ch)
@@ -58,6 +68,15 @@ export const N5_CORE_KANJI: readonly KanjiEntry[] = N5_CORE_KANJI_CHARS.map((ch)
 
 export function isN5CoreKanji(char: string): boolean {
   return N5_CORE_KANJI_SET.has(char);
+}
+
+/**
+ * Returns the Kanji entries introduced in a specific Kanji-book Unit (1..20).
+ */
+export function getKanjiByBookUnit(unitId: number): KanjiEntry[] {
+  const unit = KANJI_BOOK_UNITS.find((u) => u.unitId === unitId);
+  if (!unit) return [];
+  return unit.chars.map((ch) => KANJI_MAP.get(ch)).filter((e): e is KanjiEntry => Boolean(e));
 }
 
 /**

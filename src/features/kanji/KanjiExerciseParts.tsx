@@ -4,7 +4,8 @@ import { romajiToHiragana } from '../../core/grader/romaji-to-kana';
 import type { KanjiExerciseFilter, KanjiExerciseQuestion } from '../../core/kanji/kanji-exercises';
 
 const FILTER_OPTIONS: ReadonlyArray<{ id: KanjiExerciseFilter; label: string }> = [
-  { id: 'all', label: 'Tất cả dạng' },
+  { id: 'book-quiz', label: 'Bài tập Sách (クイズ)' },
+  { id: 'all', label: 'Ôn 4 dạng' },
   { id: 'read-kana', label: 'Đọc Kanji' },
   { id: 'choose-kanji', label: 'Chọn Kanji' },
   { id: 'han-viet', label: 'Hán Việt' },
@@ -158,6 +159,8 @@ export function ExerciseFeedbackBanner({
 
 interface SummaryCardProps {
   lesson: number | 'all';
+  unitLabel: string;
+  maxStep: number;
   correctCount: number;
   total: number;
   onRetry: () => void;
@@ -175,7 +178,7 @@ export function ExerciseSummaryCard(p: SummaryCardProps) {
           {passed ? 'Hoàn thành bài tập Chữ Hán!' : 'Đã xong lượt luyện tập'}
         </h3>
         <p className="mt-1 text-sm text-[var(--ux-ink-2)]">
-          {p.lesson === 'all' ? 'Tổng hợp N5' : `Bài ${p.lesson}`} • Đúng{' '}
+          {p.lesson === 'all' ? 'Tổng hợp Sách Kanji' : `${p.unitLabel} ${p.lesson}`} • Đúng{' '}
           <strong className="text-[var(--ux-accent)]">
             {p.correctCount}/{p.total}
           </strong>{' '}
@@ -190,13 +193,13 @@ export function ExerciseSummaryCard(p: SummaryCardProps) {
         >
           <RotateCcw className="h-3.5 w-3.5" /> Làm lại (đảo đề)
         </button>
-        {typeof p.lesson === 'number' && p.lesson < 25 && p.onNextLesson && (
+        {typeof p.lesson === 'number' && p.lesson < p.maxStep && p.onNextLesson && (
           <button
             type="button"
             onClick={p.onNextLesson}
             className="min-h-11 flex-1 rounded-xl bg-[var(--ux-accent)] text-xs font-bold text-[var(--ux-accent-ink)]"
           >
-            Bài tập Bài {p.lesson + 1} →
+            {p.unitLabel} {p.lesson + 1} →
           </button>
         )}
       </div>
