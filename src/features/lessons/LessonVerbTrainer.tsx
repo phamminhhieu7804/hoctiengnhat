@@ -63,7 +63,8 @@ interface LessonVerbTrainerProps {
 type TrainerTab = 'list' | 'drill' | 'typing';
 
 function resolveTypingForm(target: LessonFormFocusMeta['targetForm']): TypingVerbForm {
-  if (target === 'masu' || target === 'plain') return 'te';
+  if (target === 'masu') return 'stem';
+  if (target === 'plain') return 'nakatta';
   return target;
 }
 

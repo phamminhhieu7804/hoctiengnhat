@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ALL_TYPING_FORMS,
+  CORE_FIVE_FORMS,
+  EXTENDED_PATTERN_FORMS,
+  checkVerbTypingAnswer,
+  computeTargetVerbForm
+} from '../src/core/conjugation/verb-typing-engine';
+import {
   GRAMMAR_CHECKPOINTS,
   buildCheckpointExercise,
   buildLessonTrapQuiz
 } from '../src/core/grammar/grammar-practice-engine';
+import { N5_VERB_CONJUGATIONS } from '../src/data/conjugation';
 import {
   PASS_EXAM_SET_COUNT,
   buildLessonPassExamSets,
@@ -56,5 +64,18 @@ describe('Cumulative 5-Set Pass Exams (> 95% Pass Requirement)', () => {
     }
     expect(promptSignatures.size).toBe(5);
     expect(buildLessonTrapQuiz(14).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('aligns verb typing forms to 5 textbook forms plus nakatta/tara/temo across all groups', () => {
+    expect(CORE_FIVE_FORMS).toEqual(['stem', 'te', 'nai', 'dict', 'ta']);
+    expect(EXTENDED_PATTERN_FORMS).toEqual(['nakatta', 'tara', 'temo']);
+    expect(ALL_TYPING_FORMS).toHaveLength(8);
+    const kimasu = N5_VERB_CONJUGATIONS.find((v) => v.id === 'v-kimasu')!;
+    expect(computeTargetVerbForm(kimasu, 'nakatta')).toBe('こなかった');
+    expect(checkVerbTypingAnswer('konakatta', kimasu, 'nakatta').isCorrect).toBe(true);
+    expect(checkVerbTypingAnswer('来なかった', kimasu, 'nakatta').isCorrect).toBe(true);
+    const tabemasu = N5_VERB_CONJUGATIONS.find((v) => v.masu === 'たべます')!;
+    expect(computeTargetVerbForm(tabemasu, 'nakatta')).toBe('たべなかった');
+    expect(checkVerbTypingAnswer('tabenakatta', tabemasu, 'nakatta').isCorrect).toBe(true);
   });
 });

@@ -1,15 +1,8 @@
-import { useState } from 'react';
-import {
-  BookOpenCheck,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  PenSquare,
-  XCircle
-} from 'lucide-react';
+import { CheckCircle2, PenSquare, XCircle } from 'lucide-react';
 import { classifyVerbHint } from '../../core/conjugation/conjugation-engine';
 import {
-  ALL_TYPING_FORMS,
+  CORE_FIVE_FORMS,
+  EXTENDED_PATTERN_FORMS,
   checkVerbTypingAnswer,
   explainVerbConjugationStep,
   toTypingKanaPreview,
@@ -20,39 +13,7 @@ import {
 import type { VerbConjugationItem } from '../../data/conjugation';
 import type { ActiveNoteTarget } from '../../types/navigation';
 
-export function LecturePanel({ form }: { readonly form: TypingVerbForm }) {
-  const [open, setOpen] = useState(true);
-  const meta = TYPING_FORM_LECTURES[form];
-  return (
-    <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs space-y-2">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between text-left font-extrabold text-amber-800 dark:text-amber-300"
-      >
-        <span className="flex items-center gap-1.5">
-          <BookOpenCheck className="h-3.5 w-3.5 shrink-0" /> Bài giảng trước khi làm: Nhóm I / II /
-          III → {meta.label}
-        </span>
-        {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-      </button>
-      {open && (
-        <ul className="space-y-1.5 text-[var(--ux-ink-2)] leading-relaxed">
-          <li>
-            <strong className="text-[var(--ux-ink)]">Nhóm I:</strong> {meta.group1Rule}
-          </li>
-          <li>
-            <strong className="text-[var(--ux-ink)]">Nhóm II (gồm Ngoại lệ cột い):</strong>{' '}
-            {meta.group2Rule}
-          </li>
-          <li>
-            <strong className="text-[var(--ux-ink)]">Nhóm III:</strong> {meta.group3Rule}
-          </li>
-        </ul>
-      )}
-    </div>
-  );
-}
+export { LecturePanel } from './VerbLecturePanel';
 
 function ScopeButtonsRow(p: {
   lessonId?: number;
@@ -109,12 +70,29 @@ export function ScopeAndFormBar(p: {
   return (
     <div className="space-y-2 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] p-2.5">
       <ScopeButtonsRow {...p} cls={cls} />
-      <div className="flex flex-wrap gap-1">
-        {ALL_TYPING_FORMS.map((f) => (
-          <button key={f} type="button" onClick={() => p.onForm(f)} className={cls(p.form === f)}>
-            {TYPING_FORM_LECTURES[f].shortBadge}
-          </button>
-        ))}
+      <div className="space-y-1">
+        <p className="text-[10px] font-bold text-[var(--ux-ink-2)]">
+          5 Thể chuẩn SGK Minna (tr.229):
+        </p>
+        <div className="flex flex-wrap gap-1">
+          {CORE_FIVE_FORMS.map((f) => (
+            <button key={f} type="button" onClick={() => p.onForm(f)} className={cls(p.form === f)}>
+              {TYPING_FORM_LECTURES[f].shortBadge}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-1">
+        <p className="text-[10px] font-bold text-[var(--ux-ink-2)]">
+          Thể thông thường (Bài 20) & Mẫu gắn đuôi (Bài 25):
+        </p>
+        <div className="flex flex-wrap gap-1">
+          {EXTENDED_PATTERN_FORMS.map((f) => (
+            <button key={f} type="button" onClick={() => p.onForm(f)} className={cls(p.form === f)}>
+              {TYPING_FORM_LECTURES[f].shortBadge}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

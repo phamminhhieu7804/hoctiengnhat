@@ -100,7 +100,7 @@ describe('App E2E Flow: 2-Step Verb Rule Drill', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Bài 14\b/i }));
     fireEvent.click(screen.getByRole('button', { name: '2. Động từ, Ngữ pháp & Đọc hiểu' }));
 
-    const launchBtn = screen.getAllByRole('button', { name: /Luyện gõ chia Thể て \(Vて\)/i })[0];
+    const launchBtn = screen.getAllByRole('button', { name: /Luyện gõ chia Thể て \(Vて/i })[0];
     fireEvent.click(launchBtn);
     expect(screen.getByText(/Bài giảng trước khi làm: Nhóm I \/ II \/ III/i)).toBeInTheDocument();
     expect(screen.getByText(/Bước 1: Động từ này thuộc Nhóm mấy\?/i)).toBeInTheDocument();

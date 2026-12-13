@@ -20,7 +20,7 @@ const GRAMMAR_TYPING_FORM_MAP: Readonly<Record<string, TypingVerbForm>> = {
   'g17-2': 'nai',
   'g18-1': 'dict',
   'g19-1': 'ta',
-  'g20-1': 'dict',
+  'g20-1': 'nakatta',
   'g21-1': 'dict',
   'g22-1': 'dict',
   'g23-1': 'dict',
