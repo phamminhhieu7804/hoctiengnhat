@@ -46,14 +46,13 @@ const INITIAL_FIELDS: RunnerFields = {
 };
 
 function useExerciseRunner(props: KanjiExercisePanelProps) {
-  const [filter, setFilter] = useState<KanjiExerciseFilter>(
-    props.isBookScope === false ? 'all' : 'book-quiz'
-  );
+  const [filter, setFilter] = useState<KanjiExerciseFilter>('book-quiz');
   const [attempt, setAttempt] = useState(1);
   const [st, setSt] = useState<RunnerFields>(INITIAL_FIELDS);
+  const isBook = props.isBookScope ?? true;
   const questions = useMemo(
-    () => buildKanjiLessonExercises(props.entries, props.lesson, filter, attempt),
-    [props.entries, props.lesson, filter, attempt]
+    () => buildKanjiLessonExercises(props.entries, props.lesson, filter, attempt, isBook),
+    [props.entries, props.lesson, filter, attempt, isBook]
   );
 
   const applyAnswer = (q: KanjiExerciseQuestion, ok: boolean, opt: string | null) => {

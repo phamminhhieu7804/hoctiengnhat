@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildKanjiLessonExercises } from '../src/core/kanji/kanji-exercises';
 import { gradeKanjiHanViet, gradeKanjiReading } from '../src/core/kanji/kanji-quiz';
-import { getKanjiByBookUnit } from '../src/data/kanji';
+import { getKanjiByBookUnit, getN5KanjiByLesson } from '../src/data/kanji';
 import type { KanjiEntry } from '../src/types/kanji';
 
 const kanjiStart: KanjiEntry = {
@@ -46,5 +46,17 @@ describe('Kanji quiz grader', () => {
     }
     const hvOnly = buildKanjiLessonExercises(getKanjiByBookUnit(1), 1, 'han-viet', 2);
     expect(hvOnly.every((q) => q.kind === 'han-viet')).toBe(true);
+  });
+
+  it('builds Bài Tập Chữ Hán & Sách Kanji exercises directly per Lesson (1..25)', () => {
+    for (let lid = 1; lid <= 25; lid++) {
+      const entries = getN5KanjiByLesson(lid);
+      const ex = buildKanjiLessonExercises(entries, lid, 'book-quiz', 1, false);
+      expect(ex.length).toBeGreaterThanOrEqual(2);
+      for (const q of ex) {
+        expect(q.options).toHaveLength(4);
+        expect(q.options).toContain(q.correctOption);
+      }
+    }
   });
 });

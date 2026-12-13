@@ -13,6 +13,10 @@ import {
 } from '../src/core/grammar/grammar-practice-engine';
 import { N5_VERB_CONJUGATIONS } from '../src/data/conjugation';
 import {
+  ALL_GRAMMAR_WORKBOOK,
+  getGrammarWorkbookByLesson
+} from '../src/data/grammar/grammar-workbook';
+import {
   PASS_EXAM_SET_COUNT,
   buildLessonPassExamSets,
   computeStrictPassThreshold
@@ -77,5 +81,19 @@ describe('Cumulative 5-Set Pass Exams (> 95% Pass Requirement)', () => {
     const tabemasu = N5_VERB_CONJUGATIONS.find((v) => v.masu === 'たべます')!;
     expect(computeTargetVerbForm(tabemasu, 'nakatta')).toBe('たべなかった');
     expect(checkVerbTypingAnswer('tabenakatta', tabemasu, 'nakatta').isCorrect).toBe(true);
+  });
+
+  it('provides authentic grammar workbook exercises for every lesson (1..25)', () => {
+    expect(ALL_GRAMMAR_WORKBOOK.length).toBeGreaterThanOrEqual(190);
+    for (let lid = 1; lid <= 25; lid++) {
+      const items = getGrammarWorkbookByLesson(lid);
+      expect(items.length).toBeGreaterThanOrEqual(5);
+      for (const q of items) {
+        expect(q.options).toHaveLength(4);
+        expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+        expect(q.correctIndex).toBeLessThan(4);
+        expect(q.explanationVi.trim().length).toBeGreaterThan(0);
+      }
+    }
   });
 });

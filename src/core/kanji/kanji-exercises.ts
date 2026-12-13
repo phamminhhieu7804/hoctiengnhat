@@ -4,6 +4,7 @@ import { createSeededRng, shuffleArray } from '../session/shuffle';
 import {
   ALL_KANJI_BOOK_QUIZZES,
   N5_CORE_KANJI,
+  getBookQuizByLesson,
   getBookQuizByUnit,
   getSampleVocabForKanji,
   type KanjiBookQuizItem
@@ -221,17 +222,19 @@ function mapBookQuizItem(
   const fallbackEntry =
     entries.find((e) => e.char === firstKanji) ?? entries[0] ?? N5_CORE_KANJI[0];
   const isReading = item.section === 'reading';
+  const bookLabel =
+    item.sourceBook === 'bt-chuhan' ? 'BT Chữ Hán' : `Sách Kanji Unit ${item.unitId}`;
   return {
     id: `${item.id}-s${seed}`,
     entry: fallbackEntry,
     kind: isReading ? 'read-kana' : 'choose-kanji',
-    kindLabel: isReading
-      ? `Sách Kanji Unit ${item.unitId} • Phần I (Đọc)`
-      : `Sách Kanji Unit ${item.unitId} • Phần II (Điền Kanji)`,
+    kindLabel: isReading ? `${bookLabel} • Phần Đọc` : `${bookLabel} • Phần Điền Kanji`,
     prompt: item.promptJa,
     subPrompt: item.readingHint
       ? `Chú âm gợi ý: [${item.readingHint}]`
-      : 'Chọn cách đọc đúng cho cụm từ 【...】',
+      : isReading
+        ? 'Chọn cách đọc đúng cho cụm từ 【...】'
+        : 'Chọn chữ Hán đúng thay vào 【...】',
     options: shuffleArray([item.answer, ...item.distractors], rng),
     correctOption: item.answer,
     answerDisplay: item.answer,
@@ -246,14 +249,17 @@ export function buildKanjiLessonExercises(
   entries: readonly KanjiEntry[],
   lessonId: number | 'all',
   filter: KanjiExerciseFilter = 'all',
-  attemptSeed = 1
+  attemptSeed = 1,
+  isBookScope = true
 ): KanjiExerciseQuestion[] {
   const rng = createSeededRng(attemptSeed * 31 + (lessonId === 'all' ? 99 : lessonId));
   if (filter === 'book-quiz') {
     const raw =
       lessonId === 'all'
         ? shuffleArray(ALL_KANJI_BOOK_QUIZZES, rng).slice(0, 20)
-        : getBookQuizByUnit(lessonId);
+        : isBookScope
+          ? getBookQuizByUnit(lessonId)
+          : getBookQuizByLesson(lessonId);
     return raw.map((item, idx) => mapBookQuizItem(item, entries, attemptSeed * 17 + idx));
   }
   if (entries.length === 0) return [];

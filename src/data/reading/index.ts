@@ -1,14 +1,16 @@
 import type { ReadingPassage } from '../../types/curriculum';
-import { READING_L01_L07 } from './reading-s1';
-import { READING_L08_L13 } from './reading-s2';
-import { READING_L14_L19 } from './reading-s3';
-import { READING_L20_L25 } from './reading-s4';
+import { READING_L01_L05 } from './reading-s1';
+import { READING_L06_L10 } from './reading-s2';
+import { READING_L11_L15 } from './reading-s3';
+import { READING_L16_L20 } from './reading-s4';
+import { READING_L21_L25 } from './reading-s5';
 
 export const ALL_READINGS: readonly ReadingPassage[] = [
-  ...READING_L01_L07,
-  ...READING_L08_L13,
-  ...READING_L14_L19,
-  ...READING_L20_L25
+  ...READING_L01_L05,
+  ...READING_L06_L10,
+  ...READING_L11_L15,
+  ...READING_L16_L20,
+  ...READING_L21_L25
 ];
 
 /**

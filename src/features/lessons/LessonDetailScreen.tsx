@@ -1,18 +1,15 @@
 import { useState } from 'react';
-import { BookCheck, Languages, PenTool } from 'lucide-react';
-import { buildVocabChunks, type VocabChunk } from '../../core/session/chunk-builder';
+import type { VocabChunk } from '../../core/session/chunk-builder';
 import { getLessonGuide } from '../../data/guides';
 import { LESSONS, type LessonMeta } from '../../data/lessons';
 import { getVocabByLesson } from '../../data/vocab';
 import type { ActiveNoteTarget } from '../../types/navigation';
 import type { LessonProgress, StudyDatabaseState } from '../../types/progress';
 import type { StudyDirection, VocabItem } from '../../types/vocab';
-import { ChunkCard } from './ChunkCard';
 import { LessonHeaderBar } from './LessonHeaderBar';
 import { GrammarAndTrapsStep, LessonPassStep } from './LessonStepTabs';
 import { LessonSyncBar } from './LessonSyncBar';
-import { LessonVocabKanjiPreview } from './LessonVocabKanjiPreview';
-import { StudyConfigBar } from './StudyConfigBar';
+import { LessonVocabStepPanel } from './LessonVocabStepPanel';
 
 interface LessonDetailScreenProps {
   readonly lessonId: number;
@@ -40,6 +37,9 @@ interface LessonDetailScreenProps {
   readonly onCompleteReading: (readingId: string) => void;
   readonly onPassTrapDrill: (drillId: string) => void;
   readonly onPassLessonTest: (lessonId: number) => void;
+  readonly onRecordKanji?: (char: string, isCorrect: boolean) => void;
+  readonly onLessonKanjiPassed?: (lessonId: number) => void;
+  readonly onPassedSentence?: (lessonId: number, sentenceId: string) => void;
 }
 
 const STEP_TABS = [
@@ -65,126 +65,6 @@ function StepTabStrip({ step, onStep }: { step: 1 | 2 | 3; onStep: (s: 1 | 2 | 3
   );
 }
 
-function VocabQuickLinks({
-  lessonId,
-  passedFull,
-  count,
-  onFull,
-  onOpenKanji,
-  onOpenSentences
-}: {
-  lessonId: number;
-  passedFull: boolean;
-  count: number;
-  onFull: () => void;
-  onOpenKanji: (id: number, mode?: 'study' | 'exercise') => void;
-  onOpenSentences: (id: number) => void;
-}) {
-  return (
-    <>
-      <button
-        type="button"
-        onClick={onFull}
-        className="flex min-h-12 w-full items-center justify-between rounded-2xl bg-[var(--ux-accent)] px-4 py-3 text-left text-[var(--ux-accent-ink)]"
-      >
-        <span className="flex items-center gap-2 text-sm font-extrabold">
-          <BookCheck className="h-4 w-4" /> Ôn {count} từ
-        </span>
-        <span className="text-xs font-bold">{passedFull ? '✓ Đạt' : 'Bắt đầu →'}</span>
-      </button>
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => onOpenKanji(lessonId, 'exercise')}
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-3 text-xs font-bold"
-        >
-          <PenTool className="h-4 w-4 text-[var(--ux-accent)]" /> Bài tập Kanji
-        </button>
-        <button
-          type="button"
-          onClick={() => onOpenSentences(lessonId)}
-          className="flex min-h-11 items-center justify-center gap-1.5 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-3 text-xs font-bold"
-        >
-          <Languages className="h-4 w-4 text-[var(--ux-accent)]" /> 15 Câu dịch
-        </button>
-      </div>
-    </>
-  );
-}
-
-function ChunkListPanel({
-  chunks,
-  passedJa,
-  passedVi,
-  onStart
-}: {
-  chunks: readonly VocabChunk[];
-  passedJa: ReadonlySet<number>;
-  passedVi: ReadonlySet<number>;
-  onStart: (chunk: VocabChunk) => void;
-}) {
-  return (
-    <div className="space-y-2">
-      {chunks.map((c) => (
-        <ChunkCard
-          key={c.chunkIndex}
-          chunk={c}
-          passedJaToVi={passedJa.has(c.chunkIndex)}
-          passedViToJa={passedVi.has(c.chunkIndex)}
-          onStart={onStart}
-        />
-      ))}
-    </div>
-  );
-}
-
-function VocabStepPanel({
-  lesson,
-  vocab,
-  props
-}: {
-  lesson: LessonMeta;
-  vocab: readonly VocabItem[];
-  props: LessonDetailScreenProps;
-}) {
-  const chunks = buildVocabChunks(vocab);
-  const passedJa = new Set(props.progress?.passedChunksJaToVi ?? []);
-  const passedVi = new Set(props.progress?.passedChunksViToJa ?? []);
-  return (
-    <div className="space-y-4">
-      <LessonVocabKanjiPreview
-        lessonId={lesson.id}
-        vocab={vocab}
-        showKanji={props.showKanji}
-        showFurigana={props.db.settings.defaultShowFurigana}
-        onOpenKanji={() => props.onOpenKanji(lesson.id, 'exercise')}
-      />
-      <StudyConfigBar
-        direction={props.direction}
-        shuffle={props.shuffle}
-        showKanji={props.showKanji}
-        onChangeDirection={props.onChangeDirection}
-        onToggleShuffle={props.onToggleShuffle}
-        onToggleKanji={props.onToggleKanji}
-      />
-      <VocabQuickLinks
-        lessonId={lesson.id}
-        passedFull={props.progress?.passedFullLesson ?? false}
-        count={vocab.length}
-        onFull={props.onStartFullLesson}
-        onOpenKanji={props.onOpenKanji}
-        onOpenSentences={props.onOpenSentences}
-      />
-      <ChunkListPanel
-        chunks={chunks}
-        passedJa={passedJa}
-        passedVi={passedVi}
-        onStart={props.onStartChunk}
-      />
-    </div>
-  );
-}
-
 function StepContent({
   step,
   lesson,
@@ -197,37 +77,30 @@ function StepContent({
   props: LessonDetailScreenProps;
 }) {
   const guide = getLessonGuide(lesson.id);
-  const showFuri = props.db.settings.defaultShowFurigana;
-  if (step === 1) return <VocabStepPanel lesson={lesson} vocab={vocab} props={props} />;
-  if (step === 2 && guide)
+  const { db, progress } = props;
+  if (step === 1) {
+    return <LessonVocabStepPanel {...props} lessonId={lesson.id} vocab={vocab} />;
+  }
+  if (step === 2 && guide) {
     return (
       <GrammarAndTrapsStep
+        {...props}
         guide={guide}
-        showFurigana={showFuri}
-        learnedGrammarIds={props.db.learnedGrammarIds}
-        passedCheckpointIds={props.db.passedGrammarCheckpointIds}
-        masteredVerbLessons={props.db.masteredVerbLessons}
-        completedReadingIds={props.db.completedReadingIds}
-        passedTrapDrillIds={props.db.passedTrapDrillIds}
-        onToggleGrammarLearned={props.onToggleGrammarLearned}
-        onCheckpointPassed={props.onCheckpointPassed}
-        onMasterVerbLesson={props.onMasterVerbLesson}
-        onCompleteReading={props.onCompleteReading}
-        onPassTrapDrill={props.onPassTrapDrill}
-        onQuickNote={props.onQuickNote}
+        showFurigana={db.settings.defaultShowFurigana}
+        learnedGrammarIds={db.learnedGrammarIds}
+        passedCheckpointIds={db.passedGrammarCheckpointIds}
+        masteredVerbLessons={db.masteredVerbLessons}
+        completedReadingIds={db.completedReadingIds}
+        passedTrapDrillIds={db.passedTrapDrillIds}
       />
     );
-  return (
-    <LessonPassStep
-      lessonId={lesson.id}
-      db={props.db}
-      progress={props.progress}
-      onOpenExam={props.onOpenExam}
-      onPassLessonTest={props.onPassLessonTest}
-    />
-  );
+  }
+  return <LessonPassStep {...props} lessonId={lesson.id} db={db} progress={progress} />;
 }
 
+/**
+ * Full 3-step Lesson Detail screen with inline Vocab, Kanji drills, Sentences, Grammar workbook, Reading, and Pass test.
+ */
 export function LessonDetailScreen(props: LessonDetailScreenProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const lesson = LESSONS.find((l) => l.id === props.lessonId) ?? LESSONS[0];

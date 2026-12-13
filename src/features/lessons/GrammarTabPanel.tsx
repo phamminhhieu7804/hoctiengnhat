@@ -1,47 +1,26 @@
+import { useState } from 'react';
 import { AlertTriangle, BookOpen, CheckCircle2, PenSquare } from 'lucide-react';
-import { AudioButton } from '../../components/AudioButton';
+import { groupLessonVerbs } from '../../core/conjugation/lesson-verb-drill';
 import {
   GRAMMAR_CHECKPOINTS,
   ORDERED_GRAMMAR_POINTS,
+  buildLessonTrapQuiz,
   getCheckpointsForLesson
 } from '../../core/grammar/grammar-practice-engine';
-import type { GrammarExample, GrammarPoint, LessonGuideData } from '../../types/curriculum';
+import { getGrammarWorkbookByLesson } from '../../data/grammar/grammar-workbook';
+import { getReadingByLesson } from '../../data/reading';
+import type { GrammarPoint, LessonGuideData } from '../../types/curriculum';
 import type { ActiveNoteTarget } from '../../types/navigation';
 import { GrammarCheckpointPanel } from './GrammarCheckpointPanel';
+import { GrammarExampleList } from './GrammarExampleList';
 import { GrammarExplanationBlock, TrapNoteCard } from './GrammarExplanationBlock';
 import { GrammarMiniDrill } from './GrammarMiniDrill';
 import { GrammarRuleTypingBox } from './GrammarRuleTypingBox';
+import { GrammarSectionFilterBar, type Step2Section } from './GrammarSectionFilterBar';
+import { LessonGrammarWorkbookPanel } from './LessonGrammarWorkbookPanel';
 import { LessonReadingPanel } from './LessonReadingPanel';
 import { LessonTrapDrillPanel } from './LessonTrapDrillPanel';
 import { LessonVerbTrainer } from './LessonVerbTrainer';
-
-function ExampleRow({
-  ex,
-  index,
-  showFurigana
-}: {
-  ex: GrammarExample;
-  index: number;
-  showFurigana: boolean;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--ux-surface-2)] p-3">
-      <div className="flex gap-2">
-        <span className="mt-0.5 text-[11px] font-extrabold text-[var(--ux-ink-3)]">
-          {index + 1}.
-        </span>
-        <div>
-          <p className="font-jp text-xs font-bold">{ex.ja}</p>
-          {showFurigana && ex.kana && (
-            <p className="font-jp text-[11px] text-[var(--ux-ink-3)]">{ex.kana}</p>
-          )}
-          <p className="mt-0.5 text-xs text-[var(--ux-ink-2)]">{ex.vi}</p>
-        </div>
-      </div>
-      <AudioButton text={ex.kana ?? ex.ja} size="sm" label="" />
-    </div>
-  );
-}
 
 function GrammarCardActions({
   gp,
@@ -83,27 +62,6 @@ function GrammarCardActions({
       >
         <PenSquare className="h-3 w-3" /> Ghi chú
       </button>
-    </div>
-  );
-}
-
-function GrammarExampleList({
-  gpId,
-  examples,
-  showFurigana
-}: {
-  gpId: string;
-  examples: readonly GrammarExample[];
-  showFurigana: boolean;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <p className="text-[11px] font-bold text-[var(--ux-ink-3)]">
-        Ví dụ làm quen ({examples.length} câu mẫu):
-      </p>
-      {examples.map((ex, exIdx) => (
-        <ExampleRow key={`${gpId}-${exIdx}`} ex={ex} index={exIdx} showFurigana={showFurigana} />
-      ))}
     </div>
   );
 }
@@ -215,17 +173,10 @@ function GrammarListSection(p: GrammarStepProps) {
   );
 }
 
-export function GrammarAndTrapsStep(props: GrammarStepProps) {
+function GrammarCoreBlock(props: GrammarStepProps) {
   const { guide, learnedGrammarIds, passedCheckpointIds, onQuickNote } = props;
-  const lid = guide.lessonId;
   return (
-    <div className="space-y-4">
-      <LessonVerbTrainer
-        lessonId={lid}
-        isMastered={(props.masteredVerbLessons ?? []).includes(lid)}
-        onMastered={(id) => props.onMasterVerbLesson?.(id)}
-        onQuickNote={onQuickNote}
-      />
+    <>
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-4 py-3 text-xs">
         <span className="flex items-center gap-2 font-extrabold">
           <BookOpen className="h-4 w-4 text-[var(--ux-accent)]" /> Pha 2 • Ngữ pháp (
@@ -237,26 +188,62 @@ export function GrammarAndTrapsStep(props: GrammarStepProps) {
         </span>
       </div>
       <GrammarListSection {...props} />
-      <LessonReadingPanel
-        lessonId={lid}
-        showFurigana={props.showFurigana}
-        completedReadingIds={props.completedReadingIds ?? []}
-        onCompleteReading={(rid) => props.onCompleteReading?.(rid)}
-        onQuickNote={onQuickNote}
-      />
-      <LessonTrapDrillPanel
-        lessonId={lid}
-        passedTrapIds={props.passedTrapDrillIds ?? []}
-        onPassTrap={(did) => props.onPassTrapDrill?.(did)}
-      />
       <div className="space-y-2.5">
         <h3 className="flex items-center gap-2 text-sm font-extrabold text-amber-600 dark:text-amber-300">
           <AlertTriangle className="h-4 w-4" /> Ghi chú Bẫy vàng dễ mất điểm
         </h3>
         {guide.trapNotes.map((t) => (
-          <TrapNoteCard key={t.id} t={t} lessonId={lid} onQuickNote={onQuickNote} />
+          <TrapNoteCard key={t.id} t={t} lessonId={guide.lessonId} onQuickNote={onQuickNote} />
         ))}
       </div>
+    </>
+  );
+}
+
+export function GrammarAndTrapsStep(props: GrammarStepProps) {
+  const [section, setSection] = useState<Step2Section>('all');
+  const lid = props.guide.lessonId;
+  const reading = getReadingByLesson(lid);
+  const show = (target: Step2Section) => section === 'all' || section === target;
+  return (
+    <div className="space-y-4">
+      <GrammarSectionFilterBar
+        section={section}
+        grammarCount={props.guide.grammarPoints.length}
+        verbCount={groupLessonVerbs(lid).all.length}
+        workbookCount={getGrammarWorkbookByLesson(lid).length + buildLessonTrapQuiz(lid).length}
+        readingQuestionCount={reading?.questions.length ?? 0}
+        isReadingDone={Boolean(reading && props.completedReadingIds?.includes(reading.id))}
+        onSelect={setSection}
+      />
+      {show('verbs') && (
+        <LessonVerbTrainer
+          lessonId={lid}
+          isMastered={(props.masteredVerbLessons ?? []).includes(lid)}
+          onMastered={(id) => props.onMasterVerbLesson?.(id)}
+          onQuickNote={props.onQuickNote}
+        />
+      )}
+      {show('grammar') && <GrammarCoreBlock {...props} />}
+      {show('workbook') && (
+        <>
+          <LessonGrammarWorkbookPanel lessonId={lid} onQuickNote={props.onQuickNote} />
+          <LessonTrapDrillPanel
+            lessonId={lid}
+            passedTrapIds={props.passedTrapDrillIds ?? []}
+            onPassTrap={(did) => props.onPassTrapDrill?.(did)}
+          />
+        </>
+      )}
+      {show('reading') && (
+        <LessonReadingPanel
+          lessonId={lid}
+          showFurigana={props.showFurigana}
+          completedReadingIds={props.completedReadingIds ?? []}
+          onCompleteReading={(rid) => props.onCompleteReading?.(rid)}
+          onQuickNote={props.onQuickNote}
+        />
+      )}
     </div>
   );
 }

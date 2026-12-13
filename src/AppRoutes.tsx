@@ -134,6 +134,9 @@ function LessonDetailRoute({ p, lid }: { p: MainRouteProps; lid: number }) {
       onCompleteReading={p.store.markReadingCompleted}
       onPassTrapDrill={p.store.markTrapDrillPassed}
       onPassLessonTest={p.store.markLessonTestPassed}
+      onRecordKanji={p.store.recordKanjiAnswer}
+      onLessonKanjiPassed={p.store.markLessonKanjiPassed}
+      onPassedSentence={p.store.markSentencePassed}
     />
   );
 }

@@ -18,6 +18,8 @@ import {
 } from './kanji-g10';
 import {
   ALL_KANJI_BOOK_QUIZZES,
+  ALL_KANJI_WORKBOOK_QUIZZES,
+  getBookQuizByLesson,
   getBookQuizByUnit,
   type KanjiBookQuizItem
 } from './kanji-book-quizzes';
@@ -31,6 +33,7 @@ import {
 
 export {
   ALL_KANJI_BOOK_QUIZZES,
+  ALL_KANJI_WORKBOOK_QUIZZES,
   KANJI_BOOK_UNITS,
   KANJI_LOOKALIKE_TRAPS,
   KANJI_RADICAL_NOTES,
@@ -38,6 +41,7 @@ export {
   N5_CORE_KANJI_BY_LESSON,
   N5_CORE_KANJI_CHARS,
   N5_CORE_KANJI_SET,
+  getBookQuizByLesson,
   getBookQuizByUnit,
   type KanjiBookQuizItem
 };

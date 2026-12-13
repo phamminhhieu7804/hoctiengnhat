@@ -149,7 +149,7 @@ describe('App E2E Flow: Standalone Kaiwa & Culture Hub', () => {
     expect(screen.getByText(/Unit 1 \(Bài 1–5\) • 10 chữ Hán/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Bài tập' }));
     expect(screen.getByText(/Bài tập Unit 1 • Câu 1\/9/i)).toBeInTheDocument();
-    expect(screen.getByText(/Sách Kanji Unit 1 • Phần I \(Đọc\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Sách Kanji Unit 1 • Phần Đọc/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Hán Việt' }));
     expect(screen.getByText(/Bài tập Unit 1 • Câu 1\/10/i)).toBeInTheDocument();
@@ -157,5 +157,31 @@ describe('App E2E Flow: Standalone Kaiwa & Culture Hub', () => {
     expect(firstChoice).toBeDefined();
     fireEvent.click(firstChoice!);
     expect(screen.getByRole('button', { name: /Câu tiếp theo/i })).toBeInTheDocument();
+  });
+});
+
+describe('App E2E Flow: In-Lesson Exercises (Lesson 1)', () => {
+  beforeEach(resetStorage);
+  afterEach(() => vi.restoreAllMocks());
+
+  it('includes inline Kanji drill, 15 sentences, Grammar Workbook, and Reading directly inside Lesson 1', async () => {
+    render(<App />);
+    await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
+    fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /^Bài 1\b/i })).toBeInTheDocument()
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Bài 1\b/i }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /Bài tập Kanji Bài 1/i })).toBeInTheDocument()
+    );
+    expect(screen.getByText(/Luyện viết câu Bài 1/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '2. Động từ, Ngữ pháp & Đọc hiểu' }));
+    expect(screen.getByRole('button', { name: /Bài tập Ngữ pháp \(/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Đọc hiểu \(/i })).toBeInTheDocument();
+    expect(screen.getByText(/Bài tập Ngữ pháp Sách Bài Tập/i)).toBeInTheDocument();
+    expect(screen.getByText(/Đất nước của bạn ở đâu\?/i)).toBeInTheDocument();
   });
 });
