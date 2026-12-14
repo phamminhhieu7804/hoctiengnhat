@@ -61,9 +61,9 @@ function persistSectionSideEffects(
   sectionId: LessonSectionId,
   props: LessonDetailScreenProps
 ) {
-  if (sectionId === 'kanji') props.onLessonKanjiPassed?.(lessonId);
-  if (sectionId === 'verbs') props.onMasterVerbLesson(lessonId);
-  if (sectionId === 'workbook') props.onPassTrapDrill(`trap-l${lessonId}`);
+  if (sectionId === 'kanji-ex') props.onLessonKanjiPassed?.(lessonId);
+  if (sectionId === 'grammar') props.onMasterVerbLesson(lessonId);
+  if (sectionId === 'grammar-ex') props.onPassTrapDrill(`trap-l${lessonId}`);
   if (sectionId === 'reading') {
     const reading = getReadingByLesson(lessonId);
     if (reading) props.onCompleteReading(reading.id);

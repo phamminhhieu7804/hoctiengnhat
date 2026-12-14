@@ -1,3 +1,4 @@
+import { groupLessonVerbs } from '../../core/conjugation/lesson-verb-drill';
 import type { VocabChunk } from '../../core/session/chunk-builder';
 import { getLessonGuide } from '../../data/guides';
 import type { LessonMeta } from '../../data/lessons';
@@ -46,78 +47,59 @@ export interface LessonDetailScreenProps {
   readonly onPassedSentence?: (lessonId: number, sentenceId: string) => void;
 }
 
-function VocabOrKanjiView({
-  sectionId,
-  lessonId,
-  vocab,
-  props,
-  onSelectSection
-}: {
-  sectionId: 'vocab' | 'kanji';
-  lessonId: number;
-  vocab: readonly VocabItem[];
-  props: LessonDetailScreenProps;
-  onSelectSection: (s: LessonSectionId) => void;
-}) {
-  const { db, progress } = props;
-  if (sectionId === 'vocab') {
-    return (
-      <LessonVocabStepPanel
-        lessonId={lessonId}
-        db={db}
-        progress={progress}
-        vocab={vocab}
-        direction={props.direction}
-        shuffle={props.shuffle}
-        showKanji={props.showKanji}
-        onChangeDirection={props.onChangeDirection}
-        onToggleShuffle={props.onToggleShuffle}
-        onToggleKanji={props.onToggleKanji}
-        onStartChunk={props.onStartChunk}
-        onStartFullLesson={props.onStartFullLesson}
-        onJumpKanjiSection={() => onSelectSection('kanji')}
-      />
-    );
-  }
-  return (
-    <LessonKanjiInlinePanel
-      lessonId={lessonId}
-      romajiEnabled={db.settings.romajiImeEnabled}
-      isKanjiPassed={Boolean(progress?.passedKanji)}
-      onRecordKanji={props.onRecordKanji ?? (() => {})}
-      onLessonKanjiPassed={props.onLessonKanjiPassed ?? (() => {})}
-      onOpenFullKanjiHub={() => props.onOpenKanji(lessonId, 'exercise')}
-    />
-  );
-}
-
-function GrammarOrWorkbookView({
-  sectionId,
+function GrammarStudyView({
   lessonId,
   props
 }: {
-  sectionId: 'grammar' | 'workbook';
   lessonId: number;
   props: LessonDetailScreenProps;
 }) {
   const { db } = props;
   const guide = getLessonGuide(lessonId);
-  if (sectionId === 'grammar' && guide) {
-    return (
-      <GrammarOnlyPanel
-        guide={guide}
-        showFurigana={db.settings.defaultShowFurigana}
-        learnedGrammarIds={db.learnedGrammarIds}
-        passedCheckpointIds={db.passedGrammarCheckpointIds}
-        onToggleGrammarLearned={props.onToggleGrammarLearned}
-        onCheckpointPassed={props.onCheckpointPassed}
-        onQuickNote={props.onQuickNote}
-      />
-    );
-  }
+  const hasVerbs = groupLessonVerbs(lessonId).all.length > 0;
+  return (
+    <div className="space-y-4">
+      {hasVerbs && (
+        <LessonVerbTrainer
+          lessonId={lessonId}
+          isMastered={(db.masteredVerbLessons ?? []).includes(lessonId)}
+          onMastered={props.onMasterVerbLesson}
+          onQuickNote={props.onQuickNote}
+        />
+      )}
+      {guide && (
+        <GrammarOnlyPanel
+          guide={guide}
+          showFurigana={db.settings.defaultShowFurigana}
+          learnedGrammarIds={db.learnedGrammarIds}
+          passedCheckpointIds={db.passedGrammarCheckpointIds}
+          onToggleGrammarLearned={props.onToggleGrammarLearned}
+          onCheckpointPassed={props.onCheckpointPassed}
+          onQuickNote={props.onQuickNote}
+        />
+      )}
+    </div>
+  );
+}
+
+function GrammarExerciseView({
+  lessonId,
+  props
+}: {
+  lessonId: number;
+  props: LessonDetailScreenProps;
+}) {
+  const { db, progress } = props;
   return (
     <div className="space-y-4">
       <LessonGrammarWorkbookPanel lessonId={lessonId} onQuickNote={props.onQuickNote} />
+      <LessonSentencesInlinePanel
+        lessonId={lessonId}
+        romajiEnabled={db.settings.romajiImeEnabled}
+        passedSentenceIds={progress?.passedSentenceIds ?? []}
+        onPassedSentence={props.onPassedSentence ?? (() => {})}
+        onOpenFullTranslateHub={() => props.onOpenSentences(lessonId)}
+      />
       <LessonTrapDrillPanel
         lessonId={lessonId}
         passedTrapIds={db.passedTrapDrillIds ?? []}
@@ -127,50 +109,64 @@ function GrammarOrWorkbookView({
   );
 }
 
-function PracticeDrillView({
-  sectionId,
+function KanjiSectionView({
   lessonId,
+  mode,
   props
 }: {
-  sectionId: 'sentences' | 'verbs' | 'reading';
   lessonId: number;
+  mode: 'cards' | 'exercise';
   props: LessonDetailScreenProps;
 }) {
   const { db, progress } = props;
-  if (sectionId === 'sentences') {
-    return (
-      <LessonSentencesInlinePanel
-        lessonId={lessonId}
-        romajiEnabled={db.settings.romajiImeEnabled}
-        passedSentenceIds={progress?.passedSentenceIds ?? []}
-        onPassedSentence={props.onPassedSentence ?? (() => {})}
-        onOpenFullTranslateHub={() => props.onOpenSentences(lessonId)}
-      />
-    );
-  }
-  if (sectionId === 'verbs') {
-    return (
-      <LessonVerbTrainer
-        lessonId={lessonId}
-        isMastered={(db.masteredVerbLessons ?? []).includes(lessonId)}
-        onMastered={props.onMasterVerbLesson}
-        onQuickNote={props.onQuickNote}
-      />
-    );
-  }
   return (
-    <LessonReadingPanel
+    <LessonKanjiInlinePanel
+      key={`kj-${lessonId}-${mode}`}
       lessonId={lessonId}
-      showFurigana={db.settings.defaultShowFurigana}
-      completedReadingIds={db.completedReadingIds ?? []}
-      onCompleteReading={props.onCompleteReading}
-      onQuickNote={props.onQuickNote}
+      mode={mode}
+      romajiEnabled={db.settings.romajiImeEnabled}
+      isKanjiPassed={Boolean(progress?.passedKanji)}
+      onRecordKanji={props.onRecordKanji ?? (() => {})}
+      onLessonKanjiPassed={props.onLessonKanjiPassed ?? (() => {})}
+      onOpenFullKanjiHub={() =>
+        props.onOpenKanji(lessonId, mode === 'cards' ? 'study' : 'exercise')
+      }
+    />
+  );
+}
+
+function VocabTabView({
+  lessonId,
+  vocab,
+  props,
+  onSelectSection
+}: {
+  lessonId: number;
+  vocab: readonly VocabItem[];
+  props: LessonDetailScreenProps;
+  onSelectSection: (s: LessonSectionId) => void;
+}) {
+  return (
+    <LessonVocabStepPanel
+      lessonId={lessonId}
+      db={props.db}
+      progress={props.progress}
+      vocab={vocab}
+      direction={props.direction}
+      shuffle={props.shuffle}
+      showKanji={props.showKanji}
+      onChangeDirection={props.onChangeDirection}
+      onToggleShuffle={props.onToggleShuffle}
+      onToggleKanji={props.onToggleKanji}
+      onStartChunk={props.onStartChunk}
+      onStartFullLesson={props.onStartFullLesson}
+      onJumpKanjiSection={() => onSelectSection('kanji-study')}
     />
   );
 }
 
 /**
- * Renders the active separated section inside LessonDetailScreen.
+ * Renders one of the 7 separated lesson tabs (Từ vựng, Ngữ pháp, BT Ngữ pháp, Đọc hiểu, Kanji, BT Kanji, Pass Bài).
  */
 export function LessonSectionContent({
   sectionId,
@@ -185,10 +181,10 @@ export function LessonSectionContent({
   props: LessonDetailScreenProps;
   onSelectSection: (s: LessonSectionId) => void;
 }) {
-  if (sectionId === 'vocab' || sectionId === 'kanji') {
+  const { db, progress } = props;
+  if (sectionId === 'vocab') {
     return (
-      <VocabOrKanjiView
-        sectionId={sectionId}
+      <VocabTabView
         lessonId={lesson.id}
         vocab={vocab}
         props={props}
@@ -196,13 +192,24 @@ export function LessonSectionContent({
       />
     );
   }
-  if (sectionId === 'grammar' || sectionId === 'workbook') {
-    return <GrammarOrWorkbookView sectionId={sectionId} lessonId={lesson.id} props={props} />;
-  }
-  if (sectionId === 'pass') {
+  if (sectionId === 'grammar') return <GrammarStudyView lessonId={lesson.id} props={props} />;
+  if (sectionId === 'grammar-ex') return <GrammarExerciseView lessonId={lesson.id} props={props} />;
+  if (sectionId === 'reading') {
     return (
-      <LessonPassStep {...props} lessonId={lesson.id} db={props.db} progress={props.progress} />
+      <LessonReadingPanel
+        lessonId={lesson.id}
+        showFurigana={db.settings.defaultShowFurigana}
+        completedReadingIds={db.completedReadingIds ?? []}
+        onCompleteReading={props.onCompleteReading}
+        onQuickNote={props.onQuickNote}
+      />
     );
   }
-  return <PracticeDrillView sectionId={sectionId} lessonId={lesson.id} props={props} />;
+  if (sectionId === 'kanji-study') {
+    return <KanjiSectionView lessonId={lesson.id} mode="cards" props={props} />;
+  }
+  if (sectionId === 'kanji-ex') {
+    return <KanjiSectionView lessonId={lesson.id} mode="exercise" props={props} />;
+  }
+  return <LessonPassStep {...props} lessonId={lesson.id} db={db} progress={progress} />;
 }

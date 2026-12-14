@@ -7,6 +7,7 @@ import { KanjiExercisePanel } from '../kanji/KanjiExercisePanel';
 
 interface LessonKanjiInlinePanelProps {
   readonly lessonId: number;
+  readonly mode?: 'cards' | 'exercise';
   readonly romajiEnabled: boolean;
   readonly isKanjiPassed: boolean;
   readonly onRecordKanji: (char: string, isCorrect: boolean) => void;
@@ -100,13 +101,48 @@ const kanjiTabCls = (active: boolean) =>
       : 'border border-[var(--ux-line)] bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'
   }`;
 
+function KanjiBodySwitch({
+  activeTab,
+  p,
+  entries
+}: {
+  activeTab: 'exercise' | 'cards';
+  p: LessonKanjiInlinePanelProps;
+  entries: readonly KanjiEntry[];
+}) {
+  if (activeTab === 'cards') {
+    if (entries.length === 0) {
+      return (
+        <p className="rounded-xl bg-[var(--ux-surface-2)] p-3 text-xs text-[var(--ux-ink-2)]">
+          Bài {p.lessonId} tập trung ôn câu bài tập đọc viết Chữ Hán ở mục{' '}
+          <strong>6. Bài tập Kanji</strong> hoặc mở Kho 220 Kanji ở góc phải.
+        </p>
+      );
+    }
+    return <InlineKanjiCardsStage entries={entries} />;
+  }
+  return (
+    <KanjiExercisePanel
+      key={`inline-kj-${p.lessonId}`}
+      lesson={p.lessonId}
+      isBookScope={false}
+      entries={entries}
+      romajiEnabled={p.romajiEnabled}
+      isLessonPassed={p.isKanjiPassed}
+      onRecordKanji={p.onRecordKanji}
+      onPassedAll={() => p.onLessonKanjiPassed(p.lessonId)}
+    />
+  );
+}
+
 /**
  * Interactive Kanji study cards + textbook Kanji exercises embedded inside each lesson.
  */
 export function LessonKanjiInlinePanel(p: LessonKanjiInlinePanelProps) {
   const entries = useMemo(() => getN5KanjiByLesson(p.lessonId), [p.lessonId]);
   const wbCount = useMemo(() => getBookQuizByLesson(p.lessonId).length, [p.lessonId]);
-  const [tab, setTab] = useState<'exercise' | 'cards'>('exercise');
+  const [tab, setTab] = useState<'exercise' | 'cards'>(p.mode ?? 'exercise');
+  const activeTab = p.mode ?? tab;
   if (entries.length === 0 && wbCount === 0) return null;
 
   return (
@@ -118,38 +154,27 @@ export function LessonKanjiInlinePanel(p: LessonKanjiInlinePanelProps) {
         isPassed={p.isKanjiPassed}
         onOpenFull={p.onOpenFullKanjiHub}
       />
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setTab('exercise')}
-          className={kanjiTabCls(tab === 'exercise')}
-        >
-          <PenTool className="h-3.5 w-3.5" /> Bài tập Kanji Bài {p.lessonId}
-        </button>
-        {entries.length > 0 && (
+      {!p.mode && (
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setTab('cards')}
-            className={kanjiTabCls(tab === 'cards')}
+            onClick={() => setTab('exercise')}
+            className={kanjiTabCls(activeTab === 'exercise')}
           >
-            <BookOpen className="h-3.5 w-3.5" /> Thẻ On/Kun/Hán Việt ({entries.length})
+            <PenTool className="h-3.5 w-3.5" /> Bài tập Kanji Bài {p.lessonId}
           </button>
-        )}
-      </div>
-      {tab === 'exercise' ? (
-        <KanjiExercisePanel
-          key={`inline-kj-${p.lessonId}`}
-          lesson={p.lessonId}
-          isBookScope={false}
-          entries={entries}
-          romajiEnabled={p.romajiEnabled}
-          isLessonPassed={p.isKanjiPassed}
-          onRecordKanji={p.onRecordKanji}
-          onPassedAll={() => p.onLessonKanjiPassed(p.lessonId)}
-        />
-      ) : (
-        <InlineKanjiCardsStage entries={entries} />
+          {entries.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setTab('cards')}
+              className={kanjiTabCls(activeTab === 'cards')}
+            >
+              <BookOpen className="h-3.5 w-3.5" /> Thẻ On/Kun/Hán Việt ({entries.length})
+            </button>
+          )}
+        </div>
       )}
+      <KanjiBodySwitch activeTab={activeTab} p={p} entries={entries} />
     </section>
   );
 }
