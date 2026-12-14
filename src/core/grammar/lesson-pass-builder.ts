@@ -1,4 +1,6 @@
+import { getGrammarWorkbookByLesson } from '../../data/grammar/grammar-workbook';
 import { ALL_TRAP_DRILLS, getTrapDrillsByLesson } from '../../data/grammar/trap-drills';
+import { getBookQuizByLesson } from '../../data/kanji';
 import { getReadingByLesson } from '../../data/reading';
 import { VOCAB_BY_LESSON } from '../../data/vocab';
 import {
@@ -69,20 +71,77 @@ function collectTrapSet(lessonId: number, setIndex: number): MixedExerciseQuesti
   return [...traps, starLocal, starCum];
 }
 
+function toKanjiWorkbookMixed(
+  targetLid: number,
+  setIndex: number,
+  slotIdx: number
+): MixedExerciseQuestion | null {
+  const kwPool = getBookQuizByLesson(targetLid);
+  if (kwPool.length === 0) return null;
+  const q = kwPool[(setIndex * 7 + slotIdx * 3) % kwPool.length];
+  const baseOpts = Array.from(new Set([q.answer, ...q.distractors])).slice(0, 4);
+  const rot = (setIndex + slotIdx + targetLid) % baseOpts.length;
+  const opts = baseOpts.map((_, idx) => baseOpts[(idx + rot) % baseOpts.length]);
+  return {
+    id: `pass-kw-${targetLid}-${setIndex}-${slotIdx}-${q.id}`,
+    kind: q.section === 'reading' ? 'kanji-read' : 'kanji-write',
+    badge: `BT Chữ Hán • Bài ${targetLid}`,
+    prompt: q.promptJa,
+    subPrompt: q.readingHint,
+    audioText: q.section === 'reading' ? q.answer : q.promptJa.replace(/[【】\u3000]/g, ''),
+    options: opts,
+    correctIndex: Math.max(0, opts.indexOf(q.answer)),
+    explanationVi: q.noteVi,
+    sourceLessonId: targetLid
+  };
+}
+
 function collectKanjiSet(lessonId: number, setIndex: number): MixedExerciseQuestion[] {
   const scopeLessons = Array.from({ length: lessonId }, (_, i) => i + 1);
   const out: MixedExerciseQuestion[] = [
     buildKanjiReadQuestion([lessonId], setIndex + 1),
     buildKanjiWriteQuestion([lessonId], setIndex + 2)
   ];
-  for (let k = 0; k < 4; k++) {
-    const pickLid = scopeLessons[(setIndex * 3 + k * 5) % scopeLessons.length];
+  for (let k = 0; k < 2; k++) {
+    const pickLid = scopeLessons[(setIndex * 3 + k * 5 + 2) % scopeLessons.length];
     out.push(
       k % 2 === 0
         ? buildKanjiReadQuestion([pickLid], setIndex * 11 + k + 3)
         : buildKanjiWriteQuestion([pickLid], setIndex * 13 + k + 5)
     );
   }
+  const earlierLid = lessonId > 1 ? ((setIndex * 5 + 3) % (lessonId - 1)) + 1 : 1;
+  const k1 = toKanjiWorkbookMixed(lessonId, setIndex, 0);
+  const k2 = toKanjiWorkbookMixed(earlierLid, setIndex, 1);
+  if (k1) out.push(k1);
+  if (k2) out.push(k2);
+  return out;
+}
+
+function collectWorkbookGrammarQuestions(
+  lessonId: number,
+  setIndex: number
+): MixedExerciseQuestion[] {
+  const earlierLid = lessonId > 1 ? ((setIndex * 4 + 2) % (lessonId - 1)) + 1 : 1;
+  const targets = [lessonId, earlierLid];
+  const out: MixedExerciseQuestion[] = [];
+  targets.forEach((lid, i) => {
+    const wbPool = getGrammarWorkbookByLesson(lid);
+    if (wbPool.length === 0) return;
+    const item = wbPool[(setIndex * 5 + i * 11) % wbPool.length];
+    out.push({
+      id: `pass-wb-${lid}-${setIndex}-${i}-${item.id}`,
+      kind: 'grammar',
+      badge: `Sách BT Ngữ pháp • Bài ${lid}`,
+      prompt: item.promptJa,
+      subPrompt: item.promptVi,
+      audioText: item.promptJa.replace(/（[^）]*）|［[^］]*］/g, ' '),
+      options: item.options,
+      correctIndex: item.correctIndex,
+      explanationVi: item.explanationVi,
+      sourceLessonId: lid
+    });
+  });
   return out;
 }
 
@@ -106,7 +165,7 @@ function buildOneCumulativeSet(lessonId: number, setIndex: number): LessonPassEx
     localGrammar,
     cumGrammar,
     3,
-    7,
+    5,
     setIndex
   );
 
@@ -122,6 +181,7 @@ function buildOneCumulativeSet(lessonId: number, setIndex: number): LessonPassEx
       ...buildGrammarQuestion(g),
       id: `pass-s${setIndex}-g-${idx}-${g.point.id}`
     })),
+    ...collectWorkbookGrammarQuestions(lessonId, setIndex),
     ...pickedVocab.map((v, idx) => buildVocabQuestion(v, idx, setIndex * 7 + idx + 1, cumVocab)),
     ...collectKanjiSet(lessonId, setIndex),
     ...collectTrapSet(lessonId, setIndex),

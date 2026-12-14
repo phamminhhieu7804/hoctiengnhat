@@ -1,4 +1,7 @@
-import { buildLessonPlacementExam } from './core/exam/jlpt-placement-builder';
+import {
+  buildCumulativePlacementExam,
+  buildLessonPlacementExam
+} from './core/exam/jlpt-placement-builder';
 import { AnalyticsStreakScreen } from './features/ai-analytics/AnalyticsStreakScreen';
 import { JlptExamHubScreen } from './features/exams/JlptExamHubScreen';
 import { HomeScreen } from './features/lessons/HomeScreen';
@@ -71,6 +74,33 @@ function SecondaryTabView({ p }: { p: MainRouteProps }) {
   );
 }
 
+function RoadmapTabView({ p }: { p: MainRouteProps }) {
+  const { state } = p.store;
+  return (
+    <HomeScreen
+      lessonProgress={state.lessonProgress}
+      completedUnitIds={p.syncedCompletedUnitIds}
+      activeStartLesson={state.activeStartLesson ?? 1}
+      unlockedUpToLesson={state.unlockedUpToLesson ?? 1}
+      passedLessonTestIds={state.passedLessonTestIds ?? []}
+      onOpenIntro={() => p.onSetIntro(true)}
+      onSelectLesson={p.onSetLesson}
+      onOpenExam={p.onSetExam}
+      onSelectStartLesson={p.store.setActiveStartLesson}
+      onStartPlacementForLesson={(src, goal, variant) =>
+        p.onStartExamPaper(buildLessonPlacementExam(src, goal, variant))
+      }
+      onStartCumulativePlacement={(from, goal, variant) =>
+        p.onStartExamPaper(buildCumulativePlacementExam(from, goal, variant))
+      }
+      onOpenKaiwa={() => {
+        p.onSetPracticeRoute({ subTab: 'kaiwa' });
+        p.onSetTab('practice');
+      }}
+    />
+  );
+}
+
 export function TabContentView({ p }: { p: MainRouteProps }) {
   const { state } = p.store;
   const dayTarget = p.plan.days[p.todayKey]?.availableMinutes ?? 60;
@@ -97,26 +127,6 @@ export function TabContentView({ p }: { p: MainRouteProps }) {
         }}
       />
     );
-  if (p.activeTab === 'roadmap')
-    return (
-      <HomeScreen
-        lessonProgress={state.lessonProgress}
-        completedUnitIds={p.syncedCompletedUnitIds}
-        activeStartLesson={state.activeStartLesson ?? 1}
-        unlockedUpToLesson={state.unlockedUpToLesson ?? 1}
-        passedLessonTestIds={state.passedLessonTestIds ?? []}
-        onOpenIntro={() => p.onSetIntro(true)}
-        onSelectLesson={p.onSetLesson}
-        onOpenExam={p.onSetExam}
-        onSelectStartLesson={p.store.setActiveStartLesson}
-        onStartPlacementForLesson={(src, goal, variant) =>
-          p.onStartExamPaper(buildLessonPlacementExam(src, goal, variant))
-        }
-        onOpenKaiwa={() => {
-          p.onSetPracticeRoute({ subTab: 'kaiwa' });
-          p.onSetTab('practice');
-        }}
-      />
-    );
+  if (p.activeTab === 'roadmap') return <RoadmapTabView p={p} />;
   return <SecondaryTabView p={p} />;
 }

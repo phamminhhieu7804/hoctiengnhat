@@ -12,6 +12,7 @@ export function findMaskedReadingSentence(
   targetKana: string,
   preferLessonId: number
 ): string | null {
+  if (!targetKanji.trim() || !targetKana.trim()) return null;
   const ordered = [
     ...ALL_SENTENCES.filter((s) => s.lessonId === preferLessonId),
     ...ALL_SENTENCES.filter((s) => s.lessonId < preferLessonId)

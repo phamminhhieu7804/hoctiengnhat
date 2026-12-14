@@ -23,6 +23,11 @@ interface HomeScreenProps {
     goalTargetLesson: number,
     variant?: number
   ) => void;
+  readonly onStartCumulativePlacement?: (
+    fromLesson: number,
+    goalTargetLesson: number,
+    variant?: number
+  ) => void;
   readonly onOpenKaiwa?: () => void;
 }
 
@@ -150,6 +155,7 @@ export function HomeScreen(props: HomeScreenProps) {
           lessonProgress={lessonProgress}
           onSelectStartLesson={props.onSelectStartLesson}
           onStartPlacementForLesson={props.onStartPlacementForLesson}
+          onStartCumulativePlacement={props.onStartCumulativePlacement}
         />
       )}
       <div className="grid gap-3 md:grid-cols-2">
@@ -173,6 +179,7 @@ export function HomeScreen(props: HomeScreenProps) {
           lessonProgress={lessonProgress}
           onClose={() => setUnlockModalLesson(null)}
           onLaunchTest={props.onStartPlacementForLesson}
+          onLaunchCumulativeTest={props.onStartCumulativePlacement}
         />
       )}
     </div>

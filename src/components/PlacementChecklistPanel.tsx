@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Play, Shuffle } from 'lucide-react';
+import { CheckCircle2, Play, Shuffle, Zap } from 'lucide-react';
 import {
+  buildCumulativePlacementExam,
   buildLessonPlacementExam,
   getPlacementChecklist,
   type PlacementChecklistSummary
@@ -13,6 +14,11 @@ interface PlacementChecklistPanelProps {
   readonly lessonProgress: Readonly<Record<number, LessonProgress>>;
   readonly onLaunchLessonTest: (
     sourceLessonId: number,
+    goalTargetLesson: number,
+    variant?: number
+  ) => void;
+  readonly onLaunchCumulativeTest?: (
+    fromLesson: number,
     goalTargetLesson: number,
     variant?: number
   ) => void;
@@ -94,9 +100,74 @@ function ChecklistActionControls({
   );
 }
 
-export function PlacementChecklistPanel(props: PlacementChecklistPanelProps) {
-  const { targetLesson, passedLessonTestIds, lessonProgress, onLaunchLessonTest } = props;
-  const [variant, setVariant] = useState(0);
+function CumulativeJumpBanner({
+  fromLesson,
+  targetLesson,
+  cumQuestionCount,
+  passScore,
+  onLaunch
+}: {
+  fromLesson: number;
+  targetLesson: number;
+  cumQuestionCount: number;
+  passScore: number;
+  onLaunch: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--ux-accent)]/40 bg-[var(--ux-accent-soft)] p-2.5">
+      <div className="space-y-0.5">
+        <p className="flex items-center gap-1 text-xs font-extrabold text-[var(--ux-accent)]">
+          <Zap className="h-3.5 w-3.5" /> Thi Vượt Cấp Tổng Hợp (Bài {fromLesson} → Bài{' '}
+          {targetLesson - 1})
+        </p>
+        <p className="text-[11px] text-[var(--ux-ink-2)]">
+          Đạt {passScore}/{cumQuestionCount} câu (≥ 85%) để mở khóa thẳng sang{' '}
+          <b>Bài {targetLesson}</b>.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onLaunch}
+        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ux-accent)] px-3.5 py-2 text-xs font-extrabold text-[var(--ux-accent-ink)]"
+      >
+        <Zap className="h-3.5 w-3.5" /> Thi Vượt Cấp ({cumQuestionCount} câu)
+      </button>
+    </div>
+  );
+}
+
+function ChecklistSingleLessonRow({
+  nextPaper,
+  targetLesson,
+  variant,
+  onChangeVariant,
+  onLaunch
+}: {
+  nextPaper: { lessonId: number; questions: readonly unknown[]; timeLimitMinutes: number };
+  targetLesson: number;
+  variant: number;
+  onChangeVariant: (next: number) => void;
+  onLaunch: (lid: number, goal: number, v: number) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+      <p className="text-[11px] text-[var(--ux-ink-2)]">
+        Hoặc test từng bài: <b>Bài {nextPaper.lessonId}</b> ({nextPaper.questions.length} câu: Full
+        Từ vựng + Chữ Hán + BT Ngữ pháp & Đọc hiểu • {nextPaper.timeLimitMinutes} phút)
+      </p>
+      <ChecklistActionControls
+        nextPaper={nextPaper}
+        targetLesson={targetLesson}
+        variant={variant}
+        onChangeVariant={onChangeVariant}
+        onLaunch={onLaunch}
+      />
+    </div>
+  );
+}
+
+function usePlacementExamModels(props: PlacementChecklistPanelProps, variant: number) {
+  const { targetLesson, passedLessonTestIds, lessonProgress } = props;
   const summary = useMemo(
     () => getPlacementChecklist(passedLessonTestIds, lessonProgress, targetLesson),
     [passedLessonTestIds, lessonProgress, targetLesson]
@@ -108,8 +179,22 @@ export function PlacementChecklistPanel(props: PlacementChecklistPanelProps) {
         : null,
     [summary.nextLessonId, targetLesson, variant]
   );
+  const cumPaper = useMemo(
+    () =>
+      summary.nextLessonId && targetLesson - summary.nextLessonId >= 2
+        ? buildCumulativePlacementExam(summary.nextLessonId, targetLesson, variant)
+        : null,
+    [summary.nextLessonId, targetLesson, variant]
+  );
+  return { summary, nextPaper, cumPaper };
+}
 
-  if (summary.allPassed || !nextPaper) return null;
+export function PlacementChecklistPanel(props: PlacementChecklistPanelProps) {
+  const { targetLesson, onLaunchLessonTest } = props;
+  const [variant, setVariant] = useState(0);
+  const { summary, nextPaper, cumPaper } = usePlacementExamModels(props, variant);
+
+  if (summary.allPassed || !nextPaper || !summary.nextLessonId) return null;
 
   return (
     <div className="mt-3 space-y-2.5 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] p-3">
@@ -121,23 +206,28 @@ export function PlacementChecklistPanel(props: PlacementChecklistPanelProps) {
           Đã đạt {summary.passedCount}/{summary.totalRequired} bài
         </span>
       </div>
+      {cumPaper && props.onLaunchCumulativeTest && (
+        <CumulativeJumpBanner
+          fromLesson={summary.nextLessonId}
+          targetLesson={targetLesson}
+          cumQuestionCount={cumPaper.questions.length}
+          passScore={cumPaper.passScore}
+          onLaunch={() =>
+            props.onLaunchCumulativeTest?.(summary.nextLessonId!, targetLesson, variant)
+          }
+        />
+      )}
       <ChecklistPills
         summary={summary}
         onLaunch={(lid) => onLaunchLessonTest(lid, targetLesson, variant)}
       />
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <p className="text-[11px] text-[var(--ux-ink-2)]">
-          Bài tiếp theo: <b>Bài {nextPaper.lessonId}</b> ({nextPaper.questions.length} câu: Full Từ
-          vựng + Kanji Mondai 1–2 + Ngữ pháp • {nextPaper.timeLimitMinutes} phút)
-        </p>
-        <ChecklistActionControls
-          nextPaper={nextPaper}
-          targetLesson={targetLesson}
-          variant={variant}
-          onChangeVariant={setVariant}
-          onLaunch={onLaunchLessonTest}
-        />
-      </div>
+      <ChecklistSingleLessonRow
+        nextPaper={nextPaper}
+        targetLesson={targetLesson}
+        variant={variant}
+        onChangeVariant={setVariant}
+        onLaunch={onLaunchLessonTest}
+      />
     </div>
   );
 }

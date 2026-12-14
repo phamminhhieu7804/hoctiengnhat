@@ -1,5 +1,6 @@
 import { buildJlptMockPapers } from './core/exam/jlpt-n5-generator';
 import {
+  buildCumulativePlacementExam,
   buildLessonPlacementExam,
   getPlacementChecklist
 } from './core/exam/jlpt-placement-builder';
@@ -171,6 +172,10 @@ function buildReshuffledRetryPaper(exam: ExamPaper): ExamPaper | null {
       exam.placementGoalLesson,
       (exam.placementVariant ?? 0) + 1
     );
+  }
+  const jm = exam.id.match(/^exam-jump-(\d+)-to-(\d+)-v(\d+)/);
+  if (jm) {
+    return buildCumulativePlacementExam(Number(jm[1]), Number(jm[2]), Number(jm[3]) + 1);
   }
   const m = exam.id.match(/^exam-jlpt-gen-(\d+)-set-(\d+)/);
   if (exam.category === 'mock-jlpt-n5' && m) {

@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react';
 import { Award, FileCheck2, ShieldAlert, Shuffle, Sparkles } from 'lucide-react';
 import { PlacementChecklistPanel } from '../../components/PlacementChecklistPanel';
 import { buildJlptMockPapers, MOCK_EXAM_SET_COUNT } from '../../core/exam/jlpt-n5-generator';
-import { buildLessonPlacementExam } from '../../core/exam/jlpt-placement-builder';
+import {
+  buildCumulativePlacementExam,
+  buildLessonPlacementExam
+} from '../../core/exam/jlpt-placement-builder';
 import { JLPT_2024_07_REFERENCE_EXAM } from '../../data/exams/jlpt-2024-reference';
 import type { ExamPaper } from '../../types/exam';
 import type { LessonProgress, StudyDatabaseState } from '../../types/progress';
@@ -46,12 +49,14 @@ function PlacementJumpPanel({
   unlockedUpTo,
   passedLessonTestIds,
   lessonProgress,
-  onLaunchLessonTest
+  onLaunchLessonTest,
+  onLaunchCumulativeTest
 }: {
   unlockedUpTo: number;
   passedLessonTestIds: readonly number[];
   lessonProgress: Readonly<Record<number, LessonProgress>>;
   onLaunchLessonTest: (sourceLessonId: number, goalTargetLesson: number, variant?: number) => void;
+  onLaunchCumulativeTest: (fromLesson: number, goalTargetLesson: number, variant?: number) => void;
 }) {
   const [target, setTarget] = useState(Math.min(25, Math.max(2, unlockedUpTo + 1)));
   return (
@@ -81,6 +86,7 @@ function PlacementJumpPanel({
         passedLessonTestIds={passedLessonTestIds}
         lessonProgress={lessonProgress}
         onLaunchLessonTest={onLaunchLessonTest}
+        onLaunchCumulativeTest={onLaunchCumulativeTest}
       />
     </section>
   );
@@ -263,6 +269,9 @@ export function JlptExamHubScreen({ db, onStartPaper }: JlptExamHubProps) {
         lessonProgress={db.lessonProgress}
         onLaunchLessonTest={(src, goal, variant) =>
           onStartPaper(buildLessonPlacementExam(src, goal, variant))
+        }
+        onLaunchCumulativeTest={(from, goal, variant) =>
+          onStartPaper(buildCumulativePlacementExam(from, goal, variant))
         }
       />
     </div>

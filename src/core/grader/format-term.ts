@@ -1,10 +1,16 @@
 const HAS_KANJI_RE = /[\u4e00-\u9faf]/;
 
 /**
- * Strips bracket notes such as "［với...］" or "[ở...]" from dictionary display strings.
+ * Strips collocation notes such as "[ビザが〜]" or "[〜たら]" while keeping optional prefixes like "[お]土産".
  */
 export function stripBracketHint(raw: string): string {
-  return raw.split('[')[0].trim();
+  return raw
+    .replace(/\[[^\]]*〜[^\]]*\]/g, '')
+    .replace(/［[^］]*〜[^］]*］/g, '')
+    .replace(/\[([^\]]+)\]/g, '$1')
+    .replace(/［([^］]+)］/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**

@@ -50,6 +50,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
         runtimeCaching: [
           {
@@ -72,5 +73,17 @@ export default defineConfig({
         ]
       }
     })
-  ]
+  ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('grammar-wb-')) return 'data-grammar-wb';
+          if (id.includes('kanji-wb-')) return 'data-kanji-wb';
+          if (id.includes('src/data/exams')) return 'data-exams';
+          return undefined;
+        }
+      }
+    }
+  }
 });

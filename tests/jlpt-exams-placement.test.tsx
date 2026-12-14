@@ -7,6 +7,7 @@ import {
   MOCK_EXAM_SET_COUNT
 } from '../src/core/exam/jlpt-n5-generator';
 import {
+  buildCumulativePlacementExam,
   buildLessonPlacementExam,
   getPlacementChecklist
 } from '../src/core/exam/jlpt-placement-builder';
@@ -102,12 +103,30 @@ describe('Per-Lesson Placement Exams (1..N-1) & Sequential Unlock', () => {
     for (const lid of [1, 14, 25])
       expect(buildLessonPlacementExam(lid, 25).timeLimitMinutes).toBe(90);
     expect(paper.questions.some((q) => q.id.startsWith('pl14-kj-'))).toBe(true);
+    expect(paper.questions.some((q) => q.id.startsWith('pl14-kw-'))).toBe(true);
+    expect(paper.questions.some((q) => q.id.startsWith('pl-wb-'))).toBe(true);
+    expect(paper.questions.some((q) => q.id.startsWith('pl-verb-'))).toBe(true);
     expect(paper.questions.some((q) => q.id.startsWith('pl-g-'))).toBe(true);
     expect(paper.questions.some((q) => q.id.startsWith('pl-trap-'))).toBe(true);
     expect(paper.questions.some((q) => q.id.startsWith('pl-read-'))).toBe(true);
     expect(paper.placementSourceLesson).toBe(14);
     expect(paper.placementGoalLesson).toBe(16);
     expect(paper.passScore).toBe(Math.ceil(paper.maxScore * 0.85));
+
+    for (let lid = 1; lid <= 25; lid++) {
+      const p = buildLessonPlacementExam(lid, 25, 0);
+      expect(p.questions.length).toBeLessThan(150);
+      for (const q of p.questions) {
+        expect(q.prompt).not.toContain('【】');
+        expect(q.acceptedAnswers[0]?.trim().length).toBeGreaterThan(0);
+      }
+    }
+    const cumPaper = buildCumulativePlacementExam(1, 16, 0);
+    expect(cumPaper.targetUnlockLesson).toBe(16);
+    expect(cumPaper.questions.length).toBeGreaterThanOrEqual(40);
+    expect(
+      cumPaper.questions.some((q) => q.id.startsWith('jmp-wb-') || q.id.includes('pl-wb-'))
+    ).toBe(true);
   });
 });
 
@@ -179,6 +198,7 @@ describe('Task 3 Ôn thi N5 Hub, Sequential Roadmap Checklist & Proctored Anti-C
     expect(
       screen.getByText(/Mở khóa Bài 16: Hoàn thành từng bài Bài 1 → Bài 15/i)
     ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Thi Vượt Cấp \(/i })).toBeInTheDocument();
     const startBtn = screen.getByRole('button', { name: /Làm Test Bài 1 \(/i });
     fireEvent.click(startBtn);
     expect(

@@ -15,6 +15,11 @@ interface TargetLessonSelectorCardProps {
     goalTargetLesson: number,
     variant?: number
   ) => void;
+  readonly onStartCumulativePlacement?: (
+    fromLesson: number,
+    goalTargetLesson: number,
+    variant?: number
+  ) => void;
 }
 
 function TargetSelectRow({
@@ -101,7 +106,8 @@ export function TargetLessonSelectorCard({
   passedLessonTestIds,
   lessonProgress,
   onSelectStartLesson,
-  onStartPlacementForLesson
+  onStartPlacementForLesson,
+  onStartCumulativePlacement
 }: TargetLessonSelectorCardProps) {
   const [target, setTarget] = useState(activeStartLesson);
   const effectiveUnlocked = Math.max(1, unlockedUpToLesson, activeStartLesson);
@@ -128,6 +134,7 @@ export function TargetLessonSelectorCard({
           passedLessonTestIds={passedLessonTestIds}
           lessonProgress={lessonProgress}
           onLaunchLessonTest={onStartPlacementForLesson}
+          onLaunchCumulativeTest={onStartCumulativePlacement}
         />
       )}
     </div>

@@ -1,4 +1,4 @@
-import { KANJI_DICTIONARY } from '../../data/kanji';
+import { N5_CORE_KANJI, KANJI_DICTIONARY } from '../../data/kanji';
 import { ALL_SENTENCES } from '../../data/sentences';
 import { ALL_VOCAB } from '../../data/vocab';
 import type { ExamQuestion } from '../../types/exam';
@@ -26,6 +26,7 @@ export function findMaskedSentenceForKanji(
   targetKana: string,
   preferLessonId: number
 ): string | null {
+  if (!targetKanji.trim() || !targetKana.trim()) return null;
   const ordered = [
     ...ALL_SENTENCES.filter((s) => s.lessonId === preferLessonId),
     ...ALL_SENTENCES.filter((s) => s.lessonId < preferLessonId)
@@ -145,8 +146,30 @@ function getSingleCharFallbackTarget(entry: KanjiEntry): { kanji: string; kana: 
   return { kanji: entry.char, kana };
 }
 
+function buildSingleCharFallbackQuestion(
+  entry: KanjiEntry,
+  lessonId: number,
+  poolChars: readonly string[],
+  id: string,
+  idx: number
+): ExamQuestion {
+  const fb = getSingleCharFallbackTarget(entry);
+  const masked = findMaskedSentenceForKanji(fb.kanji, fb.kana, lessonId);
+  const options = buildKanjiChoiceOptions(fb.kanji, fb.kana, poolChars, idx + lessonId);
+  return {
+    id,
+    sectionLabel: 'Chữ Hán • Mondai 2 (Chọn Kanji)',
+    format: 'choice',
+    prompt: masked ?? `Chọn chữ Hán đúng cho 【${fb.kana}】 (${entry.meaningVi}):`,
+    options,
+    acceptedAnswers: [fb.kanji],
+    canonicalDisplay: `${fb.kanji} (${fb.kana})`,
+    explanationVi: `${entry.char} [${entry.hanViet}] = ${entry.meaningVi} (âm ${fb.kana}).`
+  };
+}
+
 /**
- * Builds a JLPT N5 Mondai 2 (Select Kanji) question targeting a specific Kanji character within lesson scope.
+ * Builds a JLPT N5 Mondai 2 (Select Kanji) question targeting a specific Kanji character strictly within lessonId scope.
  */
 export function buildMondai2ForKanjiChar(
   char: string,
@@ -157,7 +180,10 @@ export function buildMondai2ForKanjiChar(
   usedKanjiWords?: Set<string>,
   variantOffset: number = 0
 ): ExamQuestion | null {
-  const entry = KANJI_DICTIONARY.find((k) => k.char === char);
+  const n5Entry = N5_CORE_KANJI.find(
+    (k) => k.char === char && k.lessonIds.some((id) => id <= lessonId)
+  );
+  const entry = n5Entry ?? KANJI_DICTIONARY.find((k) => k.char === char);
   if (!entry) return null;
   const scoped = [
     ...ALL_VOCAB.filter((v) => v.lessonId === lessonId),
@@ -174,25 +200,12 @@ export function buildMondai2ForKanjiChar(
   const chosen =
     withSentence.length > 0
       ? withSentence[variantOffset % withSentence.length]
-      : candidates.length > 0
-        ? candidates[variantOffset % candidates.length]
-        : undefined;
+      : candidates[variantOffset % candidates.length];
   if (chosen) {
     const pair = getCleanVocabPair(chosen)!;
     usedKanjiWords?.add(pair.kanji);
     return buildMondai2FromVocab(chosen, poolChars, id, idx, lessonId, entry);
   }
-  const fb = getSingleCharFallbackTarget(entry);
-  const masked = findMaskedSentenceForKanji(fb.kanji, fb.kana, lessonId);
-  const options = buildKanjiChoiceOptions(fb.kanji, fb.kana, poolChars, idx + lessonId);
-  return {
-    id,
-    sectionLabel: 'Chữ Hán • Mondai 2 (Chọn Kanji)',
-    format: 'choice',
-    prompt: masked ?? `Chọn chữ Hán đúng cho 【${fb.kana}】 (${entry.meaningVi}):`,
-    options,
-    acceptedAnswers: [fb.kanji],
-    canonicalDisplay: `${fb.kanji} (${fb.kana})`,
-    explanationVi: `${entry.char} [${entry.hanViet}] = ${entry.meaningVi} (âm ${fb.kana}).`
-  };
+  if (!n5Entry) return null;
+  return buildSingleCharFallbackQuestion(n5Entry, lessonId, poolChars, id, idx);
 }
