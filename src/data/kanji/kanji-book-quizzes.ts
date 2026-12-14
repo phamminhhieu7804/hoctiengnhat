@@ -4,10 +4,19 @@ import { KANJI_BQ_U7_10 } from './kanji-bq-u7-10';
 import { KANJI_BQ_U11_13 } from './kanji-bq-u11-13';
 import { KANJI_BQ_U14_16 } from './kanji-bq-u14-16';
 import { KANJI_BQ_U17_20 } from './kanji-bq-u17-20';
-import { KANJI_WB_L01_08, type KanjiWorkbookTuple } from './kanji-wb-l01-08';
-import { KANJI_WB_L09_16 } from './kanji-wb-l09-16';
-import { KANJI_WB_L17_25 } from './kanji-wb-l17-25';
+import wbL0112 from './kanji-wb-l01-12.json';
+import wbL1325 from './kanji-wb-l13-25.json';
 import { LESSON_TO_KANJI_UNIT, N5_CORE_KANJI_BY_LESSON } from './n5-core-kanji';
+
+export type KanjiWorkbookTuple = readonly [
+  lessonIds: readonly number[],
+  section: 'reading' | 'writing',
+  promptJa: string,
+  answer: string,
+  distractors: readonly string[],
+  noteVi: string,
+  readingHint?: string
+];
 
 export interface KanjiBookQuizItem {
   readonly id: string;
@@ -73,9 +82,8 @@ export const ALL_KANJI_BOOK_QUIZZES: readonly KanjiBookQuizItem[] = expandBookQu
 ]);
 
 export const ALL_KANJI_WORKBOOK_QUIZZES: readonly KanjiBookQuizItem[] = expandWorkbookQuizzes([
-  ...KANJI_WB_L01_08,
-  ...KANJI_WB_L09_16,
-  ...KANJI_WB_L17_25
+  ...(wbL0112 as unknown as readonly KanjiWorkbookTuple[]),
+  ...(wbL1325 as unknown as readonly KanjiWorkbookTuple[])
 ]);
 
 export function getBookQuizByUnit(unitId: number): KanjiBookQuizItem[] {

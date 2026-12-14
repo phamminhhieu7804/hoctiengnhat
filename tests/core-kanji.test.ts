@@ -48,11 +48,11 @@ describe('Kanji quiz grader', () => {
     expect(hvOnly.every((q) => q.kind === 'han-viet')).toBe(true);
   });
 
-  it('builds Bài Tập Chữ Hán & Sách Kanji exercises directly per Lesson (1..25)', () => {
+  it('builds complete Bài Tập Chữ Hán & Sách Kanji exercises per Lesson (1..25)', () => {
     for (let lid = 1; lid <= 25; lid++) {
       const entries = getN5KanjiByLesson(lid);
       const ex = buildKanjiLessonExercises(entries, lid, 'book-quiz', 1, false);
-      expect(ex.length).toBeGreaterThanOrEqual(2);
+      expect(ex.length).toBeGreaterThanOrEqual(30);
       for (const q of ex) {
         expect(q.options).toHaveLength(4);
         expect(q.options).toContain(q.correctOption);

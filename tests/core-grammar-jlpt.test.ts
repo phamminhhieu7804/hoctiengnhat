@@ -83,11 +83,11 @@ describe('Cumulative 5-Set Pass Exams (> 95% Pass Requirement)', () => {
     expect(checkVerbTypingAnswer('tabenakatta', tabemasu, 'nakatta').isCorrect).toBe(true);
   });
 
-  it('provides authentic grammar workbook exercises for every lesson (1..25)', () => {
-    expect(ALL_GRAMMAR_WORKBOOK.length).toBeGreaterThanOrEqual(190);
+  it('provides full grammar workbook exercises (1300+ items) for every lesson (1..25)', () => {
+    expect(ALL_GRAMMAR_WORKBOOK.length).toBeGreaterThanOrEqual(1250);
     for (let lid = 1; lid <= 25; lid++) {
       const items = getGrammarWorkbookByLesson(lid);
-      expect(items.length).toBeGreaterThanOrEqual(5);
+      expect(items.length).toBeGreaterThanOrEqual(30);
       for (const q of items) {
         expect(q.options).toHaveLength(4);
         expect(q.correctIndex).toBeGreaterThanOrEqual(0);
