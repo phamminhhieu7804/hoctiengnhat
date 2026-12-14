@@ -1,14 +1,9 @@
-import { useState } from 'react';
 import { AlertTriangle, BookOpen, CheckCircle2, PenSquare } from 'lucide-react';
-import { groupLessonVerbs } from '../../core/conjugation/lesson-verb-drill';
 import {
   GRAMMAR_CHECKPOINTS,
   ORDERED_GRAMMAR_POINTS,
-  buildLessonTrapQuiz,
   getCheckpointsForLesson
 } from '../../core/grammar/grammar-practice-engine';
-import { getGrammarWorkbookByLesson } from '../../data/grammar/grammar-workbook';
-import { getReadingByLesson } from '../../data/reading';
 import type { GrammarPoint, LessonGuideData } from '../../types/curriculum';
 import type { ActiveNoteTarget } from '../../types/navigation';
 import { GrammarCheckpointPanel } from './GrammarCheckpointPanel';
@@ -16,11 +11,6 @@ import { GrammarExampleList } from './GrammarExampleList';
 import { GrammarExplanationBlock, TrapNoteCard } from './GrammarExplanationBlock';
 import { GrammarMiniDrill } from './GrammarMiniDrill';
 import { GrammarRuleTypingBox } from './GrammarRuleTypingBox';
-import { GrammarSectionFilterBar, type Step2Section } from './GrammarSectionFilterBar';
-import { LessonGrammarWorkbookPanel } from './LessonGrammarWorkbookPanel';
-import { LessonReadingPanel } from './LessonReadingPanel';
-import { LessonTrapDrillPanel } from './LessonTrapDrillPanel';
-import { LessonVerbTrainer } from './LessonVerbTrainer';
 
 function GrammarCardActions({
   gp,
@@ -124,14 +114,8 @@ interface GrammarStepProps {
   showFurigana: boolean;
   learnedGrammarIds: readonly string[];
   passedCheckpointIds: readonly string[];
-  masteredVerbLessons?: readonly number[];
-  completedReadingIds?: readonly string[];
-  passedTrapDrillIds?: readonly string[];
   onToggleGrammarLearned: (grammarId: string) => void;
   onCheckpointPassed: (checkpointId: string, grammarIds: readonly string[]) => void;
-  onMasterVerbLesson?: (lessonId: number) => void;
-  onCompleteReading?: (readingId: string) => void;
-  onPassTrapDrill?: (drillId: string) => void;
   onQuickNote: (target: ActiveNoteTarget) => void;
 }
 
@@ -200,50 +184,13 @@ function GrammarCoreBlock(props: GrammarStepProps) {
   );
 }
 
-export function GrammarAndTrapsStep(props: GrammarStepProps) {
-  const [section, setSection] = useState<Step2Section>('all');
-  const lid = props.guide.lessonId;
-  const reading = getReadingByLesson(lid);
-  const show = (target: Step2Section) => section === 'all' || section === target;
+/**
+ * Standalone Grammar tab panel: pattern explanations, rule typing, examples, 5-point checkpoints, and trap notes.
+ */
+export function GrammarOnlyPanel(props: GrammarStepProps) {
   return (
     <div className="space-y-4">
-      <GrammarSectionFilterBar
-        section={section}
-        grammarCount={props.guide.grammarPoints.length}
-        verbCount={groupLessonVerbs(lid).all.length}
-        workbookCount={getGrammarWorkbookByLesson(lid).length + buildLessonTrapQuiz(lid).length}
-        readingQuestionCount={reading?.questions.length ?? 0}
-        isReadingDone={Boolean(reading && props.completedReadingIds?.includes(reading.id))}
-        onSelect={setSection}
-      />
-      {show('verbs') && (
-        <LessonVerbTrainer
-          lessonId={lid}
-          isMastered={(props.masteredVerbLessons ?? []).includes(lid)}
-          onMastered={(id) => props.onMasterVerbLesson?.(id)}
-          onQuickNote={props.onQuickNote}
-        />
-      )}
-      {show('grammar') && <GrammarCoreBlock {...props} />}
-      {show('workbook') && (
-        <>
-          <LessonGrammarWorkbookPanel lessonId={lid} onQuickNote={props.onQuickNote} />
-          <LessonTrapDrillPanel
-            lessonId={lid}
-            passedTrapIds={props.passedTrapDrillIds ?? []}
-            onPassTrap={(did) => props.onPassTrapDrill?.(did)}
-          />
-        </>
-      )}
-      {show('reading') && (
-        <LessonReadingPanel
-          lessonId={lid}
-          showFurigana={props.showFurigana}
-          completedReadingIds={props.completedReadingIds ?? []}
-          onCompleteReading={(rid) => props.onCompleteReading?.(rid)}
-          onQuickNote={props.onQuickNote}
-        />
-      )}
+      <GrammarCoreBlock {...props} />
     </div>
   );
 }

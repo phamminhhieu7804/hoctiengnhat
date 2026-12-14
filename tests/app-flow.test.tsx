@@ -34,47 +34,58 @@ describe('App E2E Flow: Planner Weekly View & Theme', () => {
   });
 });
 
+async function setupNoteAndOpenLesson14() {
+  seedUnlockedLesson14();
+  render(<App />);
+  await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
+
+  fireEvent.click(screen.getAllByRole('button', { name: /ghi chú nhanh|mở ghi chú nhanh/i })[0]);
+  fireEvent.change(screen.getByPlaceholderText(/tiêu đề ngắn/i), {
+    target: { value: 'Nhớ thể て' }
+  });
+  fireEvent.change(screen.getByPlaceholderText(/viết quy tắc/i), {
+    target: { value: '行きます → いって' }
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Lưu ghi chú' }));
+
+  fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
+  await waitFor(() => expect(screen.getByText('Lộ trình Minna N5 • 25 Bài')).toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: /^Bài 14\b/i }));
+  await waitFor(() => expect(screen.getByText(/Tiến độ đồng bộ lộ trình/i)).toBeInTheDocument());
+}
+
 describe('App E2E Flow: Quick Notes & Synced Roadmap', () => {
   beforeEach(resetStorage);
   afterEach(() => vi.restoreAllMocks());
 
-  it('creates note and opens Lesson 14 Phase 1 Verbs + Phase 2 Grammar/Reading/Traps + Step 3 Pass', async () => {
-    seedUnlockedLesson14();
-    render(<App />);
-    await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
-
-    fireEvent.click(screen.getAllByRole('button', { name: /ghi chú nhanh|mở ghi chú nhanh/i })[0]);
-    fireEvent.change(screen.getByPlaceholderText(/tiêu đề ngắn/i), {
-      target: { value: 'Nhớ thể て' }
-    });
-    fireEvent.change(screen.getByPlaceholderText(/viết quy tắc/i), {
-      target: { value: '行きます → いって' }
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu ghi chú' }));
-
-    fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
-    await waitFor(() => expect(screen.getByText('Lộ trình Minna N5 • 25 Bài')).toBeInTheDocument());
-
-    fireEvent.click(screen.getByRole('button', { name: /^Bài 14\b/i }));
-    await waitFor(() => expect(screen.getByText(/Tiến độ đồng bộ lộ trình/i)).toBeInTheDocument());
+  it('creates note and opens Lesson 14 separated tabs + completion advance flow', async () => {
+    await setupNoteAndOpenLesson14();
     expect(screen.getByText(/Tổng quan Từ vựng \(45 từ\) & Kanji/i)).toBeInTheDocument();
-    expect(screen.getByText(/Toàn bộ Kanji trong bài/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Xong Bước 1/i }));
-    expect(screen.getByText(/Tiến độ đồng bộ lộ trình: 2\/8 mục/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Bài tập Kanji Bài 14/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Xong Từ vựng → Học tiếp: Kanji/i }));
+    expect(screen.getByRole('button', { name: /Bài tập Kanji Bài 14/i })).toBeInTheDocument();
+    expect(screen.getByText(/Tiến độ đồng bộ lộ trình: 1\/8 mục/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '2. Động từ, Ngữ pháp & Đọc hiểu' }));
+    fireEvent.click(screen.getByRole('button', { name: /4\. Động từ/i }));
     expect(screen.getByText(/Pha 1 • Thuộc Động từ & Chia Nhóm/i)).toBeInTheDocument();
     expect(screen.getByText(/Nhóm I \(Ngũ đoạn\)/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /2\. Bài tập Nhóm từ & Chia thể/i }));
     expect(screen.getByText(/1\. Nhận diện Nhóm từ/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /5\. Ngữ pháp/i }));
     expect(screen.getAllByText(/Bài tập nhỏ áp dụng ngay/i).length).toBeGreaterThanOrEqual(5);
     expect(screen.getByText(/Tổng hợp Bài 14/i)).toBeInTheDocument();
     expect(screen.queryByText(/Bài 13, 14/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/Đọc hiểu \(読解 Bài 14\)/i)).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: /Làm bài tập \(14 câu\)/i })[0]);
     expect(screen.getByText(/Câu 1\/14/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '3. Kiểm tra Pass Bài' }));
+    fireEvent.click(screen.getByRole('button', { name: /6\. BT Ngữ pháp/i }));
+    expect(screen.getByText(/Bài tập Ngữ pháp Sách Bài Tập/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /7\. Đọc hiểu/i }));
+    expect(screen.getByText(/Đọc hiểu \(読解 Bài 14\)/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /8\. Pass Bài/i }));
     expect(screen.getByText(/Kiểm tra tổng hợp Pass Bài 14/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Bộ đề #1$/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Bộ đề #5$/i })).toBeInTheDocument();
@@ -98,7 +109,7 @@ describe('App E2E Flow: 2-Step Verb Rule Drill', () => {
       expect(screen.getByRole('button', { name: /^Bài 14\b/i })).toBeInTheDocument()
     );
     fireEvent.click(screen.getByRole('button', { name: /^Bài 14\b/i }));
-    fireEvent.click(screen.getByRole('button', { name: '2. Động từ, Ngữ pháp & Đọc hiểu' }));
+    fireEvent.click(screen.getByRole('button', { name: /5\. Ngữ pháp/i }));
 
     const launchBtn = screen.getAllByRole('button', { name: /Luyện gõ chia Thể て \(Vて/i })[0];
     fireEvent.click(launchBtn);
@@ -174,14 +185,25 @@ describe('App E2E Flow: In-Lesson Exercises (Lesson 1)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^Bài 1\b/i }));
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Bài tập Kanji Bài 1/i })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /1\. Từ vựng/i })).toBeInTheDocument()
     );
+    expect(screen.getByRole('button', { name: /2\. Kanji/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /3\. Câu dịch/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /4\. Ngữ pháp/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /5\. BT Ngữ pháp/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /6\. Đọc hiểu/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /7\. Pass Bài/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Xong Từ vựng → Học tiếp: Kanji/i }));
+    expect(screen.getByRole('button', { name: /Bài tập Kanji Bài 1/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Xong Kanji → Học tiếp: Câu dịch/i }));
     expect(screen.getByText(/Luyện viết câu Bài 1/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '2. Động từ, Ngữ pháp & Đọc hiểu' }));
-    expect(screen.getByRole('button', { name: /Bài tập Ngữ pháp \(/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Đọc hiểu \(/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /5\. BT Ngữ pháp/i }));
     expect(screen.getByText(/Bài tập Ngữ pháp Sách Bài Tập/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /6\. Đọc hiểu/i }));
     expect(screen.getByText(/Đất nước của bạn ở đâu\?/i)).toBeInTheDocument();
   });
 });
