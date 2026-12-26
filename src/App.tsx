@@ -8,7 +8,7 @@ import { useAppRouteController } from './hooks/useAppRouteController';
 function syncDocumentTheme(theme: 'light' | 'dark'): void {
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#07080D' : '#F4F2EE');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#07080d' : '#f5f5f7');
 }
 
 type Controller = ReturnType<typeof useAppRouteController>;
@@ -35,6 +35,7 @@ function AppShellView({ app }: { app: Controller }) {
     p.introOpen ||
     p.selectedLessonId !== null
   );
+  const isFocusMode = Boolean(p.activeSession || p.activeExamId || p.activeExamPaper);
   const toggleTheme = () =>
     app.store.updateSettings({ theme: state.settings.theme === 'dark' ? 'light' : 'dark' });
 
@@ -55,6 +56,7 @@ function AppShellView({ app }: { app: Controller }) {
         )}
         dueCount={app.dueVocab.length}
         mistakeCount={state.mistakeLogs.filter((m) => !m.resolved).length}
+        focusMode={isFocusMode}
         onOpenQuickNote={() => p.onOpenNote()}
       >
         {hasOverlay ? <ActiveOverlayView p={p} /> : <TabContentView p={p} />}

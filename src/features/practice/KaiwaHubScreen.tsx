@@ -73,7 +73,7 @@ export function KaiwaHubScreen({ initialLesson }: KaiwaHubScreenProps) {
             aria-label="Chọn bài Kaiwa"
             value={lessonId}
             onChange={(e) => setLessonId(Number(e.target.value))}
-            className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-2 text-xs font-bold"
+            className="min-h-10 w-full min-w-0 max-w-full rounded-xl border border-[var(--ux-line-2)] bg-[var(--ux-surface-2)] px-3 text-xs font-bold sm:w-auto sm:max-w-xs"
           >
             {LESSONS.map((l) => (
               <option key={l.id} value={l.id}>

@@ -110,7 +110,7 @@ function WorkbookFilterRow({
 }) {
   const kinds = new Set(allItems.map((i) => i.kind));
   return (
-    <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+    <div className="scroll-fade-x flex gap-1.5 pb-1 pr-6">
       {KIND_TABS.filter((t) => t.id === 'all' || kinds.has(t.id)).map((t) => {
         const count =
           t.id === 'all' ? allItems.length : allItems.filter((i) => i.kind === t.id).length;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { getLessonGuide } from '../../data/guides';
 import { LESSONS } from '../../data/lessons';
@@ -17,6 +17,45 @@ import {
 
 export type { LessonDetailScreenProps } from './LessonSectionContent';
 
+function SectionTabButton({
+  s,
+  active,
+  onSelect
+}: {
+  s: LessonSectionMeta;
+  active: boolean;
+  onSelect: (id: LessonSectionId) => void;
+}) {
+  const tone = active
+    ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)] shadow-xs'
+    : 'border border-[var(--ux-line)] bg-[var(--ux-surface)] text-[var(--ux-ink-2)] hover:border-[var(--ux-accent)]/50';
+  return (
+    <button
+      type="button"
+      aria-current={active ? 'step' : undefined}
+      onClick={(e) => {
+        e.currentTarget.scrollIntoView?.({
+          behavior: 'smooth',
+          block: 'nearest',
+          inline: 'center'
+        });
+        onSelect(s.id);
+      }}
+      className={`inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition ${tone}`}
+    >
+      <span>
+        {s.stepNum}. {s.shortLabel}
+      </span>
+      {s.done && (
+        <CheckCircle2
+          className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[var(--ux-accent-ink)]' : 'text-[var(--ux-mint)]'}`}
+          aria-hidden="true"
+        />
+      )}
+    </button>
+  );
+}
+
 function SectionTabStrip({
   sections,
   activeId,
@@ -27,32 +66,14 @@ function SectionTabStrip({
   onSelect: (id: LessonSectionId) => void;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-      {sections.map((s) => {
-        const active = s.id === activeId;
-        return (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => onSelect(s.id)}
-            className={`flex min-h-10 items-center justify-between gap-1 rounded-xl px-2.5 py-2 text-left text-xs font-bold transition ${
-              active
-                ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)] shadow-sm'
-                : 'border border-[var(--ux-line)] bg-[var(--ux-surface)] text-[var(--ux-ink-2)] hover:border-[var(--ux-accent)]/50'
-            }`}
-          >
-            <span className="truncate">
-              {s.stepNum}. {s.shortLabel}
-            </span>
-            {s.done && (
-              <CheckCircle2
-                className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[var(--ux-accent-ink)]' : 'text-[var(--ux-mint)]'}`}
-              />
-            )}
-          </button>
-        );
-      })}
-    </div>
+    <nav
+      aria-label="Các phần trong bài học"
+      className="scroll-fade-x flex gap-1.5 pb-1 pr-6 snap-x"
+    >
+      {sections.map((s) => (
+        <SectionTabButton key={s.id} s={s} active={s.id === activeId} onSelect={onSelect} />
+      ))}
+    </nav>
   );
 }
 
@@ -153,12 +174,8 @@ function LessonDetailHeader({
       />
       <LessonSyncBar
         lessonId={lesson.id}
-        activeSection={flow.activeSection}
         progress={props.progress}
         completedUnitIds={props.completedUnitIds}
-        onToggleSectionDone={() =>
-          flow.markSectionDone(flow.activeSection, !flow.activeSection.done)
-        }
       />
     </header>
   );
@@ -169,6 +186,15 @@ function LessonDetailInner(props: LessonDetailScreenProps) {
   const guide = getLessonGuide(lesson.id);
   const vocab = getVocabByLesson(lesson.id);
   const flow = useSectionFlow(lesson.id, props);
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.scrollY > 0 &&
+      typeof window.scrollTo === 'function'
+    ) {
+      window.scrollTo({ top: 0 });
+    }
+  }, [lesson.id]);
 
   return (
     <div className="space-y-4">

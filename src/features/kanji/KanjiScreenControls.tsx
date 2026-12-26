@@ -64,13 +64,17 @@ export function KanjiHeader({
         </div>
         <ScopeToggle scope={scope} onScope={onScope} />
       </div>
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto rounded-xl bg-[var(--color-bg-subtle)] p-1">
+      <div className="apple-segmented overflow-x-auto no-scrollbar">
         {MODE_TABS.map((m) => (
           <button
             key={m.id}
             type="button"
             onClick={() => onChangeMode(m.id)}
-            className={`min-h-8 flex-1 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold ${mode === m.id ? 'bg-[var(--color-bg-surface)] text-[var(--color-brand-primary)] shadow-xs' : 'text-[var(--color-text-secondary)]'}`}
+            className={`min-h-8 flex-1 whitespace-nowrap rounded-full px-3 text-xs font-bold transition ${
+              mode === m.id
+                ? 'bg-[var(--color-bg-surface)] text-[var(--color-brand-primary)] shadow-xs'
+                : 'text-[var(--color-text-secondary)]'
+            }`}
           >
             {m.label}
           </button>
@@ -95,7 +99,7 @@ export function LessonFilterChips({
   const options: (number | 'all')[] = ['all', ...Array.from({ length: maxStep }, (_, i) => i + 1)];
   const totalCount = scope === 'n5' ? N5_CORE_KANJI.length : KANJI_DICTIONARY.length;
   return (
-    <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+    <div className="scroll-fade-x flex gap-1.5 pb-1 pr-6">
       {options.map((opt) => {
         const done = typeof opt === 'number' && Boolean(lessonProgress?.[opt]?.passedKanji);
         const prefix = scope === 'n5' ? 'Unit' : 'Bài';
@@ -106,7 +110,11 @@ export function LessonFilterChips({
             key={opt}
             type="button"
             onClick={() => onSelect(opt)}
-            className={`min-h-9 shrink-0 rounded-xl px-3 text-xs font-bold ${selected === opt ? 'bg-[var(--color-brand-primary)] text-[var(--color-text-on-primary)]' : 'border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)]'}`}
+            className={`min-h-9 shrink-0 whitespace-nowrap rounded-full px-3 text-xs font-bold ${
+              selected === opt
+                ? 'bg-[var(--color-brand-primary)] text-[var(--color-text-on-primary)]'
+                : 'border border-[var(--color-border-default)] bg-[var(--color-bg-surface)] text-[var(--color-text-secondary)]'
+            }`}
           >
             {label}
           </button>

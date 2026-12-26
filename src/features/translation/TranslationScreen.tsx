@@ -14,7 +14,7 @@ interface TranslationScreenProps {
 
 function LessonStrip({ lessonId, onSelect }: { lessonId: number; onSelect: (id: number) => void }) {
   return (
-    <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+    <div className="scroll-fade-x flex gap-1.5 pb-1 pr-6">
       {Array.from({ length: 25 }, (_, i) => i + 1).map((id) => (
         <button
           key={id}
@@ -45,7 +45,7 @@ function TranslationHeader({
   return (
     <header className="flex items-center justify-between gap-2">
       <div>
-        <h1 className="text-xl font-extrabold">Luyện Dịch 195 Câu</h1>
+        <h1 className="text-xl font-extrabold">Luyện Dịch 375 Câu</h1>
         <p className="text-xs text-[var(--color-text-secondary)]">
           Bài {lessonId}: Đã đạt {passedCount}/{totalCount} câu ngữ pháp N5
         </p>

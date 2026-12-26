@@ -1,47 +1,50 @@
 import type { AppTab } from '../types/navigation';
-import { NAV_ITEMS } from './nav-items';
+import { MOBILE_NAV_ITEMS } from './nav-items';
 
 interface BottomNavProps {
   readonly activeTab: AppTab;
   readonly onChange: (tab: AppTab) => void;
   readonly dueCount: number;
-  readonly mistakeCount: number;
 }
 
-export function BottomNav({ activeTab, onChange, dueCount, mistakeCount }: BottomNavProps) {
+/**
+ * Floating iOS 26 Liquid Glass tab bar with 5 well-spaced primary destinations.
+ */
+export function BottomNav({ activeTab, onChange, dueCount }: BottomNavProps) {
   return (
-    <nav
-      aria-label="Điều hướng chính"
-      className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--ux-line)] bg-[var(--ux-surface)]/95 backdrop-blur-md pb-safe md:hidden"
-    >
-      <div className="mx-auto grid max-w-lg grid-cols-6 px-1 py-1.5">
-        {NAV_ITEMS.map((item) => {
+    <div className="pointer-events-none fixed bottom-0 left-0 right-0 z-40 px-3 pb-safe md:hidden">
+      <nav
+        aria-label="Điều hướng chính"
+        className="apple-glass-bar pointer-events-auto mx-auto grid max-w-[440px] grid-cols-5 gap-1 rounded-full p-1.5"
+      >
+        {MOBILE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const active = activeTab === item.id;
-          const badge = item.id === 'practice' ? dueCount : item.id === 'notes' ? mistakeCount : 0;
+          const active = activeTab === item.id || (item.id === 'insights' && activeTab === 'notes');
+          const badge = item.id === 'practice' ? dueCount : 0;
 
           return (
             <button
               key={item.id}
               type="button"
               onClick={() => onChange(item.id)}
-              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition-colors ${
+              aria-current={active ? 'page' : undefined}
+              className={`relative flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[10px] font-semibold transition-colors ${
                 active
-                  ? 'bg-[var(--ux-accent-soft)] text-[var(--ux-accent)]'
+                  ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]'
                   : 'text-[var(--ux-ink-2)] hover:text-[var(--ux-ink)]'
               }`}
             >
-              <Icon className="h-4 w-4" />
-              <span>{item.label}</span>
+              <Icon className="h-[17px] w-[17px]" aria-hidden="true" />
+              <span className="whitespace-nowrap">{item.shortLabel}</span>
               {badge > 0 && (
-                <span className="absolute right-2 top-1 rounded-full bg-[var(--ux-danger)] px-1 text-[9px] font-bold leading-tight text-white">
+                <span className="tabular-nums absolute right-1.5 top-0.5 rounded-full bg-[var(--ux-danger)] px-1 text-[9px] font-bold leading-tight text-white">
                   {badge > 99 ? '99+' : badge}
                 </span>
               )}
             </button>
           );
         })}
-      </div>
-    </nav>
+      </nav>
+    </div>
   );
 }

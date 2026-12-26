@@ -42,6 +42,41 @@ function PracticeRouteView({ p }: { p: MainRouteProps }) {
   );
 }
 
+function InsightsRouteView({ p }: { p: MainRouteProps }) {
+  const { state } = p.store;
+  const toggleSetting = (key: 'defaultShowFurigana' | 'romajiImeEnabled') =>
+    p.store.updateSettings({ [key]: !state.settings[key] });
+  const reviewWeakVocab = () => {
+    p.onSetPracticeRoute({ subTab: 'srs' });
+    if (p.dueVocab.length === 0) return p.onSetTab('practice');
+    p.onSetSession({
+      title: 'Ôn từ cần nhớ',
+      options: {
+        lessonId: null,
+        chunkIndex: null,
+        mode: 'srs-review',
+        direction: p.direction,
+        shuffle: true,
+        showKanji: p.showKanji,
+        items: p.dueVocab
+      }
+    });
+  };
+  return (
+    <AnalyticsStreakScreen
+      db={state}
+      streak={p.streak}
+      totalEstimatedMinutes={p.plan.totalEstimatedMinutes}
+      totalRemainingMinutes={p.plan.totalRemainingMinutes}
+      onUpdateSettings={p.store.updateSettings}
+      onToggleShowFurigana={() => toggleSetting('defaultShowFurigana')}
+      onToggleRomaji={() => toggleSetting('romajiImeEnabled')}
+      onOpenNotes={() => p.onSetTab('notes')}
+      onReviewMistakes={reviewWeakVocab}
+    />
+  );
+}
+
 function SecondaryTabView({ p }: { p: MainRouteProps }) {
   const { state } = p.store;
   if (p.activeTab === 'exams')
@@ -60,18 +95,7 @@ function SecondaryTabView({ p }: { p: MainRouteProps }) {
         onOpenExam={p.onSetExam}
       />
     );
-  const toggleSetting = (key: 'defaultShowFurigana' | 'romajiImeEnabled') =>
-    p.store.updateSettings({ [key]: !state.settings[key] });
-  return (
-    <AnalyticsStreakScreen
-      db={state}
-      streak={p.streak}
-      totalEstimatedMinutes={p.plan.totalEstimatedMinutes}
-      totalRemainingMinutes={p.plan.totalRemainingMinutes}
-      onToggleShowFurigana={() => toggleSetting('defaultShowFurigana')}
-      onToggleRomaji={() => toggleSetting('romajiImeEnabled')}
-    />
-  );
+  return <InsightsRouteView p={p} />;
 }
 
 function RoadmapTabView({ p }: { p: MainRouteProps }) {

@@ -18,25 +18,25 @@ interface JlptExamHubProps {
 function ReferenceExamHero({ bestScore, onStart }: { bestScore?: number; onStart: () => void }) {
   const ref = JLPT_2024_07_REFERENCE_EXAM;
   return (
-    <div className="rounded-2xl border border-[var(--ux-accent)]/40 bg-[var(--ux-accent-soft)] p-4 space-y-2.5">
+    <div className="apple-hero-dark space-y-2.5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ux-accent)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--ux-accent-ink)]">
-          <Award className="h-3 w-3" /> Đề Gốc Tham Khảo • Tháng 7/2024
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-white">
+          <Award className="h-3 w-3" aria-hidden="true" /> Đề Gốc Tham Khảo • Tháng 7/2024
         </span>
-        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--ux-danger)]">
-          <ShieldAlert className="h-3.5 w-3.5" /> Môi trường Thi Thật
+        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ux-danger)]/20 px-2 py-0.5 text-[11px] font-bold text-[#ff9ea9]">
+          <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" /> Môi trường Thi Thật
         </span>
       </div>
-      <h2 className="text-sm font-extrabold">{ref.title}</h2>
-      <p className="text-xs text-[var(--ux-ink-2)]">{ref.subtitle}</p>
+      <h2 className="text-base font-extrabold">{ref.title}</h2>
+      <p className="text-xs text-white/75">{ref.subtitle}</p>
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <span className="text-xs font-bold">
+        <span className="tabular-nums text-xs font-bold text-white/85">
           {bestScore !== undefined ? `Cao nhất: ${bestScore}/${ref.maxScore}` : `43 câu • 60 phút`}
         </span>
         <button
           type="button"
           onClick={onStart}
-          className="rounded-xl bg-[var(--ux-accent)] px-4 py-2 text-xs font-extrabold text-[var(--ux-accent-ink)]"
+          className="min-h-10 rounded-full bg-[var(--ux-accent)] px-4 text-xs font-extrabold text-[var(--ux-accent-ink)]"
         >
           Vào phòng Thi Thật
         </button>
@@ -73,7 +73,7 @@ function PlacementJumpPanel({
         aria-label="Chọn bài muốn nhảy tới"
         value={target}
         onChange={(e) => setTarget(Number(e.target.value))}
-        className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-2 text-xs font-bold"
+        className="min-h-10 w-full min-w-0 max-w-full rounded-xl border border-[var(--ux-line-2)] bg-[var(--ux-surface-2)] px-3 text-xs font-bold sm:w-auto"
       >
         {Array.from({ length: 24 }, (_, idx) => idx + 2).map((lid) => (
           <option key={lid} value={lid}>
@@ -104,7 +104,7 @@ function MockExamScopeSelect({
       aria-label="Phạm vi bài ôn thi N5"
       value={scopeLesson}
       onChange={(e) => onChangeScope(Number(e.target.value))}
-      className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-2 text-xs font-bold"
+      className="min-h-10 w-full min-w-0 max-w-full rounded-xl border border-[var(--ux-line-2)] bg-[var(--ux-surface-2)] px-3 text-xs font-bold sm:w-auto"
     >
       {Array.from({ length: 25 }, (_, i) => i + 1).map((lid) => (
         <option key={lid} value={lid}>
@@ -131,7 +131,7 @@ function MockExamSetSelect({
       aria-label="Chọn bộ đề luyện thi N5"
       value={selectedSet}
       onChange={(e) => onSelect(Number(e.target.value))}
-      className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-2 text-xs font-bold"
+      className="min-h-10 w-full min-w-0 max-w-full rounded-xl border border-[var(--ux-line-2)] bg-[var(--ux-surface-2)] px-3 text-xs font-bold sm:w-auto"
     >
       {papers.map((p, idx) => {
         const b = bestMap.get(p.id);

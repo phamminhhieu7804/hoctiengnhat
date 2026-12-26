@@ -33,9 +33,9 @@
 }
 
 .u431-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
   border: 1px solid var(--ux-line);
   background: var(--ux-surface-2);
   color: var(--ux-ink-2);
@@ -57,9 +57,9 @@
 }
 
 .u431-today-btn {
-  padding: 0 10px;
-  height: 32px;
-  border-radius: 10px;
+  padding: 0 12px;
+  height: 36px;
+  border-radius: 999px;
   border: 1px solid var(--ux-line);
   background: var(--ux-accent-soft);
   color: var(--ux-accent);

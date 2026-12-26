@@ -43,39 +43,76 @@ interface TodayPlannerScreenProps {
   readonly onOpenSrs: () => void;
 }
 
-function MetricRow({
+function TodayHeroCard({
+  todayDateKey,
   logged,
   todayAvail,
-  plan
+  onLogMinutes
 }: {
+  todayDateKey: string;
   logged: number;
   todayAvail: number;
-  plan: SchedulePlanResult;
+  onLogMinutes: (mins: number) => void;
 }) {
+  const pct = todayAvail > 0 ? Math.min(100, Math.round((logged / todayAvail) * 100)) : 0;
+  return (
+    <div className="apple-hero-dark space-y-3 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-white/65">
+            Hôm nay · {formatDateKeyVi(todayDateKey)}
+          </p>
+          <p className="tabular-nums mt-0.5 text-2xl font-extrabold leading-tight">
+            {logged}{' '}
+            <span className="text-sm font-semibold text-white/60">/ {todayAvail} phút</span>
+          </p>
+        </div>
+        <span className="tabular-nums rounded-full bg-white/12 px-2.5 py-1 text-xs font-bold text-white">
+          {pct}% mục tiêu
+        </span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-white/15">
+        <div
+          className="h-full rounded-full bg-[#34c759] transition-all duration-300"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <StudySessionTimer onCommitMinutes={onLogMinutes} embedded />
+    </div>
+  );
+}
+
+function compactDateLabel(dateKey: string): string {
+  return formatDateKeyVi(dateKey).replace(/^[^,]+,\s*/, '');
+}
+
+function MilestoneStrip({ plan }: { plan: SchedulePlanResult }) {
   const cards = [
-    { label: 'Hôm nay đã học', val: `${logged} / ${todayAvail} phút`, accent: true },
     {
       label: 'Xong Chặng 1',
-      val: plan.stage1FinishDate ? formatDateKeyVi(plan.stage1FinishDate) : 'Đang tính',
+      val: plan.stage1FinishDate ? compactDateLabel(plan.stage1FinishDate) : 'Đang tính',
       accent: false
     },
     {
       label: 'Hoàn thành N5',
-      val: plan.projectedFinishDate ? formatDateKeyVi(plan.projectedFinishDate) : 'Chưa đủ ngày',
+      val: plan.projectedFinishDate ? compactDateLabel(plan.projectedFinishDate) : 'Chưa đủ ngày',
       accent: true
     },
-    { label: 'Còn lại', val: `${Math.round(plan.totalRemainingMinutes / 60)} giờ`, accent: false }
+    {
+      label: 'Còn lại',
+      val: `${Math.round(plan.totalRemainingMinutes / 60)} giờ`,
+      accent: false
+    }
   ];
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-3 gap-2.5">
       {cards.map((c) => (
-        <div
-          key={c.label}
-          className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-3.5"
-        >
-          <p className="text-[11px] font-semibold text-[var(--ux-ink-2)]">{c.label}</p>
+        <div key={c.label} className="apple-card p-3">
+          <p className="truncate text-[10px] font-semibold text-[var(--ux-ink-2)]">{c.label}</p>
           <p
-            className={`mt-1 text-base font-extrabold ${c.accent ? 'text-[var(--ux-accent)]' : ''}`}
+            className={`tabular-nums mt-0.5 truncate text-xs font-extrabold sm:text-sm ${
+              c.accent ? 'text-[var(--ux-accent)]' : ''
+            }`}
           >
             {c.val}
           </p>
@@ -85,13 +122,12 @@ function MetricRow({
   );
 }
 
-interface PlannerRightProps {
+function PlannerRightColumn(p: {
   props: TodayPlannerScreenProps;
   selectedDateKey: string;
   onSelectDate: (dateKey: string) => void;
-}
-
-function PlannerRightColumn({ props, selectedDateKey, onSelectDate }: PlannerRightProps) {
+}) {
+  const { props, selectedDateKey, onSelectDate } = p;
   const selectedPlan = props.plan.days[selectedDateKey];
   const completedSet = new Set(props.completedUnitIds);
   const activeDays = Object.values(props.config.weeklyRules).filter((r) => r.enabled).length;
@@ -103,13 +139,21 @@ function PlannerRightColumn({ props, selectedDateKey, onSelectDate }: PlannerRig
       selectedDateKey,
       selectedPlan?.availableMinutes ?? 60
     );
-  const launchBlock = (b: { kind: string; examId?: string; lessonId: number }) => {
-    if (b.kind === 'srs') props.onOpenSrs();
-    else if (b.examId) props.onOpenExam(b.examId);
-    else props.onOpenLesson(b.lessonId <= 25 ? b.lessonId : 1);
-  };
+  const launchBlock = (b: { kind: string; examId?: string; lessonId: number }) =>
+    b.kind === 'srs'
+      ? props.onOpenSrs()
+      : b.examId
+        ? props.onOpenExam(b.examId)
+        : props.onOpenLesson(b.lessonId <= 25 ? b.lessonId : 1);
   return (
     <div className="space-y-4">
+      <DayPlanPanel
+        dayPlan={selectedPlan}
+        selectedDateKey={selectedDateKey}
+        completedSet={completedSet}
+        onToggleUnit={toggleUnit}
+        onLaunchBlock={launchBlock}
+      />
       <WeeklyPlanPanel
         selectedDateKey={selectedDateKey}
         todayDateKey={props.todayDateKey}
@@ -119,36 +163,38 @@ function PlannerRightColumn({ props, selectedDateKey, onSelectDate }: PlannerRig
         completedSet={completedSet}
         onSelectDate={onSelectDate}
       />
-      <DayPlanPanel
-        dayPlan={selectedPlan}
-        selectedDateKey={selectedDateKey}
-        completedSet={completedSet}
-        onToggleUnit={toggleUnit}
-        onLaunchBlock={launchBlock}
-      />
-      <div className="flex items-center gap-2 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-4 py-3 text-xs text-[var(--ux-ink-2)]">
-        <CalendarCheck2 className="h-4 w-4 shrink-0 text-[var(--ux-mint)]" />
+      <div className="apple-card flex items-center gap-2 px-4 py-3 text-xs text-[var(--ux-ink-2)]">
+        <CalendarCheck2 className="h-4 w-4 shrink-0 text-[var(--ux-mint)]" aria-hidden="true" />
         <span>
-          Đang bật {activeDays} ngày/tuần. Nhấn từng ô ngày trên lịch để xem hoặc chỉnh phút riêng.
+          Đang bật {activeDays} ngày/tuần. Nhấn từng ô ngày trên lịch để chỉnh phút riêng.
         </span>
       </div>
     </div>
   );
 }
 
+/**
+ * Daily planner hub surfacing today's hero timer, active study blocks, collapsible weekly view, and #431 calendar.
+ */
 export function TodayPlannerScreen(props: TodayPlannerScreenProps) {
   const [selectedDateKey, setSelectedDateKey] = useState(props.todayDateKey);
   const [showEditor, setShowEditor] = useState(false);
   return (
-    <div className="space-y-5">
-      <MetricRow
+    <div className="space-y-4">
+      <TodayHeroCard
+        todayDateKey={props.todayDateKey}
         logged={props.loggedMinutesToday}
         todayAvail={props.plan.days[props.todayDateKey]?.availableMinutes ?? 0}
-        plan={props.plan}
+        onLogMinutes={props.onLogMinutes}
       />
-      <StudySessionTimer onCommitMinutes={props.onLogMinutes} />
-      <div className="grid gap-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
-        <div className="space-y-4">
+      <MilestoneStrip plan={props.plan} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start">
+        <PlannerRightColumn
+          props={props}
+          selectedDateKey={selectedDateKey}
+          onSelectDate={setSelectedDateKey}
+        />
+        <div className="space-y-3">
           <PlannerCalendar
             selectedDateKey={selectedDateKey}
             todayDateKey={props.todayDateKey}
@@ -159,9 +205,9 @@ export function TodayPlannerScreen(props: TodayPlannerScreenProps) {
           <button
             type="button"
             onClick={() => setShowEditor((v) => !v)}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-4 py-2.5 text-xs font-bold hover:border-[var(--ux-accent)]"
+            className="apple-card flex min-h-11 w-full items-center justify-center gap-2 px-4 text-xs font-bold hover:text-[var(--ux-accent)]"
           >
-            <SlidersHorizontal className="h-4 w-4 text-[var(--ux-accent)]" />
+            <SlidersHorizontal className="h-4 w-4 text-[var(--ux-accent)]" aria-hidden="true" />
             {showEditor ? 'Ẩn cấu hình ngày rảnh' : 'Chỉnh ngày rảnh & số phút học'}
           </button>
           {showEditor && (
@@ -176,11 +222,6 @@ export function TodayPlannerScreen(props: TodayPlannerScreenProps) {
             />
           )}
         </div>
-        <PlannerRightColumn
-          props={props}
-          selectedDateKey={selectedDateKey}
-          onSelectDate={setSelectedDateKey}
-        />
       </div>
     </div>
   );

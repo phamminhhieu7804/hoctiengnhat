@@ -5,6 +5,11 @@
   flex-shrink: 0;
 }
 
+.u447-slot-xs {
+  width: 66px;
+  height: 28px;
+}
+
 .u447-slot-sm {
   width: 88px;
   height: 37px;
@@ -22,6 +27,10 @@
   width: 176px;
   height: 74px;
   transform-origin: top left;
+}
+
+.u447-slot-xs .u447-scale {
+  transform: scale(0.375);
 }
 
 .u447-slot-sm .u447-scale {

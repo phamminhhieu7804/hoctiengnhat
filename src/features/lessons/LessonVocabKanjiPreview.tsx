@@ -136,7 +136,7 @@ export function LessonVocabKanjiPreview({
   showFurigana,
   onOpenKanji
 }: LessonVocabKanjiPreviewProps) {
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const kanjiList = getN5KanjiByLesson(lessonId);
 
   return (
