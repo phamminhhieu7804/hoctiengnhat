@@ -42,10 +42,10 @@ function ChecklistGrid({
     ...(hasVerbs ? [{ label: 'Pha 1 Động từ', ok: verbDone }] : []),
     { label: 'Đọc hiểu Bài', ok: readingDone },
     { label: '2 Đề Minna', ok: examDone },
-    { label: 'Pass > 95% (Bài 1→' + lessonId + ')', ok: passDone }
+    { label: 'Pass ≥ 95% (Bài 1→' + lessonId + ')', ok: passDone }
   ];
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
       {items.map((it) => (
         <div
           key={it.label}
@@ -127,7 +127,7 @@ function PassHeaderBanner({
         </h3>
         <p className="text-xs text-[var(--ux-ink-2)]">
           Tổng hợp kiến thức tích lũy <strong>{scopeLabel}</strong> • Chọn 1 trong 5 bộ đề tách biệt
-          (trên <strong>95%</strong> mới đạt PASS).
+          (đạt <strong>≥ 95%</strong> mới tính PASS).
         </p>
       </div>
       <span
@@ -137,7 +137,7 @@ function PassHeaderBanner({
             : 'bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'
         }`}
       >
-        {alreadyPassed ? '✓ ĐÃ PASS BÀI' : 'Chưa đạt (> 95%)'}
+        {alreadyPassed ? '✓ ĐÃ PASS BÀI' : 'Chưa đạt (≥ 95%)'}
       </span>
     </div>
   );

@@ -72,6 +72,26 @@ export function ProctorStatusBar({
   );
 }
 
+function ProctorAlertAction(p: { aborted: boolean; onResume: () => void; onQuit: () => void }) {
+  return p.aborted ? (
+    <button
+      type="button"
+      onClick={p.onQuit}
+      className="w-full rounded-full bg-[var(--ux-danger)] py-2.5 text-xs font-extrabold text-white"
+    >
+      Thoát & Làm lại bài khác
+    </button>
+  ) : (
+    <button
+      type="button"
+      onClick={p.onResume}
+      className="w-full rounded-full bg-[var(--ux-accent)] py-2.5 text-xs font-extrabold text-[var(--ux-accent-ink)]"
+    >
+      Tôi đã hiểu & Tiếp tục làm bài
+    </button>
+  );
+}
+
 export function ProctorAlertModal({
   warning,
   violations,
@@ -87,8 +107,12 @@ export function ProctorAlertModal({
 }) {
   if (!warning && !aborted) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md">
-      <div className="max-w-md rounded-2xl border-2 border-[var(--ux-danger)] bg-[var(--ux-surface)] p-6 text-center space-y-3">
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 p-4 pb-safe backdrop-blur-md"
+    >
+      <div className="max-w-md rounded-[28px] border-2 border-[var(--ux-danger)] bg-[var(--ux-surface)] p-6 text-center shadow-2xl space-y-3">
         <AlertTriangle className="mx-auto h-10 w-10 text-[var(--ux-danger)]" />
         <h3 className="text-base font-extrabold text-[var(--ux-danger)]">
           {aborted ? 'BÀI THI ĐÃ BỊ HỦY DO VI PHẠM!' : `CẢNH BÁO VI PHẠM (${violations}/3)`}
@@ -99,23 +123,7 @@ export function ProctorAlertModal({
         <p className="text-[11px] text-[var(--ux-ink-2)]">
           Cấm thoát tab, cấm mở ứng dụng ngoài và cấm chụp màn hình trong giờ thi thật!
         </p>
-        {aborted ? (
-          <button
-            type="button"
-            onClick={onQuit}
-            className="w-full rounded-xl bg-[var(--ux-danger)] py-2.5 text-xs font-extrabold text-white"
-          >
-            Thoát & Làm lại bài khác
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onResume}
-            className="w-full rounded-xl bg-[var(--ux-accent)] py-2.5 text-xs font-extrabold text-[var(--ux-accent-ink)]"
-          >
-            Tôi đã hiểu & Tiếp tục làm bài
-          </button>
-        )}
+        <ProctorAlertAction aborted={aborted} onResume={onResume} onQuit={onQuit} />
       </div>
     </div>
   );

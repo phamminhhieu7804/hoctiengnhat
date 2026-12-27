@@ -51,7 +51,7 @@ function SentencesHeader({
           onClick={onOpenFull}
           className="inline-flex items-center gap-1 rounded-xl border border-[var(--ux-line)] px-2.5 py-1 text-[11px] font-bold text-[var(--ux-ink-2)] hover:text-[var(--ux-accent)]"
         >
-          195 câu <ExternalLink className="h-3 w-3" />
+          375 câu <ExternalLink className="h-3 w-3" />
         </button>
       </div>
     </div>

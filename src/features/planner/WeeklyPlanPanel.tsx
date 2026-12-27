@@ -1,4 +1,5 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
 import { addDaysToKey, formatShortDateVi, getWeekDateKeys } from '../../core/planner/date-utils';
 import { getAvailableMinutesForDate } from '../../core/planner/schedule-engine';
 import type {
@@ -189,23 +190,54 @@ function WeeklyHeader(props: WeeklyHeaderProps) {
   );
 }
 
+function PastDaysToggle({
+  pastCount,
+  showPast,
+  onToggle
+}: {
+  pastCount: number;
+  showPast: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="inline-flex items-center gap-1 rounded-full bg-[var(--ux-surface-2)] px-3 py-1 text-[11px] font-semibold text-[var(--ux-ink-2)] hover:text-[var(--ux-accent)]"
+    >
+      {showPast ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+      {showPast ? `Ẩn ${pastCount} ngày đã qua` : `Hiện ${pastCount} ngày đã qua`}
+    </button>
+  );
+}
+
 export function WeeklyPlanPanel(props: WeeklyPlanPanelProps) {
   const { selectedDateKey, todayDateKey, plan, config, dailyLogs, completedSet, onSelectDate } =
     props;
+  const [showPast, setShowPast] = useState(false);
   const weekKeys = getWeekDateKeys(selectedDateKey);
   const tomorrowKey = addDaysToKey(todayDateKey, 1);
-  const rangeLabel = `${formatShortDateVi(weekKeys[0])} → ${formatShortDateVi(weekKeys[6])}`;
+  const inCur = weekKeys.includes(todayDateKey);
+  const pastCount = weekKeys.filter((k) => k < todayDateKey).length;
+  const visibleKeys = showPast || !inCur ? weekKeys : weekKeys.filter((k) => k >= todayDateKey);
   return (
-    <div className="space-y-2.5 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4">
+    <div className="apple-card space-y-2.5 p-4">
       <WeeklyHeader
-        rangeLabel={rangeLabel}
-        inCurrentWeek={weekKeys.includes(todayDateKey)}
+        rangeLabel={`${formatShortDateVi(weekKeys[0])} → ${formatShortDateVi(weekKeys[6])}`}
+        inCurrentWeek={inCur}
         mondayKey={weekKeys[0]}
         todayDateKey={todayDateKey}
         onSelectDate={onSelectDate}
       />
+      {inCur && pastCount > 0 && (
+        <PastDaysToggle
+          pastCount={pastCount}
+          showPast={showPast}
+          onToggle={() => setShowPast((v) => !v)}
+        />
+      )}
       <div className="space-y-1.5">
-        {weekKeys.map((key) => (
+        {visibleKeys.map((key) => (
           <WeekDayRow
             key={key}
             dateKey={key}

@@ -51,7 +51,7 @@ function ResultActions(p: {
         <button
           type="button"
           onClick={p.onStartNextPlacement}
-          className="rounded-xl bg-[var(--ux-mint)] px-3.5 py-2 text-xs font-extrabold text-slate-950"
+          className="rounded-full bg-[var(--ux-mint)] px-4 py-2 text-xs font-extrabold text-[var(--ux-accent-ink)]"
         >
           Làm tiếp Test Bài {p.nextPlacementLessonId} →
         </button>

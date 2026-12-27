@@ -7,7 +7,7 @@ import {
 
 /** Collapsible group I/II/III conjugation rule summary for the selected verb form. */
 export function LecturePanel({ form }: { readonly form: TypingVerbForm }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const meta = TYPING_FORM_LECTURES[form];
   return (
     <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3 text-xs space-y-2">

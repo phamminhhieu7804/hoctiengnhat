@@ -41,7 +41,7 @@ function TargetSelectRow({
         aria-label="Chọn bài muốn học"
         value={target}
         onChange={(e) => onChangeTarget(Number(e.target.value))}
-        className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-2 text-xs font-bold"
+        className="min-h-10 w-full min-w-0 max-w-full rounded-xl border border-[var(--ux-line-2)] bg-[var(--ux-surface-2)] px-3 text-xs font-bold sm:flex-1"
       >
         {LESSONS.map((l) => (
           <option key={l.id} value={l.id}>

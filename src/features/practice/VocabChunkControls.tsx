@@ -1,17 +1,10 @@
-import {
-  ArrowLeftRight,
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Languages,
-  Shuffle,
-  Sparkles
-} from 'lucide-react';
+import { ArrowLeftRight, BookOpen, Languages, Shuffle, Sparkles } from 'lucide-react';
 import type {
   VocabChunk,
   VocabCardDirection,
   VocabLessonFilter
 } from '../../core/vocab/vocab-summary-helpers';
+import { ChunkSelector } from './VocabChunkSelector';
 
 const CHUNK_PRESETS = [5, 10, 15, 20] as const;
 
@@ -46,23 +39,20 @@ function SrsDueBanner({
   onStart: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ux-line)] pb-3">
-      <div>
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ux-line)] pb-2.5">
+      <div className="min-w-0">
         <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-[var(--ux-ink)]">
-          <BookOpen className="h-4 w-4 text-[var(--ux-accent)]" /> Tổng hợp từ vựng 25 bài (
-          {totalWords} từ)
+          <BookOpen className="h-4 w-4 shrink-0 text-[var(--ux-accent)]" aria-hidden="true" />
+          Tổng hợp từ vựng 25 bài ({totalWords} từ)
         </h3>
-        <p className="text-[11px] text-[var(--ux-ink-2)]">
-          Mặt trước flashcard cho phép gõ đáp án hoặc lật thẻ, mặc định 10 từ/cụm.
-        </p>
       </div>
       <button
         type="button"
         disabled={dueCount === 0}
         onClick={onStart}
-        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ux-accent)] px-3 py-1.5 text-xs font-bold text-[var(--ux-accent-ink)] disabled:opacity-45"
+        className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--ux-accent)] px-3 text-xs font-bold text-[var(--ux-accent-ink)] disabled:opacity-45"
       >
-        <Sparkles className="h-3.5 w-3.5" />
+        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
         {dueCount > 0 ? `Ôn SRS đến hạn (${dueCount})` : 'SRS hôm nay: 0 thẻ'}
       </button>
     </div>
@@ -83,27 +73,35 @@ function DirectionAndToggles(props: {
       <button
         type="button"
         onClick={() => props.onChangeDirection(nextDir)}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--ux-ink)]"
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-3 text-xs font-bold text-[var(--ux-ink)]"
       >
-        <ArrowLeftRight className="h-3.5 w-3.5 text-[var(--ux-accent)]" />
+        <ArrowLeftRight className="h-3.5 w-3.5 text-[var(--ux-accent)]" aria-hidden="true" />
         {props.direction === 'ja-to-vi' ? 'Nhật → Việt' : 'Việt → Nhật'}
       </button>
       <button
         type="button"
         aria-pressed={props.showHanViet}
         onClick={props.onToggleHanViet}
-        className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${props.showHanViet ? 'bg-[var(--ux-accent)]/15 text-[var(--ux-accent)] ring-1 ring-[var(--ux-accent)]/40' : 'border border-[var(--ux-line)] bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'}`}
+        className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold ${
+          props.showHanViet
+            ? 'bg-[var(--ux-accent-soft)] text-[var(--ux-accent)] ring-1 ring-[var(--ux-accent)]/35'
+            : 'border border-[var(--ux-line)] bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'
+        }`}
       >
-        <Languages className="h-3.5 w-3.5" />
+        <Languages className="h-3.5 w-3.5" aria-hidden="true" />
         Hán Việt: {props.showHanViet ? 'Bật' : 'Tắt'}
       </button>
       <button
         type="button"
         aria-pressed={props.shuffled}
         onClick={props.onToggleShuffle}
-        className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${props.shuffled ? 'bg-[var(--ux-mint)]/15 text-[var(--ux-mint)] ring-1 ring-[var(--ux-mint)]/40' : 'border border-[var(--ux-line)] bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'}`}
+        className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold ${
+          props.shuffled
+            ? 'bg-[var(--ux-mint)]/15 text-[var(--ux-mint)] ring-1 ring-[var(--ux-mint)]/35'
+            : 'border border-[var(--ux-line)] bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'
+        }`}
       >
-        <Shuffle className="h-3.5 w-3.5" />
+        <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
         {props.shuffled ? 'Đang xáo' : 'Xáo thẻ'}
       </button>
     </div>
@@ -118,14 +116,18 @@ function ChunkSizeSelector({
   onChange: (next: number) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5 text-xs">
-      <span className="font-semibold text-[var(--ux-ink-2)]">Số từ/cụm:</span>
+    <div className="flex items-center gap-1 text-xs">
+      <span className="whitespace-nowrap font-semibold text-[var(--ux-ink-2)]">Cụm:</span>
       {CHUNK_PRESETS.map((preset) => (
         <button
           key={preset}
           type="button"
           onClick={() => onChange(preset)}
-          className={`rounded-lg px-2 py-1 font-bold ${chunkSize === preset ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]' : 'border border-[var(--ux-line)] bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'}`}
+          className={`min-h-8 min-w-8 rounded-full px-2 font-bold ${
+            chunkSize === preset
+              ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]'
+              : 'bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'
+          }`}
         >
           {preset}
         </button>
@@ -137,7 +139,7 @@ function ChunkSizeSelector({
         aria-label="Số từ mỗi cụm"
         value={chunkSize}
         onChange={(e) => onChange(Number(e.target.value) || 1)}
-        className="w-14 rounded-lg border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-2 py-1 text-center font-bold text-[var(--ux-ink)]"
+        className="tabular-nums min-h-8 w-12 rounded-full border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-2 text-center font-bold text-[var(--ux-ink)]"
       />
     </div>
   );
@@ -156,11 +158,15 @@ function LessonSelector({
 }) {
   const lessons = Array.from({ length: maxLesson - minLesson + 1 }, (_, idx) => minLesson + idx);
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="scroll-fade-x flex gap-1.5 pb-0.5 pr-6">
       <button
         type="button"
         onClick={() => onSelect('all')}
-        className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${active === 'all' ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]' : 'border border-[var(--ux-line)] bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'}`}
+        className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold ${
+          active === 'all'
+            ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]'
+            : 'bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'
+        }`}
       >
         Tất cả 25 bài
       </button>
@@ -169,7 +175,11 @@ function LessonSelector({
           key={id}
           type="button"
           onClick={() => onSelect(id)}
-          className={`rounded-lg px-2 py-1 text-[11px] font-bold ${active === id ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]' : 'border border-[var(--ux-line)] bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'}`}
+          className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold ${
+            active === id
+              ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]'
+              : 'bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'
+          }`}
         >
           Bài {id}
         </button>
@@ -178,86 +188,12 @@ function LessonSelector({
   );
 }
 
-function ChunkDropdown({
-  chunks,
-  chunkIndex,
-  onSelect
-}: {
-  chunks: readonly VocabChunk[];
-  chunkIndex: number;
-  onSelect: (index: number) => void;
-}) {
-  return (
-    <div className="flex items-center gap-2 text-xs">
-      <button
-        type="button"
-        disabled={chunkIndex === 0}
-        onClick={() => onSelect(chunkIndex - 1)}
-        aria-label="Cụm trước"
-        className="rounded-lg border border-[var(--ux-line)] p-1.5 disabled:opacity-40"
-      >
-        <ChevronLeft className="h-3.5 w-3.5" />
-      </button>
-      <select
-        aria-label="Chọn cụm từ vựng"
-        value={chunkIndex}
-        onChange={(e) => onSelect(Number(e.target.value))}
-        className="flex-1 rounded-lg border border-[var(--ux-line)] bg-[var(--ux-surface-2)] px-2.5 py-1.5 font-bold text-[var(--ux-ink)]"
-      >
-        {chunks.map((chunk) => (
-          <option key={chunk.chunkIndex} value={chunk.chunkIndex}>
-            Cụm {chunk.chunkIndex + 1}/{chunks.length} ({chunk.items.length} từ)
-          </option>
-        ))}
-      </select>
-      <button
-        type="button"
-        disabled={chunkIndex >= chunks.length - 1}
-        onClick={() => onSelect(chunkIndex + 1)}
-        aria-label="Cụm sau"
-        className="rounded-lg border border-[var(--ux-line)] p-1.5 disabled:opacity-40"
-      >
-        <ChevronRight className="h-3.5 w-3.5" />
-      </button>
-    </div>
-  );
-}
-
-function ChunkSelector({
-  chunks,
-  chunkIndex,
-  onSelect
-}: {
-  chunks: readonly VocabChunk[];
-  chunkIndex: number;
-  onSelect: (index: number) => void;
-}) {
-  if (chunks.length === 0) return null;
-  if (chunks.length > 16) {
-    return <ChunkDropdown chunks={chunks} chunkIndex={chunkIndex} onSelect={onSelect} />;
-  }
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {chunks.map((chunk) => (
-        <button
-          key={chunk.chunkIndex}
-          type="button"
-          onClick={() => onSelect(chunk.chunkIndex)}
-          className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${chunkIndex === chunk.chunkIndex ? 'bg-[var(--ux-ink)] text-[var(--ux-surface)]' : 'border border-[var(--ux-line)] bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'}`}
-        >
-          Cụm {chunk.chunkIndex + 1} ({chunk.items.length} từ)
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /**
- * Toolbar and lesson/chunk filters for the Vocab Summary interactive flashcard deck.
+ * Compact single-row horizontal scroll toolbar for the Vocab Summary interactive flashcard deck.
  */
 export function VocabChunkControls(props: VocabChunkControlsProps) {
   return (
-    <div className="space-y-3 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4">
+    <div className="apple-card space-y-2.5 p-3.5">
       <SrsDueBanner
         totalWords={props.totalPoolWords}
         dueCount={props.dueVocabCount}

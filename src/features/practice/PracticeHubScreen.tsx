@@ -93,22 +93,33 @@ function TabStrip({ tab, onTab }: { tab: SubTabId; onTab: (t: SubTabId) => void 
     srs: 'Tổng hợp từ vựng',
     conjugate: '5 Thể & Lượng từ',
     kanji: `Kanji (${N5_CORE_KANJI.length})`,
-    translate: 'Dịch câu (25 bài)',
-    kaiwa: 'Kaiwa & AI (25 bài)',
+    translate: 'Dịch câu (375)',
+    kaiwa: 'Kaiwa (25 bài)',
     exams: 'Đề thi (52 đề)'
   };
   return (
-    <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+    <div className="scroll-fade-x flex gap-1.5 pb-1 pr-6">
       {PRACTICE_TABS.map((t) => {
         const Icon = t.icon;
         return (
           <button
             key={t.id}
             type="button"
-            onClick={() => onTab(t.id)}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-bold ${tab === t.id ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]' : 'border border-[var(--ux-line)] bg-[var(--ux-surface)] text-[var(--ux-ink-2)]'}`}
+            onClick={(e) => {
+              e.currentTarget.scrollIntoView?.({
+                behavior: 'smooth',
+                block: 'nearest',
+                inline: 'center'
+              });
+              onTab(t.id);
+            }}
+            className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition ${
+              tab === t.id
+                ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]'
+                : 'border border-[var(--ux-line)] bg-[var(--ux-surface)] text-[var(--ux-ink-2)]'
+            }`}
           >
-            <Icon className="h-3.5 w-3.5" /> {labels[t.id]}
+            <Icon className="h-3.5 w-3.5" aria-hidden="true" /> {labels[t.id]}
           </button>
         );
       })}

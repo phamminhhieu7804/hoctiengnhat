@@ -1,7 +1,7 @@
 interface SkyThemeToggleProps {
   readonly isDark: boolean;
   readonly onToggle: () => void;
-  readonly size?: 'sm' | 'md';
+  readonly size?: 'xs' | 'sm' | 'md';
 }
 
 function StarsSvg() {
@@ -45,7 +45,8 @@ function CloudsSvg() {
  * Animated Day/Night sky switch (#447) toggling Light and Dark theme.
  */
 export function SkyThemeToggle({ isDark, onToggle, size = 'sm' }: SkyThemeToggleProps) {
-  const slotClass = size === 'md' ? 'u447-slot-md' : 'u447-slot-sm';
+  const slotClass =
+    size === 'md' ? 'u447-slot-md' : size === 'xs' ? 'u447-slot-xs' : 'u447-slot-sm';
   return (
     <div className={`u447-slot ${slotClass}`}>
       <div className="u447-scale">

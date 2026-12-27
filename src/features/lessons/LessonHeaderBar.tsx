@@ -1,7 +1,7 @@
 import { ArrowLeft, Eye, EyeOff, PenSquare } from 'lucide-react';
 import type { LessonMeta } from '../../data/lessons';
 
-function HeaderQuickButtons({
+function HeaderIconActions({
   showFurigana,
   onToggleFurigana,
   onQuickNote
@@ -10,27 +10,41 @@ function HeaderQuickButtons({
   onToggleFurigana: () => void;
   onQuickNote: () => void;
 }) {
+  const furiTone = showFurigana
+    ? 'border-[var(--ux-accent)]/30 bg-[var(--ux-accent-soft)] text-[var(--ux-accent)]'
+    : 'border-[var(--ux-line)] bg-[var(--ux-surface)] text-[var(--ux-ink-2)]';
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex shrink-0 items-center gap-1.5">
       <button
         type="button"
         onClick={onToggleFurigana}
-        className="inline-flex items-center gap-1 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-3 py-1.5 text-xs font-bold"
+        aria-label={showFurigana ? 'Ẩn Furigana' : 'Hiện Furigana'}
+        aria-pressed={showFurigana}
+        className={`flex h-9 items-center gap-1 rounded-full border px-2.5 text-xs font-bold ${furiTone}`}
       >
-        {showFurigana ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}{' '}
-        Furigana
+        {showFurigana ? (
+          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+        ) : (
+          <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+        )}
+        <span className="hidden sm:inline">Furigana</span>
       </button>
       <button
         type="button"
         onClick={onQuickNote}
-        className="inline-flex items-center gap-1 rounded-xl bg-[var(--ux-accent-soft)] px-3 py-1.5 text-xs font-bold text-[var(--ux-accent)]"
+        aria-label="Ghi chú bài học"
+        className="flex h-9 items-center gap-1 rounded-full bg-[var(--ux-accent-soft)] px-2.5 text-xs font-bold text-[var(--ux-accent)]"
       >
-        <PenSquare className="h-3.5 w-3.5" /> Ghi chú
+        <PenSquare className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="hidden sm:inline">Ghi chú</span>
       </button>
     </div>
   );
 }
 
+/**
+ * Single-row compact lesson header keeping title, Furigana toggle, and note trigger on one line on mobile.
+ */
 export function LessonHeaderBar({
   lesson,
   hoursLabel,
@@ -47,24 +61,26 @@ export function LessonHeaderBar({
   onQuickNote: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex items-center gap-2.5">
+    <div className="flex items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <button
           type="button"
           onClick={onBack}
           aria-label="Quay lại lộ trình"
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--ux-line)] bg-[var(--ux-surface)]"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </button>
-        <div>
-          <p className="text-[11px] font-bold uppercase text-[var(--ux-accent)]">
-            {lesson.title} • {hoursLabel}
+        <div className="min-w-0">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ux-accent)]">
+            {lesson.title} · {hoursLabel}
           </p>
-          <h1 className="font-jp text-lg font-extrabold">{lesson.topic}</h1>
+          <h1 className="font-jp truncate text-base font-extrabold leading-tight sm:text-lg">
+            {lesson.topic}
+          </h1>
         </div>
       </div>
-      <HeaderQuickButtons
+      <HeaderIconActions
         showFurigana={showFurigana}
         onToggleFurigana={onToggleFurigana}
         onQuickNote={onQuickNote}

@@ -73,7 +73,7 @@ function ChecklistActionControls({
         aria-label="Chọn mã đề kiểm tra bài"
         value={variant % 5}
         onChange={(e) => onChangeVariant(Number(e.target.value))}
-        className="rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-2.5 py-2 text-xs font-bold"
+        className="min-h-10 rounded-full border border-[var(--ux-line-2)] bg-[var(--ux-surface)] px-3 text-xs font-bold"
       >
         {[0, 1, 2, 3, 4].map((v) => (
           <option key={v} value={v}>
@@ -84,16 +84,16 @@ function ChecklistActionControls({
       <button
         type="button"
         onClick={() => onChangeVariant(variant + 1)}
-        className="inline-flex items-center gap-1 rounded-xl border border-[var(--ux-line)] bg-[var(--ux-surface)] px-3 py-2 text-xs font-bold hover:border-[var(--ux-accent)]"
+        className="inline-flex min-h-10 items-center gap-1 rounded-full border border-[var(--ux-line-2)] bg-[var(--ux-surface)] px-3.5 text-xs font-bold hover:border-[var(--ux-accent)]"
       >
-        <Shuffle className="h-3.5 w-3.5" /> Xáo đề
+        <Shuffle className="h-3.5 w-3.5" aria-hidden="true" /> Xáo đề
       </button>
       <button
         type="button"
         onClick={() => onLaunch(nextPaper.lessonId, targetLesson, variant)}
-        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ux-amber)] px-4 py-2 text-xs font-extrabold text-slate-950"
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--ux-amber)] px-4 text-xs font-extrabold text-[var(--ux-accent-ink)] shadow-xs"
       >
-        <Play className="h-3.5 w-3.5" />
+        <Play className="h-3.5 w-3.5" aria-hidden="true" />
         Làm Test Bài {nextPaper.lessonId} ({nextPaper.questions.length} câu)
       </button>
     </div>

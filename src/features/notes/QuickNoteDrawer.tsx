@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Keyboard, Pin, X } from 'lucide-react';
+import { BottomSheetModal } from '../../components/BottomSheetModal';
+import { isImeSafeEnter } from '../../core/dom/ime-enter';
 import { romajiToHiragana } from '../../core/grader/romaji-to-kana';
 import type { ActiveNoteTarget } from '../../types/navigation';
 import type { NoteDraftInput, NoteHighlightColor, StudyNote } from '../../types/notes';
@@ -75,7 +77,7 @@ function NoteImeBar({
             type="text"
             value={scratch}
             onChange={(e) => setScratch(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), apply())}
+            onKeyDown={(e) => isImeSafeEnter(e) && (e.preventDefault(), apply())}
             placeholder="Gõ romaji..."
             className="flex-1 rounded-lg border border-[var(--ux-line)] bg-[var(--ux-surface)] px-2.5 py-1 text-xs"
           />
@@ -257,19 +259,16 @@ function QuickNoteForm(props: Omit<QuickNoteDrawerProps, 'open'>) {
 }
 
 export function QuickNoteDrawer(props: QuickNoteDrawerProps) {
-  if (!props.open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 backdrop-blur-xs sm:items-center">
-      <div className="w-full max-w-lg rounded-3xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-5 shadow-2xl">
-        <QuickNoteForm
-          key={`${props.editingNote?.id ?? 'new'}-${props.target?.anchorId ?? 'gen'}`}
-          target={props.target}
-          editingNote={props.editingNote}
-          defaultImeEnabled={props.defaultImeEnabled}
-          onClose={props.onClose}
-          onSave={props.onSave}
-        />
-      </div>
-    </div>
+    <BottomSheetModal open={props.open} onClose={props.onClose} ariaLabel="Ghi chú nhanh">
+      <QuickNoteForm
+        key={`${props.editingNote?.id ?? 'new'}-${props.target?.anchorId ?? 'gen'}`}
+        target={props.target}
+        editingNote={props.editingNote}
+        defaultImeEnabled={props.defaultImeEnabled}
+        onClose={props.onClose}
+        onSave={props.onSave}
+      />
+    </BottomSheetModal>
   );
 }

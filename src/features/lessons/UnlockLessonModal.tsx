@@ -1,4 +1,5 @@
 import { Lock, X } from 'lucide-react';
+import { BottomSheetModal } from '../../components/BottomSheetModal';
 import { PlacementChecklistPanel } from '../../components/PlacementChecklistPanel';
 import type { LessonProgress } from '../../types/progress';
 
@@ -29,10 +30,10 @@ function UnlockModalHeader({
   return (
     <div className="flex items-start justify-between gap-2">
       <div className="space-y-1">
-        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ux-amber)]/15 px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--ux-amber)]">
-          <Lock className="h-3 w-3" /> Bài {targetLessonId} đang khóa
+        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ux-amber-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ux-amber)]">
+          <Lock className="h-3 w-3" aria-hidden="true" /> Bài {targetLessonId} đang khóa
         </span>
-        <h3 className="text-base font-extrabold">
+        <h3 className="text-base font-extrabold leading-snug">
           Thi vượt cấp hoặc test từng bài trước đó để mở khóa Bài {targetLessonId}
         </h3>
       </div>
@@ -40,14 +41,17 @@ function UnlockModalHeader({
         type="button"
         aria-label="Đóng hộp thoại mở khóa"
         onClick={onClose}
-        className="rounded-lg p-1.5 text-[var(--ux-ink-2)] hover:bg-[var(--ux-surface-2)]"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)] hover:text-[var(--ux-ink)]"
       >
-        <X className="h-4 w-4" />
+        <X className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );
 }
 
+/**
+ * Apple bottom sheet / modal presenting cumulative jump and per-lesson unlock tests.
+ */
 export function UnlockLessonModal({
   targetLessonId,
   passedLessonTestIds,
@@ -56,29 +60,34 @@ export function UnlockLessonModal({
   onLaunchTest,
   onLaunchCumulativeTest
 }: UnlockLessonModalProps) {
-  if (targetLessonId === null) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-[var(--ux-amber)]/50 bg-[var(--ux-surface)] p-5 shadow-xl space-y-3">
-        <UnlockModalHeader targetLessonId={targetLessonId} onClose={onClose} />
-        <PlacementChecklistPanel
-          targetLesson={targetLessonId}
-          passedLessonTestIds={passedLessonTestIds}
-          lessonProgress={lessonProgress}
-          onLaunchLessonTest={(src, goal, variant) => {
-            onClose();
-            onLaunchTest(src, goal, variant);
-          }}
-          onLaunchCumulativeTest={
-            onLaunchCumulativeTest
-              ? (from, goal, variant) => {
-                  onClose();
-                  onLaunchCumulativeTest(from, goal, variant);
-                }
-              : undefined
-          }
-        />
-      </div>
-    </div>
+    <BottomSheetModal
+      open={targetLessonId !== null}
+      onClose={onClose}
+      ariaLabel={`Mở khóa Bài ${targetLessonId ?? ''}`}
+    >
+      {targetLessonId !== null && (
+        <div className="space-y-3">
+          <UnlockModalHeader targetLessonId={targetLessonId} onClose={onClose} />
+          <PlacementChecklistPanel
+            targetLesson={targetLessonId}
+            passedLessonTestIds={passedLessonTestIds}
+            lessonProgress={lessonProgress}
+            onLaunchLessonTest={(src, goal, variant) => {
+              onClose();
+              onLaunchTest(src, goal, variant);
+            }}
+            onLaunchCumulativeTest={
+              onLaunchCumulativeTest
+                ? (from, goal, variant) => {
+                    onClose();
+                    onLaunchCumulativeTest(from, goal, variant);
+                  }
+                : undefined
+            }
+          />
+        </div>
+      )}
+    </BottomSheetModal>
   );
 }

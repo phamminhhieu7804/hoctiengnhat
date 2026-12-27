@@ -1,4 +1,5 @@
 import { CheckCircle2, PenSquare, XCircle } from 'lucide-react';
+import { isImeSafeEnter } from '../../core/dom/ime-enter';
 import { classifyVerbHint } from '../../core/conjugation/conjugation-engine';
 import {
   CORE_FIVE_FORMS,
@@ -210,7 +211,7 @@ function Step2InputRow(p: {
         type="text"
         value={p.input}
         onChange={(e) => p.onChangeInput(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && (p.status === 'idle' ? p.onCheck() : p.onNext())}
+        onKeyDown={(e) => isImeSafeEnter(e) && (p.status === 'idle' ? p.onCheck() : p.onNext())}
         placeholder="VD: okite / おきて / 起きて..."
         className="font-jp flex-1 rounded-xl border border-[var(--ux-line-2)] bg-[var(--ux-surface-2)] px-3 py-2 text-sm font-bold"
       />

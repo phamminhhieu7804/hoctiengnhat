@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, RotateCcw, Sparkles, XCircle } from 'lucide-react';
+import { isImeSafeEnter } from '../../core/dom/ime-enter';
 import {
   buildCounterChallenges,
   checkConjugationAnswer,
@@ -22,7 +23,7 @@ function CounterInputRow(p: {
         type="text"
         value={p.input}
         onChange={(e) => p.onChangeInput(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && (p.feedback === 'idle' ? p.onCheck() : p.onNext())}
+        onKeyDown={(e) => isImeSafeEnter(e) && (p.feedback === 'idle' ? p.onCheck() : p.onNext())}
         placeholder={p.romajiEnabled ? 'Gõ Hiragana / Romaji...' : 'Gõ Hiragana...'}
         className="font-jp flex-1 rounded-xl border border-[var(--ux-line-2)] bg-[var(--ux-surface-2)] px-3.5 py-2.5 text-sm font-bold"
       />
