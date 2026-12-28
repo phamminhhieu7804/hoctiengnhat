@@ -77,12 +77,13 @@ export function StudySessionScreen(props: StudySessionScreenProps) {
   const c = useFlashcardController(props);
   const { session } = c;
   const currentNum = session.status === 'completed' ? session.queue.length : session.currentIndex + 1;
+  const showingBack = c.flippedPeek || session.status === 'revealed-correct' || session.status === 'revealed-wrong';
   return (
     <div className="space-y-3">
       <SessionHeader title={props.title} current={currentNum} total={session.queue.length} resetCount={session.resetCount} strictnessLesson={props.strictnessLesson} onExit={props.onExit} />
-      {session.status !== 'completed' && <SessionModeTabs mode={c.mode} onPick={(id) => { c.setMode(id); c.setFlippedPeek(false); }} />}
+      {session.status !== 'completed' && !showingBack && <SessionModeTabs mode={c.mode} onPick={(id) => { c.setMode(id); c.setFlippedPeek(false); }} />}
       <SessionCardBody c={c} props={props} />
-      {session.status !== 'completed' && <SessionFooterNav currentIndex={session.currentIndex} total={session.queue.length} onJump={c.jumpTo} onOpenList={() => c.setListOpen(true)} />}
+      {session.status !== 'completed' && !showingBack && <SessionFooterNav currentIndex={session.currentIndex} total={session.queue.length} onJump={c.jumpTo} onOpenList={() => c.setListOpen(true)} />}
       <QueueListSheet open={c.listOpen} queue={session.queue} currentIndex={session.currentIndex} onJump={c.jumpTo} onClose={() => c.setListOpen(false)} />
     </div>
   );

@@ -214,10 +214,10 @@ describe('Unlocked Roadmap & 2-Choice Lesson Action Sheet', () => {
     render(<App />);
     await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
     fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
-    await waitFor(() => expect(screen.getByText('Bài 18')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: /^18\b.*Bài 18/i })).toBeInTheDocument());
 
     expect(screen.queryByText('Đã khóa')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByText('Bài 18'));
+    fireEvent.click(screen.getByRole('button', { name: /^18\b.*Bài 18/i }));
     expect(screen.getByRole('button', { name: /1\. Vào học Bài 18 ngay/i })).toBeInTheDocument();
     expect(screen.getByText('2. Test trình độ')).toBeInTheDocument();
 

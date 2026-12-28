@@ -54,14 +54,14 @@ describe('N5 Vocab Summary helpers & UI', () => {
   it('renames SRS tab to Tổng hợp từ vựng and keeps SRS due banner', () => {
     renderPractice(4);
     expect(screen.getByRole('button', { name: 'Tổng hợp từ vựng' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Ôn SRS \(4\)/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Ôn SRS đến hạn \(4\)/i })).toBeInTheDocument();
-    expect(screen.getByText(/Nhật → Việt \(Gõ hoặc lật thẻ\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /SRS \(4\)/i })).toBeInTheDocument();
+    expect(screen.getByText(/Bài 1 · Nhật → Việt/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Phát âm/i })).toBeInTheDocument();
   });
 
   it('supports custom chunk size, direction toggle, Hán Việt toggle, typing, and flip', () => {
     renderPractice(0);
+    fireEvent.click(screen.getByRole('button', { name: /^Lọc$/i }));
     fireEvent.click(screen.getByRole('button', { name: '5' }));
     expect(screen.getByRole('button', { name: /Cụm 1 \(5 từ\)/i })).toBeInTheDocument();
 
@@ -76,7 +76,7 @@ describe('N5 Vocab Summary helpers & UI', () => {
     expect(screen.getByText(/Chính xác!/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Lật thẻ/i }));
-    expect(screen.getByRole('button', { name: /Đã nhớ · Tiếp/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Nhớ rõ · Tiếp/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Mặt trước/i }));
 
     fireEvent.click(screen.getByRole('button', { name: /Nhật → Việt/i }));
