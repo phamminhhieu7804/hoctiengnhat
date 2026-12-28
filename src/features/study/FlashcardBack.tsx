@@ -21,10 +21,12 @@ interface FlashcardBackProps {
 
 function BackStatusHeader({
   grade,
+  userInput,
   strictnessLesson,
   kana
 }: {
   grade: GradeResult | null;
+  userInput: string;
   strictnessLesson: boolean;
   kana: string;
 }) {
@@ -41,7 +43,7 @@ function BackStatusHeader({
     ? 'bg-[var(--ux-mint)]/15 text-[var(--ux-mint)]'
     : 'bg-[var(--ux-danger)]/12 text-[var(--ux-danger)]';
   const msg = ok
-    ? 'Chính xác!'
+    ? `Chính xác!${userInput ? ` Bạn gõ: ${userInput}` : ''}`
     : strictnessLesson
       ? 'Sai rồi — Học lại cả bài!'
       : 'Chưa đúng — Học lại từ đầu!';
@@ -49,8 +51,12 @@ function BackStatusHeader({
     <div
       className={`flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-bold ${tone}`}
     >
-      <span className="inline-flex items-center gap-1.5">
-        {ok ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
+      <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+        {ok ? (
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+        ) : (
+          <XCircle className="h-4 w-4 shrink-0" />
+        )}
         {msg}
       </span>
       <AudioButton text={kana} size="sm" label="" />
@@ -194,7 +200,12 @@ export function FlashcardBack(p: FlashcardBackProps) {
     <div
       className={`apple-card flex min-h-[410px] flex-col gap-3.5 rounded-3xl border-2 p-4 sm:p-5 ${border}`}
     >
-      <BackStatusHeader grade={p.grade} strictnessLesson={p.strictnessLesson} kana={vocab.kana} />
+      <BackStatusHeader
+        grade={p.grade}
+        userInput={p.userInput}
+        strictnessLesson={p.strictnessLesson}
+        kana={vocab.kana}
+      />
       <BackMeaningPanel
         kana={vocab.kana}
         kanji={vocab.kanji}

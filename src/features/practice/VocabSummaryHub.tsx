@@ -33,20 +33,15 @@ function useVocabSummaryState(props: VocabSummaryHubProps) {
   const [showHanViet, setShowHanViet] = useState(true);
   const [shuffled, setShuffled] = useState(false);
 
-  const totalAllWords = useMemo(
+  const pool = useMemo(
     () =>
-      getVocabPoolForLesson('all', props.vocabByLesson, props.minLesson, props.maxLesson).length,
-    [props.vocabByLesson, props.minLesson, props.maxLesson]
+      getVocabPoolForLesson(lessonFilter, props.vocabByLesson, props.minLesson, props.maxLesson),
+    [lessonFilter, props.vocabByLesson, props.minLesson, props.maxLesson]
   );
-  const chunks = useMemo(() => {
-    const base = getVocabPoolForLesson(
-      lessonFilter,
-      props.vocabByLesson,
-      props.minLesson,
-      props.maxLesson
-    );
-    return buildVocabSummaryChunks(shuffled ? shuffleVocabItems(base) : base, chunkSize);
-  }, [lessonFilter, props.vocabByLesson, props.minLesson, props.maxLesson, shuffled, chunkSize]);
+  const chunks = useMemo(
+    () => buildVocabSummaryChunks(shuffled ? shuffleVocabItems(pool) : pool, chunkSize),
+    [pool, shuffled, chunkSize]
+  );
   const safeChunkIndex = chunks.length > 0 ? Math.min(chunkIndex, chunks.length - 1) : 0;
 
   return {
@@ -56,7 +51,7 @@ function useVocabSummaryState(props: VocabSummaryHubProps) {
     direction,
     showHanViet,
     shuffled,
-    totalAllWords,
+    filteredPoolWords: pool.length,
     chunks,
     activeChunk: chunks[safeChunkIndex],
     setChunkIndex,
@@ -85,7 +80,7 @@ export function VocabSummaryHub(props: VocabSummaryHubProps) {
         minLesson={props.minLesson}
         maxLesson={props.maxLesson}
         lessonFilter={deck.lessonFilter}
-        totalPoolWords={deck.totalAllWords}
+        totalPoolWords={deck.filteredPoolWords}
         dueVocabCount={props.dueVocabCount}
         chunkSize={deck.chunkSize}
         chunks={deck.chunks}

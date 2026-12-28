@@ -1,6 +1,11 @@
 import { ArrowLeft, Eye, EyeOff, PenSquare } from 'lucide-react';
 import type { LessonMeta } from '../../data/lessons';
 
+function shortHeaderTitle(topic: string): string {
+  const first = topic.split(',')[0]?.trim() ?? topic;
+  return first.length > 26 ? first.slice(0, 25).trim() + '…' : first;
+}
+
 function HeaderIconActions({
   showFurigana,
   onToggleFurigana,
@@ -43,11 +48,12 @@ function HeaderIconActions({
 }
 
 /**
- * Single-row compact lesson header keeping title, Furigana toggle, and note trigger on one line on mobile.
+ * Compact lesson header matching Demo 02 (short title on mobile, full title on desktop).
  */
 export function LessonHeaderBar({
   lesson,
   hoursLabel,
+  subtitleMeta,
   showFurigana,
   onBack,
   onToggleFurigana,
@@ -55,6 +61,7 @@ export function LessonHeaderBar({
 }: {
   lesson: LessonMeta;
   hoursLabel: string;
+  subtitleMeta?: string;
   showFurigana: boolean;
   onBack: () => void;
   onToggleFurigana: () => void;
@@ -66,16 +73,20 @@ export function LessonHeaderBar({
         <button
           type="button"
           onClick={onBack}
-          aria-label="Quay lại lộ trình"
+          aria-label="Quay lại"
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--ux-line)] bg-[var(--ux-surface)]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         </button>
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ux-accent)]">
+          <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--ux-accent)]">
             {lesson.title} · {hoursLabel}
+            {subtitleMeta ? <span className="hidden sm:inline"> · {subtitleMeta}</span> : null}
           </p>
-          <h1 className="font-jp truncate text-base font-extrabold leading-tight sm:text-lg">
+          <h1 className="font-jp truncate text-base font-extrabold leading-tight sm:hidden">
+            {shortHeaderTitle(lesson.topic)}
+          </h1>
+          <h1 className="font-jp hidden truncate text-lg font-extrabold leading-tight sm:block">
             {lesson.topic}
           </h1>
         </div>

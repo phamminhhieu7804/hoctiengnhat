@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, ChevronRight, Play, X } from 'lucide-react';
 import { BottomSheetModal } from '../../components/BottomSheetModal';
 import { getLessonCompletionSummary } from '../../core/planner/progress-sync';
+import { getLessonGuide } from '../../data/guides';
 import { getN5KanjiByLesson } from '../../data/kanji';
 import { LESSONS } from '../../data/lessons';
 import type { LessonProgress } from '../../types/progress';
@@ -20,12 +21,13 @@ interface UnlockLessonModalProps {
 
 function SheetHeader({ lessonId, onClose }: { lessonId: number; onClose: () => void }) {
   const lesson = LESSONS.find((l) => l.id === lessonId) ?? LESSONS[0];
+  const hours = getLessonGuide(lessonId)?.estimatedHoursLabel ?? '3–5 giờ';
   const kanjiCount = getN5KanjiByLesson(lessonId).length;
   return (
     <div className="flex items-start justify-between gap-2">
       <div className="min-w-0 space-y-1">
         <span className="inline-flex items-center rounded-full bg-[var(--ux-accent-soft)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ux-accent)]">
-          {lesson.title} · {lessonId <= 13 ? 'CHẶNG 1' : 'CHẶNG 2'}
+          {lesson.title} · {lessonId <= 13 ? 'CHẶNG 1' : 'CHẶNG 2'} · {hours}
         </span>
         <h3 className="font-jp text-base font-extrabold leading-snug">{lesson.topic}</h3>
         <p className="text-xs text-[var(--ux-ink-2)]">{lesson.vocabCount} từ vựng · {lesson.grammarSummary.length} mẫu ngữ pháp · {kanjiCount} Kanji · Bài đọc · Kaiwa</p>
@@ -70,7 +72,7 @@ function SheetBody({ p, lid }: { p: UnlockLessonModalProps; lid: number }) {
 }
 
 /**
- * Apple bottom sheet presenting two choices when tapping any lesson: study freely or test level.
+ * Apple bottom sheet matching Demo 01 right phone.
  */
 export function UnlockLessonModal(p: UnlockLessonModalProps) {
   return (
