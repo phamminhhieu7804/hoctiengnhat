@@ -123,9 +123,9 @@ export const GRAMMAR_L18: readonly GrammarPoint[] = [
       }
     ],
     drill: {
-      promptJa: 'きのう 寝る（　）、歯を みがきました。',
+      promptJa: 'きのう （　）、歯を みがきました。',
       promptVi: 'Hôm qua trước khi đi ngủ, tôi đã đánh răng.',
-      options: ['まえに / 寝る', '寝て / まえに', '寝た / まえに', '寝ます / まえに'],
+      options: ['寝る まえに', '寝て まえに', '寝た まえに', '寝ます まえに'],
       correctIndex: 0,
       hintVi:
         'Dù hành động chính đã xảy ra ở quá khứ, động từ trước 前に luôn chia ở thể từ điển Vる.'

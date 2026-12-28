@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, LayoutGrid } from 'lucide-react';
 import { getLessonGuide } from '../../data/guides';
 import { LESSONS } from '../../data/lessons';
 import { getReadingByLesson } from '../../data/reading';
 import { getVocabByLesson } from '../../data/vocab';
 import { LessonHeaderBar } from './LessonHeaderBar';
+import { LessonOverviewHub } from './LessonOverviewHub';
 import { LessonSectionAdvanceBar } from './LessonSectionAdvanceBar';
 import { LessonSectionContent, type LessonDetailScreenProps } from './LessonSectionContent';
 import { LessonSyncBar } from './LessonSyncBar';
@@ -16,6 +17,7 @@ import {
 } from './lesson-sections';
 
 export type { LessonDetailScreenProps } from './LessonSectionContent';
+type ViewMode = 'overview' | LessonSectionId;
 
 function SectionTabButton({
   s,
@@ -41,7 +43,7 @@ function SectionTabButton({
         });
         onSelect(s.id);
       }}
-      className={`inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition ${tone}`}
+      className={`inline-flex min-h-10 shrink-0 snap-start items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-bold transition lg:px-3 ${tone}`}
     >
       <span>
         {s.stepNum}. {s.shortLabel}
@@ -59,17 +61,32 @@ function SectionTabButton({
 function SectionTabStrip({
   sections,
   activeId,
+  onOpenOverview,
   onSelect
 }: {
   sections: readonly LessonSectionMeta[];
-  activeId: LessonSectionId;
+  activeId: ViewMode;
+  onOpenOverview: () => void;
   onSelect: (id: LessonSectionId) => void;
 }) {
   return (
     <nav
       aria-label="Các phần trong bài học"
-      className="scroll-fade-x flex gap-1.5 pb-1 pr-6 snap-x"
+      className="scroll-fade-x flex snap-x gap-1.5 pb-1 pr-6 lg:flex-wrap lg:overflow-visible lg:pr-0 lg:[mask-image:none]"
     >
+      <button
+        type="button"
+        onClick={onOpenOverview}
+        aria-label="Tổng quan 7 bước"
+        className={`inline-flex min-h-10 shrink-0 snap-start items-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-bold transition lg:px-2.5 ${
+          activeId === 'overview'
+            ? 'bg-[var(--ux-ink)] text-[var(--ux-page)]'
+            : 'border border-[var(--ux-line)] bg-[var(--ux-surface)] text-[var(--ux-ink-2)]'
+        }`}
+      >
+        <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Tổng quan</span>
+      </button>
       {sections.map((s) => (
         <SectionTabButton key={s.id} s={s} active={s.id === activeId} onSelect={onSelect} />
       ))}
@@ -98,7 +115,7 @@ function scrollTopSmooth() {
 }
 
 function useSectionFlow(lessonId: number, props: LessonDetailScreenProps) {
-  const [sectionId, setSectionId] = useState<LessonSectionId>('vocab');
+  const [viewMode, setViewMode] = useState<ViewMode>('overview');
   const [manualDone, setManualDone] = useState<ReadonlySet<LessonSectionId>>(() => new Set());
   const sections = buildLessonSections(
     lessonId,
@@ -107,39 +124,42 @@ function useSectionFlow(lessonId: number, props: LessonDetailScreenProps) {
     props.completedUnitIds,
     manualDone
   );
-  const activeIdx = Math.max(
-    0,
-    sections.findIndex((s) => s.id === sectionId)
-  );
-  const activeSection = sections[activeIdx] ?? sections[0];
-  const nextSection = sections[activeIdx + 1];
+  const activeIdx =
+    viewMode === 'overview'
+      ? -1
+      : Math.max(
+          0,
+          sections.findIndex((s) => s.id === viewMode)
+        );
+  const activeSection = activeIdx >= 0 ? sections[activeIdx] : sections[0];
+  const nextSection = activeIdx >= 0 ? sections[activeIdx + 1] : undefined;
 
-  const markSectionDone = (target: LessonSectionMeta, done: boolean) => {
-    setManualDone((prev) => {
-      const next = new Set(prev);
-      if (done) next.add(target.id);
-      else next.delete(target.id);
-      return next;
-    });
-    const unitIds = getSectionUnitIds(lessonId, target.id);
-    if (unitIds.length > 0) props.onToggleUnits(unitIds, done, target.id === 'pass' ? 45 : 15);
-    if (done) persistSectionSideEffects(lessonId, target.id, props);
-  };
-
-  const goToSection = (id: LessonSectionId) => {
-    setSectionId(id);
+  const goToMode = (next: ViewMode) => {
+    setViewMode(next);
     scrollTopSmooth();
   };
-
   const completeAndNext = () => {
-    if (!activeSection.done) markSectionDone(activeSection, true);
-    if (nextSection) goToSection(nextSection.id);
+    if (!activeSection.done) {
+      setManualDone((prev) => new Set(prev).add(activeSection.id));
+      const unitIds = getSectionUnitIds(lessonId, activeSection.id);
+      if (unitIds.length > 0)
+        props.onToggleUnits(unitIds, true, activeSection.id === 'pass' ? 45 : 15);
+      persistSectionSideEffects(lessonId, activeSection.id, props);
+    }
+    if (nextSection) goToMode(nextSection.id);
   };
-
-  return { sections, activeSection, nextSection, markSectionDone, goToSection, completeAndNext };
+  return {
+    viewMode,
+    sections,
+    activeSection,
+    nextSection,
+    goToSection: (id: LessonSectionId) => goToMode(id),
+    goToOverview: () => goToMode('overview'),
+    completeAndNext
+  };
 }
 
-function LessonDetailHeader({
+function LessonHeaderBlock({
   lesson,
   hoursLabel,
   props,
@@ -156,7 +176,7 @@ function LessonDetailHeader({
         lesson={lesson}
         hoursLabel={hoursLabel}
         showFurigana={props.db.settings.defaultShowFurigana}
-        onBack={props.onBack}
+        onBack={flow.viewMode === 'overview' ? props.onBack : flow.goToOverview}
         onToggleFurigana={props.onToggleFurigana}
         onQuickNote={() =>
           props.onQuickNote({
@@ -169,7 +189,8 @@ function LessonDetailHeader({
       />
       <SectionTabStrip
         sections={flow.sections}
-        activeId={flow.activeSection.id}
+        activeId={flow.viewMode}
+        onOpenOverview={flow.goToOverview}
         onSelect={flow.goToSection}
       />
       <LessonSyncBar
@@ -178,6 +199,50 @@ function LessonDetailHeader({
         completedUnitIds={props.completedUnitIds}
       />
     </header>
+  );
+}
+
+function LessonActiveBody({
+  flow,
+  lesson,
+  vocab,
+  props
+}: {
+  flow: ReturnType<typeof useSectionFlow>;
+  lesson: (typeof LESSONS)[number];
+  vocab: ReturnType<typeof getVocabByLesson>;
+  props: LessonDetailScreenProps;
+}) {
+  if (flow.viewMode === 'overview') {
+    return (
+      <LessonOverviewHub
+        lessonId={lesson.id}
+        topic={lesson.topic}
+        vocabCount={vocab.length}
+        sections={flow.sections}
+        onSelectSection={flow.goToSection}
+        onOpenPlacementTest={
+          props.onStartPlacementTest ? () => props.onStartPlacementTest?.(lesson.id) : undefined
+        }
+      />
+    );
+  }
+  return (
+    <>
+      <LessonSectionContent
+        sectionId={flow.viewMode}
+        lesson={lesson}
+        vocab={vocab}
+        props={props}
+        onSelectSection={flow.goToSection}
+      />
+      <LessonSectionAdvanceBar
+        current={flow.activeSection}
+        next={flow.nextSection}
+        onNextOnly={() => flow.nextSection && flow.goToSection(flow.nextSection.id)}
+        onCompleteAndNext={flow.completeAndNext}
+      />
+    </>
   );
 }
 
@@ -191,38 +256,24 @@ function LessonDetailInner(props: LessonDetailScreenProps) {
       typeof window !== 'undefined' &&
       window.scrollY > 0 &&
       typeof window.scrollTo === 'function'
-    ) {
+    )
       window.scrollTo({ top: 0 });
-    }
   }, [lesson.id]);
-
   return (
     <div className="space-y-4">
-      <LessonDetailHeader
+      <LessonHeaderBlock
         lesson={lesson}
         hoursLabel={guide?.estimatedHoursLabel ?? '3–5g'}
         props={props}
         flow={flow}
       />
-      <LessonSectionContent
-        sectionId={flow.activeSection.id}
-        lesson={lesson}
-        vocab={vocab}
-        props={props}
-        onSelectSection={flow.goToSection}
-      />
-      <LessonSectionAdvanceBar
-        current={flow.activeSection}
-        next={flow.nextSection}
-        onNextOnly={() => flow.nextSection && flow.goToSection(flow.nextSection.id)}
-        onCompleteAndNext={flow.completeAndNext}
-      />
+      <LessonActiveBody flow={flow} lesson={lesson} vocab={vocab} props={props} />
     </div>
   );
 }
 
 /**
- * Lesson Detail screen with separated per-part tabs and sequential completion-to-next-part progression.
+ * Lesson Detail screen with 7-step Overview Hub and separated per-part tabs.
  */
 export function LessonDetailScreen(props: LessonDetailScreenProps) {
   return <LessonDetailInner key={props.lessonId} {...props} />;
