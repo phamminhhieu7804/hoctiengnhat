@@ -62,12 +62,12 @@ function PlacementJumpPanel({
   return (
     <section className="rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 space-y-2.5">
       <h3 className="flex items-center gap-1.5 text-sm font-extrabold">
-        <Sparkles className="h-4 w-4 text-[var(--ux-accent)]" /> Kiểm Tra Vượt Cấp Từng Bài để mở
-        khóa nhanh
+        <Sparkles className="h-4 w-4 text-[var(--ux-accent)]" /> Test trình độ & Đánh giá năng lực
+        theo từng bài
       </h3>
       <p className="text-xs text-[var(--ux-ink-2)]">
-        Chọn bài muốn học — hệ thống chia nhỏ thành từng bài test (Bài 1 → Bài {target - 1}), mỗi
-        bài phủ 100% Từ vựng + Chữ Hán + Ngữ pháp & Đọc hiểu bài đó (đạt ≥ 85%).
+        Mọi bài đều mở học tự do. Chọn bài mục tiêu để làm test từng bài (Bài 1 → Bài {target - 1})
+        hoặc test tổng hợp (đạt ≥ 85%).
       </p>
       <select
         aria-label="Chọn bài muốn nhảy tới"

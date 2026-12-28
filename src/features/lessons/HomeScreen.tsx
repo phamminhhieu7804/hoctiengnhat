@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { MessageSquare } from 'lucide-react';
+import { BookOpen, MessageSquare } from 'lucide-react';
 import { getLessonCompletionSummary } from '../../core/planner/progress-sync';
 import { LESSONS } from '../../data/lessons';
 import type { LessonProgress } from '../../types/progress';
 import { RoadmapLessonGrid } from './RoadmapLessonGrid';
 import { RoadmapMilestoneSection } from './RoadmapMilestoneSection';
-import { TargetLessonSelectorCard } from './TargetLessonSelectorCard';
 import { UnlockLessonModal } from './UnlockLessonModal';
 
 interface HomeScreenProps {
@@ -37,50 +36,6 @@ const STAGE_FILTERS = [
   { id: 'stage-2' as const, label: 'Chặng 2 (14–25)' }
 ];
 
-function computeRoadmapView(props: HomeScreenProps, stageFilter: 'all' | 'stage-1' | 'stage-2') {
-  const completedSet = new Set(props.completedUnitIds);
-  const effectiveUnlocked = Math.max(
-    1,
-    props.unlockedUpToLesson ?? 1,
-    props.activeStartLesson ?? 1
-  );
-  const doneLessons = LESSONS.filter(
-    (l) => getLessonCompletionSummary(l.id, props.lessonProgress[l.id], completedSet).isComplete
-  ).length;
-  const filteredLessons = LESSONS.filter((l) =>
-    stageFilter === 'stage-1' ? l.id <= 13 : stageFilter === 'stage-2' ? l.id >= 14 : true
-  );
-  const introDone = ['u-0-kana', 'u-0-mora', 'u-0-pitch'].every((id) => completedSet.has(id));
-  return { completedSet, effectiveUnlocked, doneLessons, filteredLessons, introDone };
-}
-
-function IntroCard({ introDone, onOpenIntro }: { introDone: boolean; onOpenIntro: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onOpenIntro}
-      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--ux-line)] bg-[var(--ux-surface)] p-4 text-left hover:border-[var(--ux-accent)]"
-    >
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--ux-accent-soft)] text-sm font-extrabold text-[var(--ux-accent)]">
-          0
-        </span>
-        <div>
-          <h2 className="text-sm font-extrabold">Bài 0: Hiragana, Katakana, Mora & Trọng âm</h2>
-          <p className="text-xs text-[var(--ux-ink-2)]">
-            Trường âm, xúc âm っ, 4 kiểu Pitch Accent & câu lớp học.
-          </p>
-        </div>
-      </div>
-      <span
-        className={`text-xs font-bold ${introDone ? 'text-[var(--ux-mint)]' : 'text-[var(--ux-accent)]'}`}
-      >
-        {introDone ? '✓ Đã xong' : 'Học ngay →'}
-      </span>
-    </button>
-  );
-}
-
 function RoadmapHeader({
   filter,
   doneCount,
@@ -91,21 +46,24 @@ function RoadmapHeader({
   onFilter: (f: 'all' | 'stage-1' | 'stage-2') => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-2.5">
       <div>
-        <h1 className="text-xl font-extrabold">Lộ trình Minna N5 • 25 Bài</h1>
-        <p className="text-xs text-[var(--ux-ink-2)]">
-          Đã đồng bộ {doneCount}/25 bài • Giai đoạn 0, Chặng 1 (1–13), Chặng 2 (14–25) & 52 đề kiểm
-          tra.
+        <h1 className="text-xl font-extrabold tracking-tight">Lộ trình Minna N5 • 25 Bài</h1>
+        <p className="tabular-nums text-xs text-[var(--ux-ink-2)]">
+          Đã pass {doneCount}/25 bài · Chạm bài bất kỳ để vào học hoặc test trình độ
         </p>
       </div>
-      <div className="flex gap-1.5">
+      <div className="flex gap-1 rounded-xl bg-[var(--ux-surface-3)] p-1">
         {STAGE_FILTERS.map((f) => (
           <button
             key={f.id}
             type="button"
             onClick={() => onFilter(f.id)}
-            className={`rounded-xl px-3 py-1.5 text-xs font-bold ${filter === f.id ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]' : 'border border-[var(--ux-line)] bg-[var(--ux-surface)]'}`}
+            className={`min-h-8 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold transition ${
+              filter === f.id
+                ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)] shadow-xs'
+                : 'text-[var(--ux-ink-2)] hover:text-[var(--ux-ink)]'
+            }`}
           >
             {f.label}
           </button>
@@ -115,73 +73,88 @@ function RoadmapHeader({
   );
 }
 
-function QuickKaiwaCard({ onOpenKaiwa }: { onOpenKaiwa: () => void }) {
+function QuickRoadmapPills({
+  introDone,
+  onOpenIntro,
+  onOpenKaiwa
+}: {
+  introDone: boolean;
+  onOpenIntro: () => void;
+  onOpenKaiwa?: () => void;
+}) {
   return (
-    <button
-      type="button"
-      onClick={onOpenKaiwa}
-      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--ux-accent)]/30 bg-[var(--ux-accent-soft)] p-4 text-left hover:border-[var(--ux-accent)]"
-    >
-      <div>
-        <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-[var(--ux-accent)]">
-          <MessageSquare className="h-3.5 w-3.5" /> Mục riêng • Tách khỏi Pass Bài
-        </span>
-        <h3 className="mt-0.5 text-sm font-extrabold">Hội thoại Kaiwa & Văn hóa Nhật</h3>
-        <p className="text-xs text-[var(--ux-ink-2)]">
-          Nghe hội thoại thực tế 25 bài & ghi chú văn hóa Nhật.
-        </p>
-      </div>
-      <span className="shrink-0 rounded-xl bg-[var(--ux-accent)] px-3 py-1.5 text-xs font-bold text-[var(--ux-accent-ink)]">
-        Mở Kaiwa
-      </span>
-    </button>
+    <div className="flex gap-2">
+      <button
+        type="button"
+        onClick={onOpenIntro}
+        className="flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--ux-accent)]/25 bg-[var(--ux-accent-soft)] px-3 text-xs font-bold text-[var(--ux-accent)] transition hover:border-[var(--ux-accent)]"
+      >
+        <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span className="truncate">Bài 0 (Kana){introDone ? ' ✓' : ''}</span>
+      </button>
+      {onOpenKaiwa && (
+        <button
+          type="button"
+          onClick={onOpenKaiwa}
+          className="flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--ux-line)] bg-[var(--ux-surface)] px-3 text-xs font-bold text-[var(--ux-ink)] transition hover:border-[var(--ux-accent)]"
+        >
+          <MessageSquare
+            className="h-3.5 w-3.5 shrink-0 text-[var(--ux-accent)]"
+            aria-hidden="true"
+          />
+          <span className="truncate">Hội thoại Kaiwa & Văn hóa Nhật</span>
+        </button>
+      )}
+    </div>
   );
 }
 
+/**
+ * Decluttered unlocked Roadmap showing all 25 lessons above the fold.
+ * Tapping any lesson opens the 2-choice Bottom Sheet (Study Now vs Level Test).
+ */
 export function HomeScreen(props: HomeScreenProps) {
   const { lessonProgress, onOpenIntro, onSelectLesson, onOpenExam, onOpenKaiwa } = props;
   const [stageFilter, setStageFilter] = useState<'all' | 'stage-1' | 'stage-2'>('all');
-  const [unlockModalLesson, setUnlockModalLesson] = useState<number | null>(null);
-  const view = computeRoadmapView(props, stageFilter);
+  const [actionLessonId, setActionLessonId] = useState<number | null>(null);
+  const completedSet = new Set(props.completedUnitIds);
+  const doneLessons = LESSONS.filter(
+    (l) => getLessonCompletionSummary(l.id, lessonProgress[l.id], completedSet).isComplete
+  ).length;
+  const filteredLessons = LESSONS.filter((l) =>
+    stageFilter === 'stage-1' ? l.id <= 13 : stageFilter === 'stage-2' ? l.id >= 14 : true
+  );
+  const introDone = ['u-0-kana', 'u-0-mora', 'u-0-pitch'].every((id) => completedSet.has(id));
 
   return (
-    <div className="space-y-5">
-      <RoadmapHeader filter={stageFilter} doneCount={view.doneLessons} onFilter={setStageFilter} />
-      {props.onSelectStartLesson && props.onStartPlacementForLesson && (
-        <TargetLessonSelectorCard
-          activeStartLesson={props.activeStartLesson ?? 1}
-          unlockedUpToLesson={props.unlockedUpToLesson ?? 1}
-          passedLessonTestIds={props.passedLessonTestIds ?? []}
-          lessonProgress={lessonProgress}
-          onSelectStartLesson={props.onSelectStartLesson}
-          onStartPlacementForLesson={props.onStartPlacementForLesson}
-          onStartCumulativePlacement={props.onStartCumulativePlacement}
-        />
-      )}
-      <div className="grid gap-3 md:grid-cols-2">
-        <IntroCard introDone={view.introDone} onOpenIntro={onOpenIntro} />
-        {onOpenKaiwa && <QuickKaiwaCard onOpenKaiwa={onOpenKaiwa} />}
-      </div>
-      <RoadmapLessonGrid
-        lessons={view.filteredLessons}
-        lessonProgress={lessonProgress}
-        completedSet={view.completedSet}
-        effectiveUnlocked={view.effectiveUnlocked}
-        onCardClick={(lid) =>
-          lid <= view.effectiveUnlocked ? onSelectLesson(lid) : setUnlockModalLesson(lid)
-        }
+    <div className="space-y-3.5">
+      <RoadmapHeader filter={stageFilter} doneCount={doneLessons} onFilter={setStageFilter} />
+      <QuickRoadmapPills
+        introDone={introDone}
+        onOpenIntro={onOpenIntro}
+        onOpenKaiwa={onOpenKaiwa}
       />
-      <RoadmapMilestoneSection completedSet={view.completedSet} onOpenExam={onOpenExam} />
-      {props.onStartPlacementForLesson && (
-        <UnlockLessonModal
-          targetLessonId={unlockModalLesson}
-          passedLessonTestIds={props.passedLessonTestIds ?? []}
-          lessonProgress={lessonProgress}
-          onClose={() => setUnlockModalLesson(null)}
-          onLaunchTest={props.onStartPlacementForLesson}
-          onLaunchCumulativeTest={props.onStartCumulativePlacement}
-        />
-      )}
+      <RoadmapLessonGrid
+        lessons={filteredLessons}
+        lessonProgress={lessonProgress}
+        completedSet={completedSet}
+        activeStartLesson={props.activeStartLesson ?? 1}
+        onCardClick={(lid) => setActionLessonId(lid)}
+      />
+      <RoadmapMilestoneSection completedSet={completedSet} onOpenExam={onOpenExam} />
+      <UnlockLessonModal
+        targetLessonId={actionLessonId}
+        completedUnitIds={props.completedUnitIds}
+        activeStartLesson={props.activeStartLesson ?? 1}
+        lessonProgress={lessonProgress}
+        onClose={() => setActionLessonId(null)}
+        onEnterLesson={(lid, setActive) => {
+          if (setActive) props.onSelectStartLesson?.(lid);
+          onSelectLesson(lid);
+        }}
+        onLaunchTest={(src, goal, variant) => props.onStartPlacementForLesson?.(src, goal, variant)}
+        onLaunchCumulativeTest={props.onStartCumulativePlacement}
+      />
     </div>
   );
 }

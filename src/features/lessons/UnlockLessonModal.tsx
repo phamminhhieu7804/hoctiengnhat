@@ -1,93 +1,81 @@
-import { Lock, X } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle2, ChevronRight, Play, X } from 'lucide-react';
 import { BottomSheetModal } from '../../components/BottomSheetModal';
-import { PlacementChecklistPanel } from '../../components/PlacementChecklistPanel';
+import { getLessonCompletionSummary } from '../../core/planner/progress-sync';
+import { getN5KanjiByLesson } from '../../data/kanji';
+import { LESSONS } from '../../data/lessons';
 import type { LessonProgress } from '../../types/progress';
+import { LessonTestOptionCard } from './LessonTestOptionCard';
 
 interface UnlockLessonModalProps {
   readonly targetLessonId: number | null;
-  readonly passedLessonTestIds: readonly number[];
+  readonly completedUnitIds?: readonly string[];
+  readonly activeStartLesson?: number;
   readonly lessonProgress: Readonly<Record<number, LessonProgress>>;
   readonly onClose: () => void;
-  readonly onLaunchTest: (
-    sourceLessonId: number,
-    goalTargetLesson: number,
-    variant?: number
-  ) => void;
-  readonly onLaunchCumulativeTest?: (
-    fromLesson: number,
-    goalTargetLesson: number,
-    variant?: number
-  ) => void;
+  readonly onEnterLesson?: (lessonId: number, setAsActive: boolean) => void;
+  readonly onLaunchTest: (src: number, goal: number, variant?: number) => void;
+  readonly onLaunchCumulativeTest?: (from: number, goal: number, variant?: number) => void;
 }
 
-function UnlockModalHeader({
-  targetLessonId,
-  onClose
-}: {
-  targetLessonId: number;
-  onClose: () => void;
-}) {
+function SheetHeader({ lessonId, onClose }: { lessonId: number; onClose: () => void }) {
+  const lesson = LESSONS.find((l) => l.id === lessonId) ?? LESSONS[0];
+  const kanjiCount = getN5KanjiByLesson(lessonId).length;
   return (
     <div className="flex items-start justify-between gap-2">
-      <div className="space-y-1">
-        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ux-amber-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ux-amber)]">
-          <Lock className="h-3 w-3" aria-hidden="true" /> Bài {targetLessonId} đang khóa
+      <div className="min-w-0 space-y-1">
+        <span className="inline-flex items-center rounded-full bg-[var(--ux-accent-soft)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--ux-accent)]">
+          {lesson.title} · {lessonId <= 13 ? 'CHẶNG 1' : 'CHẶNG 2'}
         </span>
-        <h3 className="text-base font-extrabold leading-snug">
-          Thi vượt cấp hoặc test từng bài trước đó để mở khóa Bài {targetLessonId}
-        </h3>
+        <h3 className="font-jp text-base font-extrabold leading-snug">{lesson.topic}</h3>
+        <p className="text-xs text-[var(--ux-ink-2)]">{lesson.vocabCount} từ vựng · {lesson.grammarSummary.length} mẫu ngữ pháp · {kanjiCount} Kanji · Bài đọc · Kaiwa</p>
       </div>
-      <button
-        type="button"
-        aria-label="Đóng hộp thoại mở khóa"
-        onClick={onClose}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)] hover:text-[var(--ux-ink)]"
-      >
-        <X className="h-4 w-4" aria-hidden="true" />
-      </button>
+      <button type="button" aria-label="Đóng hộp thoại chọn bài" onClick={onClose} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]"><X className="h-4 w-4" aria-hidden="true" /></button>
+    </div>
+  );
+}
+
+function EnterLessonButton({ lessonId, doneCount, totalCount, onClick }: { lessonId: number; doneCount: number; totalCount: number; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex min-h-16 w-full items-center justify-between gap-3 rounded-2xl bg-[var(--ux-accent)] px-4 py-3 text-left text-[var(--ux-accent-ink)] shadow-sm transition active:scale-[0.99]">
+      <span className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20"><Play className="h-5 w-5" aria-hidden="true" /></span>
+        <span>
+          <span className="block text-sm font-extrabold">1. Vào học Bài {lessonId} ngay</span>
+          <span className="block text-[11px] opacity-90">Học tự do đủ 7 bước · Tiến độ {doneCount}/{totalCount} mục</span>
+        </span>
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+    </button>
+  );
+}
+
+function SheetBody({ p, lid }: { p: UnlockLessonModalProps; lid: number }) {
+  const [setAsActive, setSetAsActive] = useState(false);
+  const doneInfo = getLessonCompletionSummary(lid, p.lessonProgress[lid], new Set(p.completedUnitIds ?? []));
+  const startCum = p.onLaunchCumulativeTest && lid >= 2 ? (v: number) => { p.onClose(); p.onLaunchCumulativeTest?.(1, lid, v); } : undefined;
+  return (
+    <div className="space-y-3">
+      <SheetHeader lessonId={lid} onClose={p.onClose} />
+      <EnterLessonButton lessonId={lid} doneCount={doneInfo.doneCount} totalCount={doneInfo.totalCount} onClick={() => { p.onClose(); p.onEnterLesson?.(lid, setAsActive); }} />
+      <LessonTestOptionCard lessonId={lid} onStartSelf={(v) => { p.onClose(); p.onLaunchTest(lid, lid, v); }} onStartCumulative={startCum} />
+      {(p.activeStartLesson ?? 1) !== lid && (
+        <button type="button" onClick={() => setSetAsActive((v) => !v)} className="flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-semibold text-[var(--ux-ink-2)]">
+          <CheckCircle2 className={`h-4 w-4 ${setAsActive ? 'text-[var(--ux-mint)]' : 'text-[var(--ux-ink-3)]'}`} aria-hidden="true" />
+          Đặt làm bài đang học trên trang Hôm nay
+        </button>
+      )}
     </div>
   );
 }
 
 /**
- * Apple bottom sheet / modal presenting cumulative jump and per-lesson unlock tests.
+ * Apple bottom sheet presenting two choices when tapping any lesson: study freely or test level.
  */
-export function UnlockLessonModal({
-  targetLessonId,
-  passedLessonTestIds,
-  lessonProgress,
-  onClose,
-  onLaunchTest,
-  onLaunchCumulativeTest
-}: UnlockLessonModalProps) {
+export function UnlockLessonModal(p: UnlockLessonModalProps) {
   return (
-    <BottomSheetModal
-      open={targetLessonId !== null}
-      onClose={onClose}
-      ariaLabel={`Mở khóa Bài ${targetLessonId ?? ''}`}
-    >
-      {targetLessonId !== null && (
-        <div className="space-y-3">
-          <UnlockModalHeader targetLessonId={targetLessonId} onClose={onClose} />
-          <PlacementChecklistPanel
-            targetLesson={targetLessonId}
-            passedLessonTestIds={passedLessonTestIds}
-            lessonProgress={lessonProgress}
-            onLaunchLessonTest={(src, goal, variant) => {
-              onClose();
-              onLaunchTest(src, goal, variant);
-            }}
-            onLaunchCumulativeTest={
-              onLaunchCumulativeTest
-                ? (from, goal, variant) => {
-                    onClose();
-                    onLaunchCumulativeTest(from, goal, variant);
-                  }
-                : undefined
-            }
-          />
-        </div>
-      )}
+    <BottomSheetModal open={p.targetLessonId !== null} onClose={p.onClose} ariaLabel={`Chọn hành động Bài ${p.targetLessonId ?? ''}`}>
+      {p.targetLessonId !== null && <SheetBody p={p} lid={p.targetLessonId} />}
     </BottomSheetModal>
   );
 }

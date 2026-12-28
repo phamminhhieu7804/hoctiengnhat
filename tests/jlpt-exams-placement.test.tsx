@@ -188,11 +188,11 @@ describe('Task 3 Ôn thi N5 Hub, Sequential Roadmap Checklist & Proctored Anti-C
     expect(screen.getByText(/BÀI THI ĐÃ BỊ HỦY DO VI PHẠM!/i)).toBeInTheDocument();
   });
 
-  it('shows per-lesson checklist (Bài 1..15) for unlocking Lesson 16 on Roadmap and launches Bài 1', async () => {
+  it('shows per-lesson checklist (Bài 1..15) inside Ôn thi N5 tab and launches Bài 1 test', async () => {
     render(<App />);
     await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
-    fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
-    const select = await screen.findByLabelText('Chọn bài muốn học');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Ôn thi N5' })[0]);
+    const select = await screen.findByLabelText('Chọn bài muốn nhảy tới');
     fireEvent.change(select, { target: { value: '16' } });
 
     expect(
@@ -207,21 +207,21 @@ describe('Task 3 Ôn thi N5 Hub, Sequential Roadmap Checklist & Proctored Anti-C
   });
 });
 
-describe('Roadmap Locked Cards & Unlock Modal', () => {
+describe('Unlocked Roadmap & 2-Choice Lesson Action Sheet', () => {
   beforeEach(resetStorage);
 
-  it('locks lesson cards > unlockedUpToLesson and opens unlock test modal when clicked', async () => {
+  it('keeps all 25 lessons unlocked and opens 2-choice action sheet (Enter vs Test) when clicked', async () => {
     render(<App />);
     await waitFor(() => expect(screen.getByText(/Lịch học tuần/i)).toBeInTheDocument());
     fireEvent.click(screen.getAllByRole('button', { name: 'Lộ trình' })[0]);
-    await waitFor(() => expect(screen.getByText('Bài 2')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Bài 18')).toBeInTheDocument());
 
-    expect(screen.getAllByText('Đã khóa')).toHaveLength(24);
-    fireEvent.click(screen.getByText('Bài 2'));
-    expect(screen.getByText('Bài 2 đang khóa')).toBeInTheDocument();
-    expect(screen.queryByText(/Tổng quan Từ vựng/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('Đã khóa')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Bài 18'));
+    expect(screen.getByRole('button', { name: /1\. Vào học Bài 18 ngay/i })).toBeInTheDocument();
+    expect(screen.getByText('2. Test trình độ')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Làm Test Bài 1 \(/i }));
-    expect(screen.getByText(/Test Đầy Đủ Bài 1 \(Mở khóa lộ trình → Bài 2\)/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Bắt đầu Test Bài 18/i }));
+    expect(screen.getByText(/Test Đầy Đủ Bài 18/i)).toBeInTheDocument();
   });
 });

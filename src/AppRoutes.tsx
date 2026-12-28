@@ -95,7 +95,12 @@ function makeLessonActions(p: MainRouteProps, lid: number) {
   return {
     openPr,
     onChunk: (c: VocabChunk) =>
-      makeSession(`Bài ${lid} • Nhóm ${c.chunkIndex + 1}`, 'chunk', c.chunkIndex, c.items),
+      makeSession(
+        c.chunkIndex < 0 ? `Bài ${lid} • ${c.label}` : `Bài ${lid} • Nhóm ${c.chunkIndex + 1}`,
+        'chunk',
+        c.chunkIndex < 0 ? null : c.chunkIndex,
+        c.items
+      ),
     onFull: () => makeSession(`Bài ${lid} • Tổng hợp`, 'full-lesson', null, getVocabByLesson(lid)),
     toggleFuri: () =>
       p.store.updateSettings({ defaultShowFurigana: !state.settings.defaultShowFurigana })
@@ -125,6 +130,7 @@ function LessonDetailRoute({ p, lid }: { p: MainRouteProps; lid: number }) {
       onOpenKanji={(_lid, mode) => act.openPr('kanji', mode)}
       onOpenSentences={() => act.openPr('translate')}
       onOpenExam={p.onSetExam}
+      onStartPlacementTest={(id) => p.onStartExamPaper(buildLessonPlacementExam(id, id))}
       onQuickNote={p.onOpenNote}
       onToggleUnits={(ids, done, mins) =>
         p.store.toggleUnitsBatch(ids, done, mins, p.todayKey, dayTarget)

@@ -1,4 +1,4 @@
-import { BookOpen, CheckCircle2, ClipboardCheck, Lock, Sparkles } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import { getLessonCompletionSummary } from '../../core/planner/progress-sync';
 import type { LessonMeta } from '../../data/lessons';
 import type { LessonProgress } from '../../types/progress';
@@ -7,133 +7,127 @@ interface LessonGridItemProps {
   lesson: LessonMeta;
   prog?: LessonProgress;
   completedSet: ReadonlySet<string>;
-  locked: boolean;
+  isActive: boolean;
   onSelect: () => void;
 }
 
-function LessonCardTopRight({
-  locked,
-  isComplete,
-  vocabCount,
-  grammarCount
+function LessonNumberBadge({
+  id,
+  isActive,
+  isComplete
 }: {
-  locked: boolean;
+  id: number;
+  isActive: boolean;
   isComplete: boolean;
-  vocabCount: number;
-  grammarCount: number;
 }) {
-  if (locked) {
-    return (
-      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[var(--ux-amber-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--ux-amber)]">
-        <Lock className="h-3 w-3" aria-hidden="true" /> Đã khóa
-      </span>
-    );
-  }
-  if (isComplete)
-    return <CheckCircle2 className="h-4 w-4 text-[var(--ux-mint)]" aria-hidden="true" />;
+  const tone = isComplete
+    ? 'bg-[var(--ux-mint)]/15 text-[var(--ux-mint)]'
+    : isActive
+      ? 'bg-[var(--ux-accent)] text-[var(--ux-accent-ink)]'
+      : 'bg-[var(--ux-surface-2)] text-[var(--ux-ink)]';
   return (
-    <span className="tabular-nums whitespace-nowrap text-[11px] font-semibold text-[var(--ux-ink-2)]">
-      {vocabCount} từ · {grammarCount} mẫu
+    <span
+      className={`tabular-nums flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold ${tone}`}
+    >
+      {isComplete ? <Check className="h-4 w-4" aria-hidden="true" /> : id}
     </span>
   );
 }
 
-function LessonGridFooter({
+function LessonCardMeta({
   lesson,
-  prog,
   summary,
-  locked
+  isActive
 }: {
   lesson: LessonMeta;
-  prog?: LessonProgress;
   summary: ReturnType<typeof getLessonCompletionSummary>;
-  locked: boolean;
+  isActive: boolean;
 }) {
-  const hasExamScore = prog?.exam1BestScore !== undefined || prog?.exam2BestScore !== undefined;
-  const leftText = hasExamScore
-    ? `Đề: ${prog?.exam1BestScore ?? '—'}/${prog?.exam2BestScore ?? '—'}`
-    : locked
-      ? `${lesson.vocabCount} từ · ${lesson.grammarSummary.length} mẫu`
-      : 'Chưa làm đề';
+  const statusText = summary.isComplete
+    ? 'Đã pass'
+    : summary.doneCount > 0
+      ? `${summary.doneCount}/${summary.totalCount} mục`
+      : 'Chưa học';
   return (
-    <div className="flex items-center justify-between border-t border-[var(--ux-line)] pt-2 text-[11px] font-semibold text-[var(--ux-ink-2)]">
-      <span className="inline-flex items-center gap-1">
-        <ClipboardCheck className="h-3.5 w-3.5 text-[var(--ux-accent-2)]" aria-hidden="true" />
-        {leftText}
-      </span>
-      {locked ? (
-        <span className="font-bold text-[var(--ux-amber)]">Mở khóa ›</span>
-      ) : (
-        <span className="tabular-nums inline-flex items-center gap-1 text-[var(--ux-accent)]">
-          <Sparkles className="h-3 w-3" aria-hidden="true" /> {summary.doneCount}/
-          {summary.totalCount} mục
+    <div className="min-w-0 flex-1 space-y-1">
+      <div className="flex items-center justify-between gap-2">
+        <span
+          className={`truncate text-sm font-bold ${isActive ? 'text-[var(--ux-accent)]' : 'text-[var(--ux-ink)]'}`}
+        >
+          {lesson.title}
         </span>
-      )}
+        {isActive ? (
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--ux-accent-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--ux-accent)]">
+            Đang học
+          </span>
+        ) : (
+          <span className="tabular-nums shrink-0 whitespace-nowrap text-[11px] font-semibold text-[var(--ux-ink-3)]">
+            {lesson.vocabCount} từ
+          </span>
+        )}
+      </div>
+      <p className="font-jp truncate text-xs text-[var(--ux-ink-2)]">{lesson.topic}</p>
+      <div className="flex items-center gap-2 pt-0.5">
+        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--ux-surface-2)]">
+          <div
+            className={`h-full rounded-full transition-all ${summary.isComplete ? 'bg-[var(--ux-mint)]' : 'bg-[var(--ux-accent)]'}`}
+            style={{ width: `${summary.percent}%` }}
+          />
+        </div>
+        <span className="tabular-nums shrink-0 text-[10px] font-semibold text-[var(--ux-ink-3)]">
+          {lesson.grammarSummary.length} mẫu · {statusText}
+        </span>
+      </div>
     </div>
   );
 }
 
-function LessonGridItem({ lesson, prog, completedSet, locked, onSelect }: LessonGridItemProps) {
+function LessonGridItem({ lesson, prog, completedSet, isActive, onSelect }: LessonGridItemProps) {
   const summary = getLessonCompletionSummary(lesson.id, prog, completedSet);
-  const ring = locked
-    ? 'opacity-95 hover:ring-1 hover:ring-[var(--ux-amber)]/40'
-    : 'hover:ring-1 hover:ring-[var(--ux-accent)]/40';
+  const ring = isActive
+    ? 'border-[var(--ux-accent)]/50 ring-1 ring-[var(--ux-accent)]/20'
+    : 'hover:border-[var(--ux-accent)]/40';
   return (
     <button
       type="button"
       onClick={onSelect}
-      className={`apple-card flex flex-col justify-between gap-2.5 p-4 text-left transition active:scale-[0.99] ${ring}`}
+      className={`apple-card flex w-full min-w-0 items-center gap-3 overflow-hidden p-3.5 text-left transition active:scale-[0.99] ${ring}`}
     >
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--ux-accent-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ux-accent)]">
-            <BookOpen className="h-3 w-3" aria-hidden="true" /> {lesson.title}
-          </span>
-          <LessonCardTopRight
-            locked={locked}
-            isComplete={summary.isComplete}
-            vocabCount={lesson.vocabCount}
-            grammarCount={lesson.grammarSummary.length}
-          />
-        </div>
-        <h3 className="font-jp line-clamp-2 text-sm font-bold leading-snug">{lesson.topic}</h3>
-        <div className="h-1.5 overflow-hidden rounded-full bg-[var(--ux-surface-2)]">
-          <div
-            className="h-full rounded-full bg-[var(--ux-mint)] transition-all"
-            style={{ width: `${summary.percent}%` }}
-          />
-        </div>
-      </div>
-      <LessonGridFooter lesson={lesson} prog={prog} summary={summary} locked={locked} />
+      <LessonNumberBadge id={lesson.id} isActive={isActive} isComplete={summary.isComplete} />
+      <LessonCardMeta lesson={lesson} summary={summary} isActive={isActive} />
+      <ChevronRight
+        className={`h-4 w-4 shrink-0 ${isActive ? 'text-[var(--ux-accent)]' : 'text-[var(--ux-ink-3)]'}`}
+        aria-hidden="true"
+      />
     </button>
   );
 }
 
 /**
- * Responsive grid of scannable Minna N5 lesson cards without wrapped grammar pill walls.
+ * Responsive grid of open (unlocked) Minna N5 lesson cards.
  */
 export function RoadmapLessonGrid({
   lessons,
   lessonProgress,
   completedSet,
-  effectiveUnlocked,
+  activeStartLesson = 1,
   onCardClick
 }: {
   lessons: readonly LessonMeta[];
   lessonProgress: Readonly<Record<number, LessonProgress>>;
   completedSet: ReadonlySet<string>;
-  effectiveUnlocked: number;
+  activeStartLesson?: number;
   onCardClick: (lessonId: number) => void;
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
       {lessons.map((l) => (
         <LessonGridItem
           key={l.id}
           lesson={l}
           prog={lessonProgress[l.id]}
           completedSet={completedSet}
-          locked={l.id > effectiveUnlocked}
+          isActive={l.id === activeStartLesson}
           onSelect={() => onCardClick(l.id)}
         />
       ))}

@@ -34,6 +34,7 @@ export interface LessonDetailScreenProps {
   readonly onOpenKanji: (lessonId: number, mode?: 'study' | 'exercise') => void;
   readonly onOpenSentences: (lessonId: number) => void;
   readonly onOpenExam: (examId: string) => void;
+  readonly onStartPlacementTest?: (lessonId: number) => void;
   readonly onQuickNote: (target: ActiveNoteTarget) => void;
   readonly onToggleUnits: (unitIds: readonly string[], done: boolean, mins: number) => void;
   readonly onToggleGrammarLearned: (grammarId: string) => void;
@@ -57,16 +58,17 @@ function GrammarStudyView({
   const { db } = props;
   const guide = getLessonGuide(lessonId);
   const hasVerbs = groupLessonVerbs(lessonId).all.length > 0;
+  const verbBanner = hasVerbs ? (
+    <LessonVerbTrainer
+      lessonId={lessonId}
+      isMastered={(db.masteredVerbLessons ?? []).includes(lessonId)}
+      onMastered={props.onMasterVerbLesson}
+      onQuickNote={props.onQuickNote}
+    />
+  ) : undefined;
   return (
-    <div className="space-y-4">
-      {hasVerbs && (
-        <LessonVerbTrainer
-          lessonId={lessonId}
-          isMastered={(db.masteredVerbLessons ?? []).includes(lessonId)}
-          onMastered={props.onMasterVerbLesson}
-          onQuickNote={props.onQuickNote}
-        />
-      )}
+    <div className="space-y-3.5">
+      {!guide && verbBanner}
       {guide && (
         <GrammarOnlyPanel
           guide={guide}
@@ -76,6 +78,7 @@ function GrammarStudyView({
           onToggleGrammarLearned={props.onToggleGrammarLearned}
           onCheckpointPassed={props.onCheckpointPassed}
           onQuickNote={props.onQuickNote}
+          verbBanner={verbBanner}
         />
       )}
     </div>
