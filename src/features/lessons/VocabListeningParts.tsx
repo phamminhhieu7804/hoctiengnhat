@@ -34,7 +34,7 @@ export function ListeningScopeChips({
   );
 }
 
-export function ListeningAudioPad({ speaking, supported, showHint, meaningVi, onPlayNormal, onPlaySlow, onToggleHint }: { speaking: boolean; supported: boolean; showHint: boolean; meaningVi: string; onPlayNormal: () => void; onPlaySlow: () => void; onToggleHint: () => void }) {
+export function ListeningAudioPad({ speaking, supported, hasJapaneseVoice, showHint, meaningVi, onPlayNormal, onPlaySlow, onToggleHint }: { speaking: boolean; supported: boolean; hasJapaneseVoice: boolean | null; showHint: boolean; meaningVi: string; onPlayNormal: () => void; onPlaySlow: () => void; onToggleHint: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 py-4 text-center">
       <button type="button" disabled={!supported} onClick={onPlayNormal} aria-label="Nghe từ vựng" className={`flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-full bg-[var(--ux-accent)] text-[var(--ux-accent-ink)] shadow-lg transition active:scale-95 disabled:opacity-45 ${speaking ? 'ring-4 ring-[var(--ux-accent)]/35' : ''}`}>
@@ -51,6 +51,7 @@ export function ListeningAudioPad({ speaking, supported, showHint, meaningVi, on
       </div>
       {showHint && <p className="rounded-xl bg-[var(--ux-surface-2)] px-3.5 py-2 text-xs font-bold text-[var(--ux-ink-2)]">Nghĩa: <span className="text-[var(--ux-ink)]">{meaningVi}</span></p>}
       {!supported && <p className="text-xs font-semibold text-[var(--ux-danger)]">Trình duyệt này chưa hỗ trợ đọc âm thanh TTS.</p>}
+      {supported && hasJapaneseVoice === false && <p className="rounded-xl bg-[var(--ux-amber-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--ux-amber)]">Thiết bị chưa cài giọng đọc tiếng Nhật (ja-JP). Hãy mở bằng Chrome/Safari có gói giọng Nhật hoặc bấm &ldquo;Gợi ý nghĩa Việt&rdquo;.</p>}
     </div>
   );
 }

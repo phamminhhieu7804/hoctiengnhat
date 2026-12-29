@@ -9,6 +9,7 @@ import {
   type VocabLessonFilter
 } from '../../core/vocab/vocab-summary-helpers';
 import type { VocabItem } from '../../types/vocab';
+import { VocabListeningOverlay } from '../lessons/VocabListeningOverlay';
 import { VocabChunkControls } from './VocabChunkControls';
 import { VocabSummaryFlashcard } from './VocabSummaryFlashcard';
 
@@ -52,6 +53,7 @@ function useVocabSummaryState(props: VocabSummaryHubProps) {
     showHanViet,
     shuffled,
     filteredPoolWords: pool.length,
+    pool,
     chunks,
     activeChunk: chunks[safeChunkIndex],
     setChunkIndex,
@@ -74,6 +76,7 @@ function useVocabSummaryState(props: VocabSummaryHubProps) {
  */
 export function VocabSummaryHub(props: VocabSummaryHubProps) {
   const deck = useVocabSummaryState(props);
+  const [listeningOpen, setListeningOpen] = useState(false);
   return (
     <div className="space-y-4">
       <VocabChunkControls
@@ -95,6 +98,7 @@ export function VocabSummaryHub(props: VocabSummaryHubProps) {
         onChangeDirection={deck.setDirection}
         onToggleHanViet={deck.toggleHanViet}
         onToggleShuffle={deck.toggleShuffle}
+        onOpenListening={() => setListeningOpen(true)}
       />
       {deck.activeChunk && (
         <VocabSummaryFlashcard
@@ -105,6 +109,15 @@ export function VocabSummaryHub(props: VocabSummaryHubProps) {
           showHanViet={deck.showHanViet}
           romajiEnabled={props.romajiEnabled}
           lookupHanViet={props.lookupHanViet}
+        />
+      )}
+      {listeningOpen && deck.pool.length > 0 && (
+        <VocabListeningOverlay
+          lessonId={deck.lessonFilter === 'all' ? 0 : deck.lessonFilter}
+          vocab={deck.pool}
+          romajiEnabled={props.romajiEnabled}
+          autoPlayAudio={true}
+          onClose={() => setListeningOpen(false)}
         />
       )}
     </div>
