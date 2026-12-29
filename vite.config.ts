@@ -69,11 +69,38 @@ export default defineConfig({
               expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
               cacheableResponse: { statuses: [0, 200] }
             }
+          },
+          {
+            urlPattern: /\/api\/tts\?q=.*/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'japanese-tts-mp3-v1',
+              expiration: { maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] }
+            }
           }
         ]
       }
     })
   ],
+  server: {
+    proxy: {
+      '/api/tts': {
+        target: 'https://translate.googleapis.com',
+        changeOrigin: true,
+        rewrite: (p) => `/translate_tts?ie=UTF-8&client=gtx&tl=ja&${p.split('?')[1] ?? ''}`
+      }
+    }
+  },
+  preview: {
+    proxy: {
+      '/api/tts': {
+        target: 'https://translate.googleapis.com',
+        changeOrigin: true,
+        rewrite: (p) => `/translate_tts?ie=UTF-8&client=gtx&tl=ja&${p.split('?')[1] ?? ''}`
+      }
+    }
+  },
   build: {
     rollupOptions: {
       output: {
