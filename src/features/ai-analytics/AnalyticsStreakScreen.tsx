@@ -1,11 +1,12 @@
-import { ChevronRight, Flame, HardDrive, Shield, StickyNote, Trophy } from 'lucide-react';
+import { ChevronRight, Flame, Shield, StickyNote, Trophy } from 'lucide-react';
+import { ProgressBackupCard } from '../../components/ProgressBackupCard';
 import { N5_CORE_KANJI } from '../../data/kanji';
 import { ALL_SENTENCES } from '../../data/sentences';
 import { ALL_VOCAB } from '../../data/vocab';
 import type { AppSettings, StudyDatabaseState } from '../../types/progress';
 import type { DayStreakStatus, StreakSummary } from '../../types/streak';
-import { MistakeNotebook } from '../settings/MistakeNotebook';
-import { PwaInstallCard } from '../settings/PwaInstallCard';
+import { MistakeNotebook } from '../../components/MistakeNotebook';
+import { PwaInstallCard } from '../../components/PwaInstallCard';
 
 interface AnalyticsStreakScreenProps {
   readonly db: StudyDatabaseState;
@@ -17,6 +18,7 @@ interface AnalyticsStreakScreenProps {
   readonly onToggleRomaji: () => void;
   readonly onOpenNotes?: () => void;
   readonly onReviewMistakes?: () => void;
+  readonly onImportDatabase?: (next: StudyDatabaseState) => void;
 }
 
 const HEAT_CELL_CLASS: Readonly<Record<DayStreakStatus, string>> = {
@@ -218,16 +220,7 @@ function AnalyticsLowerGrid(props: AnalyticsStreakScreenProps) {
       </div>
       <div className="space-y-4">
         <SettingsCard {...props} />
-        <section className="apple-card space-y-1.5 p-4">
-          <h3 className="flex items-center gap-1.5 text-sm font-extrabold">
-            <HardDrive className="h-4 w-4 text-[var(--ux-mint)]" aria-hidden="true" /> Tự động lưu
-            trên máy
-          </h3>
-          <p className="text-xs text-[var(--ux-ink-2)]">
-            Mọi tiến độ học, bài đã mở khóa, lịch tuần và điểm thi được lưu trực tiếp trong trình
-            duyệt.
-          </p>
-        </section>
+        <ProgressBackupCard db={props.db} onImportDatabase={props.onImportDatabase} />
         <PwaInstallCard />
       </div>
     </div>

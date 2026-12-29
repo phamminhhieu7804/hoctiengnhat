@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildGrammarRedrillQuestions } from '../src/core/grammar/grammar-redrill-builder';
-import { getGrammarKaiwa } from '../src/core/kaiwa/grammar-kaiwa-builder';
+import { CURATED_KAIWA_COUNT, getGrammarKaiwa } from '../src/core/kaiwa/grammar-kaiwa-builder';
 import { findVocabContextExample, getVocabHanVietBreakdown } from '../src/core/vocab/vocab-context';
 import { GRAMMAR_L18 } from '../src/data/grammar/grammar-l18';
+import { ALL_LESSON_GUIDES } from '../src/data/guides';
 import { LESSON_18_VOCAB } from '../src/data/vocab/lesson-18';
 
 describe('v2 Features: Grammar Re-drill, Per-Grammar Kaiwa, Vocab Context & L18 fix', () => {
@@ -21,12 +22,16 @@ describe('v2 Features: Grammar Re-drill, Per-Grammar Kaiwa, Vocab Context & L18 
     expect(q2.every((q) => q.correctIndex >= 0 && q.correctIndex < q.options.length)).toBe(true);
   });
 
-  it('provides curated 4-turn Kaiwa for all 6 Lesson 18 grammar patterns', () => {
-    for (const gp of GRAMMAR_L18) {
-      const kw = getGrammarKaiwa(gp, 18);
-      expect(kw.turns.length).toBe(4);
-      expect(kw.substitutions.length).toBeGreaterThanOrEqual(2);
-      expect(kw.replyPrompt.ideas.length).toBeGreaterThanOrEqual(2);
+  it('provides curated 4-turn Kaiwa for all 147 grammar patterns across 25 lessons', () => {
+    expect(CURATED_KAIWA_COUNT).toBe(147);
+    for (const guide of ALL_LESSON_GUIDES) {
+      for (const gp of guide.grammarPoints) {
+        const kw = getGrammarKaiwa(gp, guide.lessonId);
+        expect(kw.turns.length).toBe(4);
+        expect(kw.turns[0].ja).not.toContain('今日の 文型');
+        expect(kw.substitutions.length).toBeGreaterThanOrEqual(2);
+        expect(kw.replyPrompt.ideas.length).toBeGreaterThanOrEqual(2);
+      }
     }
   });
 

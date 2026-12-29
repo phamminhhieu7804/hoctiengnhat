@@ -1,5 +1,5 @@
 import { Download, Smartphone } from 'lucide-react';
-import { usePwaInstall } from '../../hooks/usePwaInstall';
+import { usePwaInstall } from '../hooks/usePwaInstall';
 
 /**
  * Displays mobile PWA installation action (Android/Chrome prompt or iOS Safari guide).

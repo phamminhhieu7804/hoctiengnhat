@@ -9,7 +9,7 @@ import {
   type VocabLessonFilter
 } from '../../core/vocab/vocab-summary-helpers';
 import type { VocabItem } from '../../types/vocab';
-import { VocabListeningOverlay } from '../lessons/VocabListeningOverlay';
+import { VocabListeningOverlay } from '../../components/VocabListeningOverlay';
 import { VocabChunkControls } from './VocabChunkControls';
 import { VocabSummaryFlashcard } from './VocabSummaryFlashcard';
 

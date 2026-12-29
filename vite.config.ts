@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'Minna N5 — Học Tiếng Nhật Toàn Diện 25 Bài',
         short_name: 'Minna N5',
         description:
-          'PWA học 896 từ vựng Minna no Nihongo Bài 1–25, 496 Kanji, 375 câu dịch, lịch phân bổ tự do & 52 đề kiểm tra.',
+          'PWA học 896 từ vựng Minna no Nihongo Bài 0–25, 220 Kanji cốt lõi (516 từ điển), 147 mẫu ngữ pháp, Kaiwa, nghe & gõ và 53 đề kiểm tra N5.',
         theme_color: '#6A57F2',
         background_color: '#F4F2EE',
         display: 'standalone',
@@ -105,9 +105,15 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes('node_modules')) return 'vendor';
           if (id.includes('grammar-wb-')) return 'data-grammar-wb';
           if (id.includes('kanji-wb-')) return 'data-kanji-wb';
           if (id.includes('src/data/exams')) return 'data-exams';
+          if (id.includes('src/data/kanji')) return 'data-kanji';
+          if (id.includes('src/data/reading')) return 'data-reading';
+          if (id.includes('src/data/kaiwa')) return 'data-kaiwa';
+          if (id.includes('src/data/guides') || id.includes('src/data/grammar')) return 'data-grammar';
+          if (id.includes('src/data/vocab') || id.includes('src/data/sentences')) return 'data-vocab';
           return undefined;
         }
       }

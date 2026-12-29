@@ -261,6 +261,11 @@ export function ActiveOverlayView({ p }: { p: MainRouteProps }) {
         romajiEnabled={state.settings.romajiImeEnabled}
         autoPlayAudio={state.settings.autoPlayAudio}
         strictnessLesson={state.settings.strictnessMode === 'lesson'}
+        onToggleStrictness={() =>
+          p.store.updateSettings({
+            strictnessMode: state.settings.strictnessMode === 'lesson' ? 'group' : 'lesson'
+          })
+        }
         onExit={() => p.onSetSession(null)}
         onCardGraded={p.store.recordVocabAnswer}
         onLessonMistakeReset={p.store.resetLessonChunks}

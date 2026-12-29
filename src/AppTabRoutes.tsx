@@ -73,6 +73,7 @@ function InsightsRouteView({ p }: { p: MainRouteProps }) {
       onToggleRomaji={() => toggleSetting('romajiImeEnabled')}
       onOpenNotes={() => p.onSetTab('notes')}
       onReviewMistakes={reviewWeakVocab}
+      onImportDatabase={p.store.replaceDatabase}
     />
   );
 }

@@ -8,7 +8,7 @@ import {
   type CreateSessionOptions
 } from '../../core/session/session-machine';
 import type { CardDirection, StudySessionState } from '../../types/session';
-import { VocabListeningOverlay } from '../lessons/VocabListeningOverlay';
+import { VocabListeningOverlay } from '../../components/VocabListeningOverlay';
 import { FlashcardBack } from './FlashcardBack';
 import { FlashcardFront, type FlashcardStudyMode } from './FlashcardFront';
 import { QueueListSheet } from './QueueListSheet';
@@ -21,13 +21,15 @@ interface StudySessionScreenProps {
   readonly romajiEnabled: boolean;
   readonly autoPlayAudio: boolean;
   readonly strictnessLesson: boolean;
+  readonly onToggleStrictness?: () => void;
   readonly onExit: () => void;
   readonly onCardGraded: (vocabId: string, isCorrect: boolean, direction: CardDirection) => void;
   readonly onLessonMistakeReset: (lessonId: number) => void;
   readonly onSessionCompleted: (state: StudySessionState) => void;
 }
 
-function SessionHeader({ title, current, total, resetCount, strictnessLesson, onExit }: { title: string; current: number; total: number; resetCount: number; strictnessLesson: boolean; onExit: () => void }) {
+function SessionHeader({ title, current, total, resetCount, strictnessLesson, onToggleStrictness, onExit }: { title: string; current: number; total: number; resetCount: number; strictnessLesson: boolean; onToggleStrictness?: () => void; onExit: () => void }) {
+  const badgeCls = `shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold transition active:scale-95 ${strictnessLesson ? 'bg-[var(--ux-danger)]/12 text-[var(--ux-danger)]' : 'bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'}`;
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
@@ -36,7 +38,13 @@ function SessionHeader({ title, current, total, resetCount, strictnessLesson, on
           <p className="truncate text-xs font-extrabold text-[var(--ux-ink)]">{title}</p>
           <p className="tabular-nums text-[11px] text-[var(--ux-ink-2)]">Thẻ {Math.min(current, total)}/{total}{resetCount > 0 ? ` • Đã làm lại ${resetCount} lần` : ''}</p>
         </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${strictnessLesson ? 'bg-[var(--ux-danger)]/12 text-[var(--ux-danger)]' : 'bg-[var(--ux-surface-2)] text-[var(--ux-ink-2)]'}`}>{strictnessLesson ? 'Sai = cả bài' : 'Sai = học lại'}</span>
+        {onToggleStrictness ? (
+          <button type="button" onClick={onToggleStrictness} title="Bấm để đổi chế độ phạt khi sai" aria-label="Đổi chế độ sai" className={badgeCls}>
+            {strictnessLesson ? 'Sai = cả bài ⇄' : 'Sai = học lại ⇄'}
+          </button>
+        ) : (
+          <span className={badgeCls}>{strictnessLesson ? 'Sai = cả bài' : 'Sai = học lại'}</span>
+        )}
       </div>
       <ProgressBar percent={total > 0 ? (current / total) * 100 : 100} />
     </div>
@@ -84,7 +92,7 @@ export function StudySessionScreen(props: StudySessionScreenProps) {
   const showingBack = c.flippedPeek || session.status === 'revealed-correct' || session.status === 'revealed-wrong';
   return (
     <div className="space-y-3">
-      <SessionHeader title={props.title} current={currentNum} total={session.queue.length} resetCount={session.resetCount} strictnessLesson={props.strictnessLesson} onExit={props.onExit} />
+      <SessionHeader title={props.title} current={currentNum} total={session.queue.length} resetCount={session.resetCount} strictnessLesson={props.strictnessLesson} onToggleStrictness={props.onToggleStrictness} onExit={props.onExit} />
       {session.status !== 'completed' && !showingBack && <SessionModeTabs mode={c.mode} onPick={(id) => { c.setMode(id); c.setFlippedPeek(false); }} onOpenListening={() => setListeningOpen(true)} />}
       <SessionCardBody c={c} props={props} />
       {session.status !== 'completed' && !showingBack && <SessionFooterNav currentIndex={session.currentIndex} total={session.queue.length} onJump={c.jumpTo} onOpenList={() => c.setListOpen(true)} />}

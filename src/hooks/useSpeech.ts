@@ -109,6 +109,39 @@ function playSingleAudio(
   }
 }
 
+function playSequenceOnSharedAudio(
+  texts: readonly string[],
+  rate: number,
+  audioRef: { current: HTMLAudioElement | null },
+  setSpeaking: (v: boolean) => void,
+  setAudioError: (msg: string | null) => void
+): void {
+  if (typeof Audio === 'undefined') return;
+  const audio = new Audio();
+  audioRef.current = audio;
+  let idx = 0;
+  const next = () => {
+    if (idx >= texts.length) {
+      setSpeaking(false);
+      return;
+    }
+    const text = texts[idx++];
+    audio.src = buildTtsUrl(text);
+    audio.playbackRate = rate;
+    audio.onplaying = () => { setAudioError(null); setSpeaking(true); };
+    audio.onended = next;
+    audio.onerror = () => {
+      if (!speakWithSynthFallback(text, rate, setSpeaking, next)) {
+        setAudioError('Không phát được âm thanh — hãy kiểm tra mạng rồi thử lại.');
+        setSpeaking(false);
+      }
+    };
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => setSpeaking(false));
+  };
+  next();
+}
+
 /**
  * Provides reliable Japanese audio via /api/tts MP3 proxy (cached offline by PWA) with Web Speech fallback.
  */
@@ -133,15 +166,9 @@ export function useSpeech() {
     stopActiveMedia(audioRef);
     setAudioError(null);
     const cleanedList = texts.map(cleanForSpeech).filter(Boolean);
-    let idx = 0;
-    const next = () => {
-      if (idx >= cleanedList.length) {
-        setSpeaking(false);
-        return;
-      }
-      playSingleAudio(cleanedList[idx++], rate, audioRef, setSpeaking, setAudioError, next);
-    };
-    next();
+    if (cleanedList.length > 0) {
+      playSequenceOnSharedAudio(cleanedList, rate, audioRef, setSpeaking, setAudioError);
+    }
   }, []);
 
   const stop = useCallback(() => {

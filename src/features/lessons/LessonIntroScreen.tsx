@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, BookOpen, MessageSquare, Volume2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, HelpCircle, MessageSquare, Volume2 } from 'lucide-react';
 import { AudioButton } from '../../components/AudioButton';
 import {
   BASIC_KANA_ROWS,
@@ -7,6 +7,7 @@ import {
   PRONUNCIATION_RULES
 } from '../../data/intro';
 import { useSpeech } from '../../hooks/useSpeech';
+import { KanaQuizTab } from './KanaQuizTab';
 
 interface LessonIntroScreenProps {
   readonly onBack: () => void;
@@ -16,6 +17,7 @@ interface LessonIntroScreenProps {
 
 const INTRO_TABS = [
   { id: 'kana' as const, label: 'Bảng Hiragana & Katakana', icon: BookOpen },
+  { id: 'quiz' as const, label: 'Kiểm tra Kana', icon: HelpCircle },
   { id: 'rules' as const, label: 'Trường âm, Xúc âm & Trọng âm', icon: Volume2 },
   { id: 'phrases' as const, label: 'Câu lớp học & Giao tiếp', icon: MessageSquare }
 ];
@@ -133,7 +135,7 @@ function RulesAndPhrasesTab({ mode }: { mode: 'rules' | 'phrases' }) {
 }
 
 export function LessonIntroScreen({ onBack, onMarkComplete, isCompleted }: LessonIntroScreenProps) {
-  const [tab, setTab] = useState<'kana' | 'rules' | 'phrases'>('kana');
+  const [tab, setTab] = useState<'kana' | 'quiz' | 'rules' | 'phrases'>('kana');
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -175,7 +177,7 @@ export function LessonIntroScreen({ onBack, onMarkComplete, isCompleted }: Lesso
           );
         })}
       </div>
-      {tab === 'kana' ? <KanaGridTab /> : <RulesAndPhrasesTab mode={tab} />}
+      {tab === 'kana' ? <KanaGridTab /> : tab === 'quiz' ? <KanaQuizTab /> : <RulesAndPhrasesTab mode={tab} />}
     </div>
   );
 }

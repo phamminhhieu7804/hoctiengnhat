@@ -1,7 +1,7 @@
 import { Check, ChevronRight } from 'lucide-react';
 import { getLessonGuide } from '../../data/guides';
 import { getN5KanjiByLesson } from '../../data/kanji';
-import { getReadingByLesson } from '../../data/reading';
+import { getReadingByLesson, getPlusAlphaByLesson } from '../../data/reading';
 import type { LessonSectionId, LessonSectionMeta } from './lesson-sections';
 
 interface LessonOverviewHubProps {
@@ -17,11 +17,14 @@ function getStepSubtitle(lessonId: number, vocabCount: number, id: LessonSection
   const guide = getLessonGuide(lessonId);
   const kanjiCount = getN5KanjiByLesson(lessonId).length;
   const reading = getReadingByLesson(lessonId);
+  const plusAlpha = getPlusAlphaByLesson(lessonId);
   if (id === 'vocab') return `${vocabCount} từ · ${Math.ceil(vocabCount / 10)} nhóm 10 từ`;
   if (id === 'grammar') return `${guide?.grammarPoints.length ?? 0} mẫu · Luyện lại · Kaiwa`;
   if (id === 'grammar-ex') return 'Sách BT · 15 câu dịch · Bẫy JLPT';
-  if (id === 'reading')
-    return reading ? `${reading.titleJa} (${reading.questions.length} câu)` : 'Đọc hiểu ngắn';
+  if (id === 'reading') {
+    const base = reading ? `${reading.titleJa} (${reading.questions.length} câu)` : 'Đọc hiểu ngắn';
+    return plusAlpha ? `${base} + Plus Alpha (${plusAlpha.questions.length} câu)` : base;
+  }
   if (id === 'kanji-study') return `${kanjiCount} chữ N5 · On / Kun / Hán Việt`;
   if (id === 'kanji-ex') return 'Trắc nghiệm & điền sách BT Chữ Hán';
   return `Đề ${lessonId}.1 & ${lessonId}.2 · Mục tiêu ≥ 95%`;
@@ -123,9 +126,14 @@ function OverviewStepRow({
       </span>
       <span className="min-w-0 flex-1">
         <span
-          className={`block text-xs font-extrabold ${isCurrent ? 'text-[var(--ux-accent)]' : 'text-[var(--ux-ink)]'}`}
+          className={`flex items-center gap-1.5 text-xs font-extrabold ${isCurrent ? 'text-[var(--ux-accent)]' : 'text-[var(--ux-ink)]'}`}
         >
-          {s.stepNum}. {s.shortLabel}
+          <span>{s.stepNum}. {s.shortLabel}</span>
+          {s.id === 'reading' && getPlusAlphaByLesson(lessonId) && (
+            <span className="rounded-full bg-[var(--ux-accent-soft)] px-1.5 py-0.5 text-[9px] font-bold text-[var(--ux-accent)]">
+              + Plus Alpha
+            </span>
+          )}
         </span>
         <span className="block truncate text-[11px] text-[var(--ux-ink-2)]">
           {getStepSubtitle(lessonId, vocabCount, s.id)}

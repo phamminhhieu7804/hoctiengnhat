@@ -1,9 +1,9 @@
 {
   "name": "minna-flashcard-pwa",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.1.0",
   "type": "module",
-  "description": "PWA học flashcard, luyện Kanji On/Kun/Hán Việt và 195 câu dịch ngữ pháp Minna no Nihongo Sơ cấp 1 (Bài 1–13)",
+  "description": "PWA học flashcard, nghe & gõ từ vựng, 220 Kanji cốt lõi (516 từ điển), 147 mẫu ngữ pháp, Kaiwa, đọc hiểu và 53 đề kiểm tra Minna no Nihongo N5 (Bài 0–25)",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
