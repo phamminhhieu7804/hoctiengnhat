@@ -7,7 +7,7 @@ import type { StudyDirection, VocabItem } from '../../types/vocab';
 import { ChunkCard } from './ChunkCard';
 import { StudyConfigBar } from './StudyConfigBar';
 import { VocabListSheet } from './VocabListSheet';
-import { VocabListeningOverlay } from './VocabListeningOverlay';
+import { VocabListeningOverlay } from '../../components/VocabListeningOverlay';
 
 interface LessonVocabStepProps {
   readonly lessonId: number;

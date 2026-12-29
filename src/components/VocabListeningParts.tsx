@@ -1,7 +1,7 @@
 import { CheckCircle2, RotateCcw, Sparkles, Turtle, Volume2, XCircle } from 'lucide-react';
-import type { VocabChunk } from '../../core/session/chunk-builder';
-import { getVocabHanVietBreakdown } from '../../core/vocab/vocab-context';
-import type { VocabItem } from '../../types/vocab';
+import type { VocabChunk } from '../core/session/chunk-builder';
+import { getVocabHanVietBreakdown } from '../core/vocab/vocab-context';
+import type { VocabItem } from '../types/vocab';
 
 export function ListeningScopeChips({
   totalCount,

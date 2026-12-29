@@ -1,7 +1,7 @@
 import { AlertTriangle, RotateCcw } from 'lucide-react';
-import { formatJaWithKana } from '../../core/grader/format-term';
-import { ALL_VOCAB } from '../../data/vocab';
-import type { VocabProgress } from '../../types/progress';
+import { formatJaWithKana } from '../core/grader/format-term';
+import { ALL_VOCAB } from '../data/vocab';
+import type { VocabProgress } from '../types/progress';
 
 interface MistakeNotebookProps {
   readonly vocabProgress: Record<string, VocabProgress>;

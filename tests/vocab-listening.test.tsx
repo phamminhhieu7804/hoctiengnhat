@@ -6,7 +6,7 @@ import {
   isInstantListeningMatch
 } from '../src/core/vocab/vocab-listening';
 import { LessonVocabStepPanel } from '../src/features/lessons/LessonVocabStepPanel';
-import { VocabListeningOverlay } from '../src/features/lessons/VocabListeningOverlay';
+import { VocabListeningOverlay } from '../src/components/VocabListeningOverlay';
 import { createInitialDatabaseState } from '../src/storage/defaults';
 import type { VocabItem } from '../src/types/vocab';
 

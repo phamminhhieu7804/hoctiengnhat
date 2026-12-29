@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowLeft, Eye, Shuffle } from 'lucide-react';
-import { ProgressBar } from '../../components/ProgressBar';
-import { romajiToHiragana } from '../../core/grader/romaji-to-kana';
-import { buildVocabChunks } from '../../core/session/chunk-builder';
+import { ProgressBar } from './ProgressBar';
+import { romajiToHiragana } from '../core/grader/romaji-to-kana';
+import { buildVocabChunks } from '../core/session/chunk-builder';
 import {
   buildListeningQueue,
   checkListeningAnswer,
   isInstantListeningMatch
-} from '../../core/vocab/vocab-listening';
-import { useSpeech } from '../../hooks/useSpeech';
-import type { VocabItem } from '../../types/vocab';
+} from '../core/vocab/vocab-listening';
+import { useSpeech } from '../hooks/useSpeech';
+import type { VocabItem } from '../types/vocab';
 import {
   ListeningAudioPad,
   ListeningResultCard,
