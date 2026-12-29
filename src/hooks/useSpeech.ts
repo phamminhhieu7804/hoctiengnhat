@@ -17,113 +17,138 @@ function pickJapaneseVoice(voices: readonly SpeechSynthesisVoice[]): SpeechSynth
   );
 }
 
-function createUtterance(text: string, rate: number): SpeechSynthesisUtterance {
+function speakWithSynthFallback(
+  text: string,
+  rate: number,
+  setSpeaking: (v: boolean) => void,
+  onDone?: () => void
+): boolean {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+  const synth = window.speechSynthesis;
+  const voice = pickJapaneseVoice(synth.getVoices?.() ?? []);
+  if (!voice) return false;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'ja-JP';
   u.rate = rate;
-  const voice = pickJapaneseVoice(window.speechSynthesis.getVoices?.() ?? []);
-  if (voice) u.voice = voice;
-  return u;
-}
-
-function scheduleSpeak(
-  synth: SpeechSynthesis,
-  run: () => void,
-  timerRef: { current: number | null }
-): void {
-  if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  u.voice = voice;
+  u.onstart = () => setSpeaking(true);
+  u.onend = () => {
+    setSpeaking(false);
+    onDone?.();
+  };
+  u.onerror = () => {
+    setSpeaking(false);
+    onDone?.();
+  };
   synth.cancel();
   synth.resume?.();
-  timerRef.current = window.setTimeout(() => {
-    timerRef.current = null;
-    run();
-  }, 40);
+  window.setTimeout(() => synth.speak(u), 30);
+  return true;
 }
 
-function runSequence(
-  texts: readonly string[],
+function buildTtsUrl(text: string): string {
+  return `/api/tts?q=${encodeURIComponent(text.slice(0, 180))}`;
+}
+
+function stopActiveMedia(audioRef: { current: HTMLAudioElement | null }): void {
+  if (audioRef.current) {
+    audioRef.current.onended = null;
+    audioRef.current.onerror = null;
+    audioRef.current.pause();
+    audioRef.current = null;
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+}
+
+function playSingleAudio(
+  text: string,
   rate: number,
-  setSpeaking: (v: boolean) => void
+  audioRef: { current: HTMLAudioElement | null },
+  setSpeaking: (v: boolean) => void,
+  setAudioError: (msg: string | null) => void,
+  onEnded?: () => void
 ): void {
-  let idx = 0;
-  const next = () => {
-    if (idx >= texts.length) {
-      setSpeaking(false);
-      return;
+  if (typeof Audio === 'undefined') {
+    if (!speakWithSynthFallback(text, rate, setSpeaking, onEnded)) onEnded?.();
+    return;
+  }
+  const audio = new Audio(buildTtsUrl(text));
+  audio.playbackRate = rate;
+  audioRef.current = audio;
+  let fellBack = false;
+  const handleFail = () => {
+    if (fellBack) return;
+    fellBack = true;
+    setSpeaking(false);
+    if (!speakWithSynthFallback(text, rate, setSpeaking, onEnded)) {
+      setAudioError('Không phát được âm thanh — hãy kiểm tra mạng rồi bấm Nghe lại.');
+      onEnded?.();
     }
-    const cleaned = cleanForSpeech(texts[idx++]);
-    if (!cleaned) {
-      next();
-      return;
-    }
-    const u = createUtterance(cleaned, rate);
-    u.onstart = () => setSpeaking(true);
-    u.onend = next;
-    u.onerror = () => setSpeaking(false);
-    window.speechSynthesis.speak(u);
   };
-  next();
-}
-
-function useJapaneseVoiceFlag(supported: boolean): boolean | null {
-  const [hasJapaneseVoice, setHasJapaneseVoice] = useState<boolean | null>(null);
-  useEffect(() => {
-    if (!supported) return;
-    const synth = window.speechSynthesis;
-    const refresh = () => {
-      const list = synth.getVoices?.() ?? [];
-      if (list.length > 0) setHasJapaneseVoice(Boolean(pickJapaneseVoice(list)));
-    };
-    refresh();
-    synth.addEventListener?.('voiceschanged', refresh);
-    return () => synth.removeEventListener?.('voiceschanged', refresh);
-  }, [supported]);
-  return hasJapaneseVoice;
+  audio.onplaying = () => {
+    setAudioError(null);
+    setSpeaking(true);
+  };
+  audio.onended = () => {
+    setSpeaking(false);
+    onEnded?.();
+  };
+  audio.onerror = handleFail;
+  const p = audio.play();
+  if (p && typeof p.catch === 'function') {
+    p.catch((err: unknown) => {
+      const name = err instanceof Error ? err.name : '';
+      if (name === 'NotAllowedError') {
+        setSpeaking(false);
+        return;
+      }
+      handleFail();
+    });
+  }
 }
 
 /**
- * Provides Japanese Web Speech API playback with voice selection, Chrome cancel fix, and sequence support.
+ * Provides reliable Japanese audio via /api/tts MP3 proxy (cached offline by PWA) with Web Speech fallback.
  */
 export function useSpeech() {
   const [speaking, setSpeaking] = useState(false);
-  const timerRef = useRef<number | null>(null);
-  const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
-  const hasJapaneseVoice = useJapaneseVoiceFlag(supported);
+  const [audioError, setAudioError] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const supported = typeof window !== 'undefined';
 
-  useEffect(
-    () => () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    },
-    []
-  );
+  useEffect(() => () => stopActiveMedia(audioRef), []);
 
-  const speak = useCallback(
-    (text: string, rate: number = 0.92) => {
-      const cleaned = cleanForSpeech(text);
-      if (!supported || !cleaned) return;
-      const u = createUtterance(cleaned, rate);
-      u.onstart = () => setSpeaking(true);
-      u.onend = () => setSpeaking(false);
-      u.onerror = () => setSpeaking(false);
-      scheduleSpeak(window.speechSynthesis, () => window.speechSynthesis.speak(u), timerRef);
-    },
-    [supported]
-  );
+  const speak = useCallback((text: string, rate: number = 0.92) => {
+    const cleaned = cleanForSpeech(text);
+    if (!cleaned || typeof window === 'undefined') return;
+    stopActiveMedia(audioRef);
+    setAudioError(null);
+    playSingleAudio(cleaned, rate, audioRef, setSpeaking, setAudioError);
+  }, []);
 
-  const speakSequence = useCallback(
-    (texts: readonly string[], rate: number = 0.92) => {
-      if (!supported || texts.length === 0) return;
-      scheduleSpeak(window.speechSynthesis, () => runSequence(texts, rate, setSpeaking), timerRef);
-    },
-    [supported]
-  );
+  const speakSequence = useCallback((texts: readonly string[], rate: number = 0.92) => {
+    if (typeof window === 'undefined' || texts.length === 0) return;
+    stopActiveMedia(audioRef);
+    setAudioError(null);
+    const cleanedList = texts.map(cleanForSpeech).filter(Boolean);
+    let idx = 0;
+    const next = () => {
+      if (idx >= cleanedList.length) {
+        setSpeaking(false);
+        return;
+      }
+      playSingleAudio(cleanedList[idx++], rate, audioRef, setSpeaking, setAudioError, next);
+    };
+    next();
+  }, []);
 
   const stop = useCallback(() => {
-    if (!supported) return;
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    window.speechSynthesis.cancel();
+    stopActiveMedia(audioRef);
     setSpeaking(false);
-  }, [supported]);
+    setAudioError(null);
+  }, []);
 
-  return { speak, speakSequence, stop, speaking, supported, hasJapaneseVoice };
+  return { speak, speakSequence, stop, speaking, supported, audioError };
 }
