@@ -7,8 +7,10 @@ import {
   buildLessonPlacementExam
 } from '../../core/exam/jlpt-placement-builder';
 import { JLPT_2024_07_REFERENCE_EXAM } from '../../data/exams/jlpt-2024-reference';
+import { GWB_REVIEW_100_EXAM } from '../../data/exams/gwb-review-100';
 import type { ExamPaper } from '../../types/exam';
 import type { LessonProgress, StudyDatabaseState } from '../../types/progress';
+import { GwbReviewCard } from './GwbReviewCard';
 
 interface JlptExamHubProps {
   readonly db: StudyDatabaseState;
@@ -232,14 +234,9 @@ export function JlptExamHubScreen({ db, onStartPaper }: JlptExamHubProps) {
   const defaultScope = Math.max(db.activeStartLesson ?? 1, db.unlockedUpToLesson ?? 1, 14);
   const [scopeLesson, setScopeLesson] = useState(Math.min(25, defaultScope));
   const [mixSeed, setMixSeed] = useState(0);
-  const mockPapers = useMemo(
-    () => buildJlptMockPapers(scopeLesson, mixSeed),
-    [scopeLesson, mixSeed]
-  );
+  const mockPapers = useMemo(() => buildJlptMockPapers(scopeLesson, mixSeed), [scopeLesson, mixSeed]);
   const bestMap = new Map<string, number>();
-  for (const a of db.examAttempts)
-    bestMap.set(a.examId, Math.max(bestMap.get(a.examId) ?? 0, a.score));
-
+  for (const a of db.examAttempts) bestMap.set(a.examId, Math.max(bestMap.get(a.examId) ?? 0, a.score));
   return (
     <div className="space-y-4">
       <div>
@@ -247,32 +244,18 @@ export function JlptExamHubScreen({ db, onStartPaper }: JlptExamHubProps) {
           <FileCheck2 className="h-5 w-5 text-[var(--ux-accent)]" /> Trung tâm Ôn Thi JLPT N5
         </h1>
         <p className="text-xs text-[var(--ux-ink-2)]">
-          Luyện đề chuẩn JLPT T7-2024 (Không Nghe) trong Môi trường Thi Thật chống thoát tab & chụp
-          màn hình.
+          Luyện đề chuẩn JLPT T7-2024 (Không Nghe) trong Môi trường Thi Thật chống thoát tab & chụp màn hình.
         </p>
       </div>
-      <ReferenceExamHero
-        bestScore={bestMap.get(JLPT_2024_07_REFERENCE_EXAM.id)}
-        onStart={() => onStartPaper(JLPT_2024_07_REFERENCE_EXAM)}
-      />
-      <MockExamGrid
-        papers={mockPapers}
-        scopeLesson={scopeLesson}
-        bestMap={bestMap}
-        onChangeScope={setScopeLesson}
-        onReshuffle={() => setMixSeed((s) => s + 1)}
-        onStartPaper={onStartPaper}
-      />
+      <ReferenceExamHero bestScore={bestMap.get(JLPT_2024_07_REFERENCE_EXAM.id)} onStart={() => onStartPaper(JLPT_2024_07_REFERENCE_EXAM)} />
+      <GwbReviewCard bestScore={bestMap.get(GWB_REVIEW_100_EXAM.id)} onStart={() => onStartPaper(GWB_REVIEW_100_EXAM)} />
+      <MockExamGrid papers={mockPapers} scopeLesson={scopeLesson} bestMap={bestMap} onChangeScope={setScopeLesson} onReshuffle={() => setMixSeed((s) => s + 1)} onStartPaper={onStartPaper} />
       <PlacementJumpPanel
         unlockedUpTo={db.unlockedUpToLesson ?? 1}
         passedLessonTestIds={db.passedLessonTestIds ?? []}
         lessonProgress={db.lessonProgress}
-        onLaunchLessonTest={(src, goal, variant) =>
-          onStartPaper(buildLessonPlacementExam(src, goal, variant))
-        }
-        onLaunchCumulativeTest={(from, goal, variant) =>
-          onStartPaper(buildCumulativePlacementExam(from, goal, variant))
-        }
+        onLaunchLessonTest={(src, goal, variant) => onStartPaper(buildLessonPlacementExam(src, goal, variant))}
+        onLaunchCumulativeTest={(from, goal, variant) => onStartPaper(buildCumulativePlacementExam(from, goal, variant))}
       />
     </div>
   );

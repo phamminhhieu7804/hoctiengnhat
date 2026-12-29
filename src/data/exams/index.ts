@@ -24,6 +24,7 @@ import { EXAM_L22 } from './exam-l22';
 import { EXAM_L23 } from './exam-l23';
 import { EXAM_L24 } from './exam-l24';
 import { EXAM_L25 } from './exam-l25';
+import { GWB_REVIEW_100_EXAM } from './gwb-review-100';
 import { MINI_TEST_STAGE_1 } from './exams-milestone-c1';
 import { MOCK_JLPT_N5_FINAL } from './exams-milestone-n5';
 
@@ -58,7 +59,8 @@ export const LESSON_EXAMS: readonly ExamPaper[] = [
 export const ALL_EXAMS: readonly ExamPaper[] = [
   ...LESSON_EXAMS,
   MINI_TEST_STAGE_1,
-  MOCK_JLPT_N5_FINAL
+  MOCK_JLPT_N5_FINAL,
+  GWB_REVIEW_100_EXAM
 ];
 
 export const EXAM_MAP: ReadonlyMap<string, ExamPaper> = new Map(

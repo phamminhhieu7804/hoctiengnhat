@@ -10,10 +10,11 @@ import { ALL_EXAMS, EXAM_MAP } from '../src/data/exams';
 import type { StudyNote } from '../src/types/notes';
 
 describe('Exam Bank & Auto-Grader', () => {
-  it('contains all 50 lesson exams + Mini Test C1 + Mock JLPT N5', () => {
-    expect(ALL_EXAMS).toHaveLength(52);
+  it('contains all 50 lesson exams + Mini Test C1 + Mock JLPT N5 + GWB Review 100', () => {
+    expect(ALL_EXAMS).toHaveLength(53);
     expect(EXAM_MAP.get('exam-mini-c1')?.questions).toHaveLength(30);
     expect(EXAM_MAP.get('exam-mock-n5')?.questions).toHaveLength(40);
+    expect(EXAM_MAP.get('exam-gwb-review-100')?.questions).toHaveLength(100);
   });
 
   it('grades mixed choice, fill, and kanji-reading formats and records mistakes', () => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Headphones } from 'lucide-react';
 import { buildVocabChunks, type VocabChunk } from '../../core/session/chunk-builder';
 import { getN5KanjiByLesson } from '../../data/kanji';
 import type { LessonProgress, StudyDatabaseState } from '../../types/progress';
@@ -7,6 +7,7 @@ import type { StudyDirection, VocabItem } from '../../types/vocab';
 import { ChunkCard } from './ChunkCard';
 import { StudyConfigBar } from './StudyConfigBar';
 import { VocabListSheet } from './VocabListSheet';
+import { VocabListeningOverlay } from './VocabListeningOverlay';
 
 interface LessonVocabStepProps {
   readonly lessonId: number;
@@ -47,6 +48,7 @@ function VocabActionGrid({ total, passedFull, mistakeCount, onStartFull, onStart
  */
 export function LessonVocabStepPanel(p: LessonVocabStepProps) {
   const [listOpen, setListOpen] = useState(false);
+  const [listeningOpen, setListeningOpen] = useState(false);
   const chunks = buildVocabChunks(p.vocab);
   const kanjiCount = getN5KanjiByLesson(p.lessonId).length;
   const passedJa = new Set(p.progress?.passedChunksJaToVi ?? []);
@@ -57,10 +59,21 @@ export function LessonVocabStepPanel(p: LessonVocabStepProps) {
     <div className="space-y-3">
       <StudyConfigBar direction={p.direction} shuffle={p.shuffle} showKanji={p.showKanji} vocabCount={p.vocab.length} onChangeDirection={p.onChangeDirection} onToggleShuffle={p.onToggleShuffle} onToggleKanji={p.onToggleKanji} onOpenList={() => setListOpen(true)} />
       <VocabActionGrid total={p.vocab.length} passedFull={Boolean(p.progress?.passedFullLesson)} mistakeCount={mistakeItems.length} onStartFull={p.onStartFullLesson} onStartMistakes={openMistakes} />
+      <button type="button" onClick={() => setListeningOpen(true)} className="apple-card flex min-h-12 w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition active:scale-[0.99]">
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--ux-accent-soft)] text-[var(--ux-accent)]"><Headphones className="h-4 w-4" aria-hidden="true" /></span>
+          <span className="min-w-0">
+            <span className="block truncate text-xs font-extrabold text-[var(--ux-ink)]">Nghe & gõ từ vựng ({p.vocab.length} từ)</span>
+            <span className="block truncate text-[10px] text-[var(--ux-ink-2)]">Bấm nghe phát âm rồi điền lại · Tự nhận đúng tức thì</span>
+          </span>
+        </span>
+        <span className="shrink-0 text-xs font-bold text-[var(--ux-accent)]">Bắt đầu ›</span>
+      </button>
       <p className="px-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[var(--ux-ink-3)]">Chia nhóm 10 từ để nhớ lâu</p>
       <div className="space-y-2">{chunks.map((c) => <ChunkCard key={c.chunkIndex} chunk={c} passedJaToVi={passedJa.has(c.chunkIndex)} passedViToJa={passedVi.has(c.chunkIndex)} onStart={p.onStartChunk} />)}</div>
       {kanjiCount > 0 && <button type="button" onClick={p.onJumpKanjiSection} className="apple-card flex min-h-11 w-full items-center justify-between px-3.5 text-xs font-bold"><span className="text-[var(--ux-ink-2)]">Xem trước {kanjiCount} chữ Hán Bài {p.lessonId}</span><span className="text-[var(--ux-accent)]">Mở ›</span></button>}
       <VocabListSheet open={listOpen} lessonId={p.lessonId} vocab={p.vocab} showKanji={p.showKanji} showFurigana={p.db.settings.defaultShowFurigana} onClose={() => setListOpen(false)} />
+      {listeningOpen && <VocabListeningOverlay lessonId={p.lessonId} vocab={p.vocab} romajiEnabled={p.db.settings.romajiImeEnabled} autoPlayAudio={p.db.settings.autoPlayAudio} onClose={() => setListeningOpen(false)} />}
     </div>
   );
 }

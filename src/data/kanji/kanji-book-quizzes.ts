@@ -5,6 +5,7 @@ import { KANJI_BQ_U11_13 } from './kanji-bq-u11-13';
 import { KANJI_BQ_U14_16 } from './kanji-bq-u14-16';
 import { KANJI_BQ_U17_20 } from './kanji-bq-u17-20';
 import wbL0112 from './kanji-wb-l01-12.json';
+import wbRev12 from './kanji-wb-rev12.json';
 import wbL1325 from './kanji-wb-l13-25.json';
 import { LESSON_TO_KANJI_UNIT, N5_CORE_KANJI_BY_LESSON } from './n5-core-kanji';
 
@@ -83,6 +84,7 @@ export const ALL_KANJI_BOOK_QUIZZES: readonly KanjiBookQuizItem[] = expandBookQu
 
 export const ALL_KANJI_WORKBOOK_QUIZZES: readonly KanjiBookQuizItem[] = expandWorkbookQuizzes([
   ...(wbL0112 as unknown as readonly KanjiWorkbookTuple[]),
+  ...(wbRev12 as unknown as readonly KanjiWorkbookTuple[]),
   ...(wbL1325 as unknown as readonly KanjiWorkbookTuple[])
 ]);
 
