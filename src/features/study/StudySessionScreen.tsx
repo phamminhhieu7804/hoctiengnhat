@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, List } from 'lucide-react';
 import { ProgressBar } from '../../components/ProgressBar';
 import {
@@ -7,6 +8,7 @@ import {
   type CreateSessionOptions
 } from '../../core/session/session-machine';
 import type { CardDirection, StudySessionState } from '../../types/session';
+import { VocabListeningOverlay } from '../lessons/VocabListeningOverlay';
 import { FlashcardBack } from './FlashcardBack';
 import { FlashcardFront, type FlashcardStudyMode } from './FlashcardFront';
 import { QueueListSheet } from './QueueListSheet';
@@ -41,11 +43,12 @@ function SessionHeader({ title, current, total, resetCount, strictnessLesson, on
   );
 }
 
-function SessionModeTabs({ mode, onPick }: { mode: FlashcardStudyMode; onPick: (m: FlashcardStudyMode) => void }) {
-  const modes: ReadonlyArray<readonly [FlashcardStudyMode, string]> = [['typing', 'Luyện gõ (Nhớ kỹ)'], ['flip', 'Lật nhanh (Ôn lướt)']];
+function SessionModeTabs({ mode, onPick, onOpenListening }: { mode: FlashcardStudyMode; onPick: (m: FlashcardStudyMode) => void; onOpenListening: () => void }) {
+  const modes: ReadonlyArray<readonly [FlashcardStudyMode, string]> = [['typing', 'Luyện gõ'], ['flip', 'Lật nhanh']];
   return (
-    <div className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--ux-surface-3)] p-1">
+    <div className="grid grid-cols-3 gap-1 rounded-xl bg-[var(--ux-surface-3)] p-1">
       {modes.map(([id, label]) => <button key={id} type="button" onClick={() => onPick(id)} className={`min-h-9 rounded-lg text-xs font-bold transition ${mode === id ? 'bg-[var(--ux-surface)] text-[var(--ux-ink)] shadow-xs' : 'text-[var(--ux-ink-2)]'}`}>{label}</button>)}
+      <button type="button" onClick={onOpenListening} className="min-h-9 rounded-lg text-xs font-bold text-[var(--ux-accent)] transition hover:bg-[var(--ux-surface)]">Nghe & gõ</button>
     </div>
   );
 }
@@ -75,16 +78,18 @@ function SessionCardBody({ c, props }: { c: ReturnType<typeof useFlashcardContro
  */
 export function StudySessionScreen(props: StudySessionScreenProps) {
   const c = useFlashcardController(props);
+  const [listeningOpen, setListeningOpen] = useState(false);
   const { session } = c;
   const currentNum = session.status === 'completed' ? session.queue.length : session.currentIndex + 1;
   const showingBack = c.flippedPeek || session.status === 'revealed-correct' || session.status === 'revealed-wrong';
   return (
     <div className="space-y-3">
       <SessionHeader title={props.title} current={currentNum} total={session.queue.length} resetCount={session.resetCount} strictnessLesson={props.strictnessLesson} onExit={props.onExit} />
-      {session.status !== 'completed' && !showingBack && <SessionModeTabs mode={c.mode} onPick={(id) => { c.setMode(id); c.setFlippedPeek(false); }} />}
+      {session.status !== 'completed' && !showingBack && <SessionModeTabs mode={c.mode} onPick={(id) => { c.setMode(id); c.setFlippedPeek(false); }} onOpenListening={() => setListeningOpen(true)} />}
       <SessionCardBody c={c} props={props} />
       {session.status !== 'completed' && !showingBack && <SessionFooterNav currentIndex={session.currentIndex} total={session.queue.length} onJump={c.jumpTo} onOpenList={() => c.setListOpen(true)} />}
       <QueueListSheet open={c.listOpen} queue={session.queue} currentIndex={session.currentIndex} onJump={c.jumpTo} onClose={() => c.setListOpen(false)} />
+      {listeningOpen && <VocabListeningOverlay lessonId={session.lessonId ?? 0} vocab={session.queue.map((item) => item.vocab)} romajiEnabled={props.romajiEnabled} autoPlayAudio={props.autoPlayAudio} onClose={() => setListeningOpen(false)} />}
     </div>
   );
 }

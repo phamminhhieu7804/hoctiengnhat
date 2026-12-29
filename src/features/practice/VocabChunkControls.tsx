@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeftRight, Languages, Shuffle, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ArrowLeftRight, Headphones, Languages, Shuffle, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type { VocabCardDirection, VocabChunk, VocabLessonFilter } from '../../core/vocab/vocab-summary-helpers';
 import { ChunkSelector } from './VocabChunkSelector';
 
@@ -24,6 +24,7 @@ interface VocabChunkControlsProps {
   readonly onChangeDirection: (next: VocabCardDirection) => void;
   readonly onToggleHanViet: () => void;
   readonly onToggleShuffle: () => void;
+  readonly onOpenListening?: () => void;
 }
 
 function FilterDrawerBody(p: Pick<VocabChunkControlsProps, 'minLesson' | 'maxLesson' | 'lessonFilter' | 'chunkSize' | 'chunks' | 'chunkIndex' | 'onSelectLesson' | 'onChangeChunkSize' | 'onSelectChunk'>) {
@@ -82,6 +83,11 @@ export function VocabChunkControls(p: VocabChunkControlsProps) {
         <button type="button" aria-pressed={p.shuffled} onClick={p.onToggleShuffle} className={pill(p.shuffled)}>
           <Shuffle className="h-3 w-3" aria-hidden="true" /> {p.shuffled ? 'Đang xáo' : 'Xáo thẻ'}
         </button>
+        {p.onOpenListening && (
+          <button type="button" onClick={p.onOpenListening} className={pill(true)}>
+            <Headphones className="h-3 w-3" aria-hidden="true" /> Nghe & gõ
+          </button>
+        )}
       </div>
       {filterOpen && <FilterDrawerBody minLesson={p.minLesson} maxLesson={p.maxLesson} lessonFilter={p.lessonFilter} chunkSize={p.chunkSize} chunks={p.chunks} chunkIndex={p.chunkIndex} onSelectLesson={p.onSelectLesson} onChangeChunkSize={p.onChangeChunkSize} onSelectChunk={p.onSelectChunk} />}
     </div>

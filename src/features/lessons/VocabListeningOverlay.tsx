@@ -58,7 +58,7 @@ function useListeningSession(p: VocabListeningOverlayProps) {
   const [correctIds, setCorrectIds] = useState<string[]>([]);
   const [wrongIds, setWrongIds] = useState<string[]>([]);
   const [done, setDone] = useState(false);
-  const { speak, speaking, supported } = useSpeech();
+  const { speak, speaking, supported, hasJapaneseVoice } = useSpeech();
   const current = queue[index];
   const resetWithQueue = (items: readonly VocabItem[]) => { setQueue(buildListeningQueue(items, true)); setIndex(0); setInput(''); setStatus('idle'); setShowHint(false); setCorrectIds([]); setWrongIds([]); setDone(false); };
   const selectScope = (next: number | 'all') => { setSelectedChunk(next); resetWithQueue(next === 'all' ? p.vocab : (chunks.find((c) => c.chunkIndex === next)?.items ?? p.vocab)); };
@@ -76,7 +76,7 @@ function useListeningSession(p: VocabListeningOverlayProps) {
   const goNext = () => { if (index + 1 >= queue.length) { setDone(true); return; } setIndex((i) => i + 1); setInput(''); setStatus('idle'); setShowHint(false); };
   const wrongItems = p.vocab.filter((v) => wrongIds.includes(v.id));
   const restartScope = () => selectScope(selectedChunk);
-  return { chunks, selectedChunk, selectScope, queue, index, current, input, status, showHint, toggleHint: () => setShowHint((h) => !h), done, correctCount: correctIds.length, wrongItems, speaking, supported, speak, handleInputChange, submitCheck, revealAnswer, goNext, retryWord: () => { setInput(''); setStatus('idle'); }, retryWrong: () => resetWithQueue(wrongItems), restartScope };
+  return { chunks, selectedChunk, selectScope, queue, index, current, input, status, showHint, toggleHint: () => setShowHint((h) => !h), done, correctCount: correctIds.length, wrongItems, speaking, supported, hasJapaneseVoice, speak, handleInputChange, submitCheck, revealAnswer, goNext, retryWord: () => { setInput(''); setStatus('idle'); }, retryWrong: () => resetWithQueue(wrongItems), restartScope };
 }
 
 /**
@@ -93,7 +93,7 @@ export function VocabListeningOverlay(props: VocabListeningOverlayProps) {
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           </button>
           <div className="min-w-0 text-center">
-            <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--ux-accent)]">Nghe & gõ từ · Bài {props.lessonId}</p>
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--ux-accent)]">{props.lessonId > 0 ? `Nghe & gõ từ · Bài ${props.lessonId}` : 'Nghe & gõ từ · Tổng hợp'}</p>
             <p className="tabular-nums text-xs font-extrabold">{s.done ? 'Tổng kết' : `Câu ${s.index + 1}/${s.queue.length}`}</p>
           </div>
           <button type="button" onClick={s.restartScope} aria-label="Xáo lại từ" className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--ux-line)] bg-[var(--ux-surface-2)]">
@@ -108,7 +108,7 @@ export function VocabListeningOverlay(props: VocabListeningOverlayProps) {
           <ListeningSummaryCard correctCount={s.correctCount} totalCount={s.queue.length} wrongItems={s.wrongItems} onRetryWrong={s.retryWrong} onRestartAll={s.restartScope} onClose={props.onClose} />
         ) : s.current ? (
           <section className="apple-card space-y-3 rounded-3xl p-4 sm:p-5">
-            <ListeningAudioPad speaking={s.speaking} supported={s.supported} showHint={s.showHint} meaningVi={s.current.meaningVi} onPlayNormal={() => s.speak(s.current.kana, 0.92)} onPlaySlow={() => s.speak(s.current.kana, 0.68)} onToggleHint={s.toggleHint} />
+            <ListeningAudioPad speaking={s.speaking} supported={s.supported} hasJapaneseVoice={s.hasJapaneseVoice} showHint={s.showHint} meaningVi={s.current.meaningVi} onPlayNormal={() => s.speak(s.current.kana, 0.92)} onPlaySlow={() => s.speak(s.current.kana, 0.68)} onToggleHint={s.toggleHint} />
             {s.status === 'idle' ? (
               <ListeningInputForm input={s.input} romajiEnabled={props.romajiEnabled} onChange={s.handleInputChange} onSubmit={s.submitCheck} onReveal={s.revealAnswer} />
             ) : (
